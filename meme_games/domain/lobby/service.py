@@ -6,6 +6,8 @@ from .lobby import *
 
 logger = logging.getLogger(__name__)
 
+ELSEWHERE = 'Leave the other lobby first'
+
 
 class LobbyService:
     """Manages lobby creation, retrieval, and lifecycle."""
@@ -18,6 +20,7 @@ class LobbyService:
     def __init__(self, lobby_repo: LobbyRepo):
         self.repo = lobby_repo
         self.lobbies: dict[str, Lobby] = {}
+        self.on_released: Optional[Callable[[Lobby, str, bool], None]] = None
 
     def __repr__(self): return f'{self.__class__.__name__}(active_lobbies={len(self.lobbies)})'
 
@@ -58,12 +61,45 @@ class LobbyService:
         Returns whether a round was abandoned, or None if the lobby is gone.
         """
         lobby.remove_member(uid)
+        self._delete_member_row(lobby.id, uid)
         if not lobby.members:
             self.delete_lobby(lobby.id)
             return None
         abandoned = lobby.reset_game()
         self.update(lobby)
         return abandoned
+
+    def elsewhere(self, uid: str, lobby_id: str) -> bool:
+        '''True when `uid` still sits in some lobby other than `lobby_id`.'''
+        return any(lobby.id != lobby_id and uid in lobby.members for lobby in self.lobbies.values())
+
+    def release_other_lobbies(self, user: User, keep: Optional[Lobby] = None) -> None:
+        '''One person, one lobby. A game already in progress is left alone.'''
+        keep_id = keep.id if keep else None
+        for other in list(self.lobbies.values()):
+            if other.id == keep_id or user.uid not in other.members or other.locked:
+                continue
+            abandoned = self.leave(other, user.uid)
+            if abandoned is not None and self.on_released:
+                self.on_released(other, user.uid, abandoned)
+        self._drop_other_member_rows(user.uid, keep_id)
+
+    def _delete_member_row(self, lobby_id: str, uid: str) -> None:
+        members = DI.get(MemberRepo).members
+        self.repo.db.q(f'DELETE FROM {members} WHERE lobby_id = ? AND user_uid = ?', [lobby_id, uid])
+
+    def _drop_other_member_rows(self, uid: str, keep: Optional[str]) -> None:
+        '''Memberships of lobbies that are not loaded would reappear the next time one opens.'''
+        staying = [keep] if keep else []
+        staying += [lobby.id for lobby in self.lobbies.values() if uid in lobby.members]
+        members = DI.get(MemberRepo).members
+        if not staying:
+            self.repo.db.q(f'DELETE FROM {members} WHERE user_uid = ?', [uid])
+            return
+        marks = ','.join('?' * len(staying))
+        self.repo.db.q(
+            f'DELETE FROM {members} WHERE user_uid = ? AND lobby_id NOT IN ({marks})',
+            [uid, *staying])
 
     def evict_lobby(self, id: str):
         """Free a lobby's in-memory slot. Persistent lobbies stay in the DB and reload on demand."""
@@ -110,9 +146,11 @@ class LobbyService:
             if host and host.uid not in lobby.members:
                 lobby.create_member(host)
                 self.update(lobby)
+            if host: self.release_other_lobbies(host, lobby)
             return lobby, False
         if len(self.lobbies) >= self.lobby_limit: raise HTTPException(
             400, 'Too many lobbies, wait until some are finished')
+        if host: self.release_other_lobbies(host)
         if host and self._host_lobby_count(host.uid) >= self.max_lobbies_per_host:
             raise HTTPException(429, 'You already have several open lobbies. Close one before creating another.')
         return self.create_lobby(host, id, game, **create_kwargs), True

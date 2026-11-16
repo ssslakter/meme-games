@@ -38,6 +38,7 @@ def ws_fn(connected=True, render_fn: Callable = lobby_view):
             if not connected: return  # user not found in the lobby and not connecting
             m = lobby.create_member(u, send=send, ws=ws)
             lobby_service.update(lobby)
+        if connected: lobby_service.release_other_lobbies(u, lobby)
 
         await notify_all(lobby, render_fn, conn_member=m)
 

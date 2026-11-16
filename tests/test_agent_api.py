@@ -153,8 +153,11 @@ def test_leave_closes_handle_and_removes_only_its_member(monkeypatch):
         alice_uid = sessions.get(alice).user_uid
         bob_uid = sessions.get(bob).user_uid
         lobby.lock()
+        refused = post(client, 'leave', alice)
+        assert refused.status_code == 409
+        assert lobby.locked and alice_uid in lobby.members and bob_uid in lobby.members
+        lobby.unlock()
         assert post(client, 'leave', alice).json()['ok']
-        assert not lobby.locked  # a round cannot continue a player short
         assert alice_uid not in lobby.members and bob_uid in lobby.members
         assert post(client, 'state', alice).status_code == 401
         assert post(client, 'state', bob).status_code == 200

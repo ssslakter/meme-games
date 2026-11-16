@@ -47,6 +47,8 @@ async def play(req: Request):
     lobby, _, p = lobby_state(req, WHOAMI)
     if p.is_player: return
     if lobby.locked: return add_toast(req.session, "Game is locked", "error")
+    if lobby_service.elsewhere(p.uid, lobby.id):
+        return add_toast(req.session, ELSEWHERE, 'error')
     p.play()
     lobby_service.update(lobby)
     # the board re-render below removes the card this request targeted, so the notes

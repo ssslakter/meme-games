@@ -74,6 +74,8 @@ async def join_team(req: Request, team_id: str):
     lobby, game_state, p = pre_init(req)
     if lobby.locked or game_state.state != gm.StateMachine.WAITING_FOR_PLAYERS:
         return add_toast(req.session, "Game is locked", "error")
+    if lobby_service.elsewhere(p.uid, lobby.id):
+        return add_toast(req.session, ELSEWHERE, 'error')
     team = game_state.teams.get(team_id)
     if not team: return
     game_state.remove_player(p.uid)
@@ -117,6 +119,8 @@ def redirect(lobby_id: str): return Redirect(index.to(lobby_id=lobby_id))
 @rt
 async def start_game(req: Request):
     lobby, game, p = pre_init(req)
+    if lobby_service.elsewhere(p.uid, lobby.id):
+        return add_toast(req.session, ELSEWHERE, 'error')
     if not is_host(p) or not game.can_start():
         return add_toast(req.session, "Cannot start game", "error")
     game.start_game()

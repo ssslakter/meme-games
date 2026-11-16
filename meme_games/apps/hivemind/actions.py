@@ -40,6 +40,7 @@ class HiveMindActions(GameActions):
         except ActionRejected: pass
 
     async def join(self, lobby: Lobby, member: LobbyMember):
+        self.require_free(member, lobby)
         def mutate():
             if member is None or lobby.locked or member.is_player: return False
             member.play()
@@ -94,6 +95,7 @@ class HiveMindActions(GameActions):
         return result
 
     async def start(self, lobby: Lobby, member: LobbyMember):
+        self.require_free(member, lobby)
         def mutate():
             if not is_host(member) or not lobby.state.start(self.uids(lobby)): return False
             lobby.lock()

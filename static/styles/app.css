@@ -147,6 +147,13 @@ html.dark .mg-theme-toggle-thumb {
   font-variant-numeric: tabular-nums;
 }
 
+.mg-monitor-players {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: hsl(var(--card-foreground));
+}
+
 .mg-monitor-empty {
   margin-top: 2rem;
   color: hsl(var(--muted-foreground));

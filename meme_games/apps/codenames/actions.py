@@ -45,6 +45,7 @@ class CodenamesActions(GameActions):
         except ActionRejected: pass
 
     async def join_team(self, lobby: Lobby, member: LobbyMember, team: str):
+        self.require_free(member, lobby)
         try: team = TeamColor(team)
         except ValueError: raise ActionRejected('Unknown team')
         def mutate():
@@ -100,6 +101,7 @@ class CodenamesActions(GameActions):
         return await self._change(lobby, mutate, 'Timer toggled', 'game', rejected='Nothing to pause')
 
     async def start(self, lobby: Lobby, member: LobbyMember):
+        self.require_free(member, lobby)
         def mutate():
             if not is_host(member) or not lobby.state.start(): return False
             lobby.lock()

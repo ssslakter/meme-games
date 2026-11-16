@@ -67,8 +67,9 @@ async def join(req: Request):
     session, handle = sessions.create(lobby.id, name)
     user = users.get(session.user_uid)
     member = lobby.create_member(user)
+    lobbies.release_other_lobbies(user, lobby)
     adapter = agent_games.get(lobby.current_game)
-    if adapter: adapter.join(lobby, member)
+    if adapter and not lobbies.elsewhere(user.uid, lobby.id): adapter.join(lobby, member)
     lobbies.update(lobby)
     await lobby_events.publish(lobby, 'roster')
     return {'player_session': handle, 'lobby_id': lobby.id, 'name': name, 'cursor': lobby.revision}
@@ -176,6 +177,7 @@ async def events(req: Request):
 async def leave(req: Request):
     data = await _body(req)
     session, lobby, member = _player(data.get('player_session'))
+    if lobby.locked: raise HTTPException(409, 'game_in_progress')
     sessions.close(data['player_session'])
     _last_seen.pop(str(data.get('player_session', '')), None)
     if lobbies.leave(lobby, member.uid) is not None:

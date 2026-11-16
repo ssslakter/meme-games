@@ -46,6 +46,7 @@ class WhoAmIActions(GameActions):
         return await self._change(lobby, mutate, 'Notes updated', f'notes:{member.uid}', 'Only players have notes')
 
     async def start(self, lobby: Lobby, member: LobbyMember):
+        self.require_free(member, lobby)
         def mutate():
             if not is_host(member) or not lobby.state.start(self.order(lobby)): return False
             lobby.lock()

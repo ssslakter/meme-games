@@ -14,14 +14,18 @@ def elapsed_text(started_at: dt.datetime) -> str:
 
 def LobbyInfo(lobby: Lobby) -> FT:
     playing = lobby.current_game != BASIC_GAME and lobby.game_started_at is not None
+    players = [member for member in lobby.sorted_members() if member.is_player]
+    count = f'{len(players)} player' if len(players) == 1 else f'{len(players)} players'
     duration = (Span(elapsed_text(lobby.game_started_at), data_elapsed=lobby.game_started_at.astimezone().isoformat(),
                      cls='mg-monitor-duration') if playing
                 else Span('In lobby', cls='mg-monitor-duration'))
     return Article(
         Div(
             H3(lobby.id, cls='mg-monitor-lobby-title'),
-            Span(f'{len(lobby.members)} members', cls='mg-monitor-members'),
+            Span(count, cls='mg-monitor-members', data_ui='monitor-player-count'),
             cls='flex items-center justify-between gap-3'),
+        Ul(*[Li(member.name, data_ui='monitor-player') for member in players],
+           cls='mg-monitor-players') if players else None,
         Div(
             Span('Game', cls='mg-monitor-label'),
             Span(GAME_REGISTRY[lobby.current_game].name.title(), cls='mg-monitor-game'),

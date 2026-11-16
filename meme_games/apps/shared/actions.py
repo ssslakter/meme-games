@@ -2,7 +2,7 @@ import asyncio
 from collections import defaultdict
 from dataclasses import dataclass
 
-from meme_games.domain import Lobby, LobbyService, lobby_events
+from meme_games.domain import ELSEWHERE, Lobby, LobbyMember, LobbyService, lobby_events
 
 __all__ = ['ActionRejected', 'ActionResult', 'GameActions']
 
@@ -36,3 +36,8 @@ class GameActions:
             self.lobbies.update(lobby)
             event = await lobby_events.publish(lobby, *topics)
             return ActionResult(True, message, event.revision)
+
+    def require_free(self, member: LobbyMember, lobby: Lobby) -> None:
+        '''A person still sitting in another lobby cannot take a seat or start here.'''
+        if member is not None and self.lobbies.elsewhere(member.uid, lobby.id):
+            raise ActionRejected(ELSEWHERE)

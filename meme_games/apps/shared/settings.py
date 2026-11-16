@@ -1,3 +1,5 @@
+import asyncio
+
 import fasthtml.common as fh
 
 from .utils import *
@@ -196,11 +198,26 @@ async def toggle_agents(req: Request):
     return AllowAgents(lobby, save_preference=True)
 
 
+async def _announce_release(lobby: Lobby, uid: str, abandoned: bool) -> None:
+    await notify_all(lobby, lambda *_: UserRemover(uid))
+    await lobby_events.publish(lobby, *(('roster', 'game') if abandoned else ('roster',)))
+
+
+def _on_released(lobby: Lobby, uid: str, abandoned: bool) -> None:
+    try: loop = asyncio.get_running_loop()
+    except RuntimeError: return
+    loop.create_task(_announce_release(lobby, uid, abandoned))
+
+
+lobby_service.on_released = _on_released
+
+
 @rt
 async def leave_lobby(req: Request):
     lobby: Lobby = req.state.lobby
     uid = req.state.user.uid
     if not lobby: return
+    if lobby.locked: return add_toast(req.session, 'The game is still going', 'error')
     # None means the last person left and the lobby is already gone
     abandoned = lobby_service.leave(lobby, uid)
     if abandoned is not None:
