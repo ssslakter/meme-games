@@ -1,0 +1,62 @@
+meme_games/apps/codenames/actions.py
+  s_854a9f948cf5c8::t_29ff68ede9c363 104
+  s_854a9f948cf5c8::t_458751d8fda536 48
+meme_games/domain/lobby/service.py
+  s_854a9f948cf5c8::t_d7d55fb322c311 149
+  s_854a9f948cf5c8::t_31f4742bacbede 64,72-75,77,79,81-84,86-90,92,95,99-102
+  s_854a9f948cf5c8::t_0a59ccb72cf97d 91,93-94,96-98
+  s_854a9f948cf5c8::t_98bf102a02a1df 9-10
+  s_854a9f948cf5c8::t_9320cfc3d287b7 23
+  s_854a9f948cf5c8::t_447df6fa7d900e 153
+  s_854a9f948cf5c8::t_b431d60e203730 76,78,80,85
+  s_854a9f948cf5c8::t_aa591078a38742 103
+meme_games/apps/shared/actions.py
+  s_854a9f948cf5c8::t_874da6058cd570 5
+  s_854a9f948cf5c8::t_f22d6b0e86ef68 39-43
+tests/test_one_lobby.py
+  s_854a9f948cf5c8::t_7f6b1ff117959f 1-18,23-24,32-35,45-48,59-62
+  s_854a9f948cf5c8::t_0fb016bdafeaae 19-22
+  s_854a9f948cf5c8::t_ac391d69ca7a1b 25-31,36-44,49-58,63-75
+meme_games/apps/whoami/actions.py
+  s_854a9f948cf5c8::t_bbeeaa552d1a01 49
+meme_games/apps/alias/routes.py
+  s_854a9f948cf5c8::t_b40d9baf03b158 77-78
+  s_854a9f948cf5c8::t_8f6493df4123a5 122-123
+meme_games/apps/hivemind/actions.py
+  s_854a9f948cf5c8::t_c78e098c00ad18 43
+  s_854a9f948cf5c8::t_acd840b4f3cace 98
+meme_games/apps/agent_api/routes.py
+  s_854a9f948cf5c8::t_18b0f6eef3728f 180
+  s_854a9f948cf5c8::t_900873e65facc7 70,72
+meme_games/apps/whoami/routes.py
+  s_854a9f948cf5c8::t_031a8eb395026f 50-51
+static/styles/app.css
+  s_854a9f948cf5c8::t_bfa171ce5e7bfc 150-156
+meme_games/apps/shared/settings.py
+  s_854a9f948cf5c8::t_02dd552b869b58 1-2
+  s_854a9f948cf5c8::t_5b0c54ad905ede 201-214,220
+tests/test_agent_api.py
+  s_854a9f948cf5c8::t_22de24397f9cf0 156-159
+meme_games/apps/whoami/monitor.py
+  s_854a9f948cf5c8::t_a16b0bad7da18d 25
+  s_854a9f948cf5c8::t_bcb37e905d3248 18
+  s_854a9f948cf5c8::t_e30fcea9877e43 17,27-28
+meme_games/apps/shared/ws_route.py
+  s_854a9f948cf5c8::t_66ca01c8664996 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "59d00731b7d491c2557362ec12ae92dfe4d087da",
+  "prompts": {},
+  "sessions": {
+    "s_854a9f948cf5c8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4f7a120b-b58c-46b4-8a46-7ee20e8ea132",
+        "model": "grok-4.7"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
