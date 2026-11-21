@@ -331,11 +331,12 @@ def test_the_scoreboard_and_chat_ride_on_the_left_of_the_board():
     assert markup.count('data-ui="avatar"') == 3, 'each seated player has a face on the scoreboard'
 
 
-def test_only_the_host_gets_settings_and_they_name_the_deck():
+def test_everyone_sees_settings_and_only_the_host_can_edit_them():
     lobby, members = _game('hive-settings', players=2)
-    assert HiveMindSettings(members[0], lobby) is not None
-    assert HiveMindSettings(members[1], lobby) is None
     markup = to_xml(HiveMindSettings(members[0], lobby))
+    guest = to_xml(HiveMindSettings(members[1], lobby))
+    assert f'value="{DEFAULT_SECONDS}"' in guest and 'disabled' in guest
+    assert 'hx-post' not in guest and 'New game' not in guest
     assert 'Prompts' in markup and 'data-ui="hivemind-deck"' in markup
     assert 'Topics' in markup and 'data-ui="hivemind-topic-deck"' in markup
     assert f'value="{DEFAULT_SECONDS}"' in markup, 'the clock is a host setting'

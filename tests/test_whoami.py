@@ -8,6 +8,7 @@ import pytest
 from meme_games.apps.whoami.actions import ActionRejected, whoami_actions
 from meme_games.apps.whoami.components.cards import PlayerCard, PlayerLabelText
 from meme_games.apps.whoami.components.game import Game, TopicBanner, TurnStatus
+from meme_games.apps.whoami.components.settings import WhoAmISettings
 from meme_games.apps.whoami.components.notes import NotesBlock, NotesCard, QuestionPanel
 from meme_games.apps.whoami.domain import (LABEL_MIN_H, LABEL_MIN_W, WHOAMI, WhoAmIPhase,
                                           WhoAmIState)
@@ -72,6 +73,20 @@ def test_old_state_and_retired_card_positions_still_load():
 
     assert restored.player('u1').label_text == 'Shrek'
     assert not restored.config.private_notes
+
+
+def test_everyone_sees_whoami_settings_and_only_the_host_can_edit_them():
+    lobby, host, other = _lobby('wai-settings')
+    lobby.state.config.set_topic('Movies')
+    lobby.state.config.private_notes = True
+
+    host_html = to_xml(WhoAmISettings(host, lobby))
+    guest_html = to_xml(WhoAmISettings(other, lobby))
+
+    assert 'Movies' in guest_html and 'Notes: private' in guest_html
+    assert 'disabled' in guest_html and 'hx-post' not in guest_html
+    assert 'Start game' not in guest_html
+    assert 'hx-post' in host_html and 'Start game' in host_html
 
 
 def test_a_player_never_receives_their_own_label():

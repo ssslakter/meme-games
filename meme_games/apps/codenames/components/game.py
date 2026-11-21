@@ -212,26 +212,27 @@ def PackSelectModal() -> FT:
 
 def HostSettings(reciever, lobby, oob=False):
     from ..routes import pause_game, restart_game, shuffle_teams, update_settings
-    if not is_host(reciever): return None
     state: CodenamesState = lobby.state
+    host = is_host(reciever)
     waiting = state.phase == GamePhase.WAITING
+    post = (dict(enctype='application/x-www-form-urlencoded', hx_post=update_settings, hx_swap='none')
+            if host else {})
     return Div(
-        H5('Host controls'),
         Form(
             LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=600,
-                       value=str(state.clue_seconds)),
+                       value=str(state.clue_seconds), disabled=not host),
             LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=600,
-                       value=str(state.guess_seconds)),
+                       value=str(state.guess_seconds), disabled=not host),
             Div(
                 CheckboxX(id='unlimited-guesses', name='unlimited_guesses', value='1',
-                          checked=state.unlimited_guesses, cls='shrink-0'),
+                          checked=state.unlimited_guesses, cls='shrink-0', disabled=not host),
                 FormLabel('Unlimited guesses', fr='unlimited-guesses', cls='m-0 cursor-pointer'),
                 cls='flex items-center gap-2'),
             P('Off: guessing stops after the clue number, plus one. First round runs twice as long.',
               cls=(TextT.muted, 'text-sm')),
-            Button('Update settings', cls=(ButtonT.primary, 'w-full')),
-            enctype='application/x-www-form-urlencoded',
-            hx_post=update_settings, hx_swap='none', cls='space-y-3'),
+            Button('Update settings', cls=(ButtonT.primary, 'w-full'), disabled=not host),
+            cls='space-y-3', **post),
+        H5('Host controls') if host else None,
         Div(
             Button(UkIcon('play' if state.timer.paused else 'pause', cls='mr-2 shrink-0'),
                    'Resume' if state.timer.paused else 'Pause', hx_post=pause_game, hx_swap='none',
@@ -243,7 +244,7 @@ def HostSettings(reciever, lobby, oob=False):
             Button(UkIcon('rotate-ccw', cls='mr-2 shrink-0'), 'Restart', hx_post=restart_game, hx_swap='none',
                    hx_confirm='Restart Codenames and keep the current teams?',
                    cls=(ButtonT.destructive, 'w-full justify-start px-3 py-2')),
-            cls='grid grid-cols-2 gap-3'),
+            cls='grid grid-cols-2 gap-3') if host else None,
         id='codenames-host-controls', hx_swap_oob='true' if oob else None,
         cls='space-y-4', data_ui='codenames-host-controls')
 

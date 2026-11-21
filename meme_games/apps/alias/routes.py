@@ -26,13 +26,15 @@ def pre_init(req: Request) -> tuple[Lobby, GameState, LobbyMember]:
     return lobby_state(req, ALIAS)
 
 
-def game_update(reciever: LobbyMember, lobby: Lobby):
-    return (Game(reciever, lobby, hx_swap_oob='true'), HostGameActions(reciever, lobby.state),
-            PackSelectButton(lobby.state, oob=True))
+def game_update(reciever: LobbyMember, lobby: Lobby, settings: bool = False):
+    update = (Game(reciever, lobby, hx_swap_oob='true'), HostGameActions(reciever, lobby.state),
+              PackSelectButton(lobby.state, oob=True))
+    if settings: update = (*update, ConfigLobby(reciever, lobby.state, oob=True))
+    return update
 
 
-async def broadcast(lobby: Lobby):
-    await notify_all(lobby, lambda r, *_: game_update(r, lobby))
+async def broadcast(lobby: Lobby, settings: bool = False) -> None:
+    await notify_all(lobby, lambda r, *_: game_update(r, lobby, settings))
 
 
 def still_running(lobby: Lobby, game_state: GameState, state: gm.StateMachine) -> bool:
@@ -125,7 +127,7 @@ async def start_game(req: Request):
         return add_toast(req.session, "Cannot start game", "error")
     game.start_game()
     lobby.lock()
-    await broadcast(lobby)
+    await broadcast(lobby, settings=True)
     if game.state == gm.StateMachine.COLLECTING_WORDS:
         asyncio.create_task(set_end_word_collection_timer(lobby))
 
@@ -145,7 +147,7 @@ async def restart_game(req: Request):
     if not is_host(p): return add_toast(req.session, 'Only the host can restart', 'error')
     game.restart()
     lobby.unlock()
-    await broadcast(lobby)
+    await broadcast(lobby, settings=True)
 
 
 @rt
@@ -188,7 +190,7 @@ async def set_end_word_collection_timer(lobby: Lobby):
     if not game_state.finish_word_collection():
         game_state.restart()
         lobby.unlock()
-    await broadcast(lobby)
+    await broadcast(lobby, settings=not game_state.in_progress())
 
 
 @rt
@@ -209,7 +211,7 @@ async def vote(req: Request, voted: bool) -> Any:
         game_state.next_state()
         asyncio.create_task(set_end_round_timer(lobby))
 
-    await broadcast(lobby)
+    await broadcast(lobby, settings=not game_state.in_progress())
 
 
 @rt
@@ -229,11 +231,12 @@ async def start_round(req: Request):
 async def guess(req: Request, correct: bool):
     lobby, game_state, p = pre_init(req)
     if not game_state.can_guess(p, correct): return add_toast(req.session, "Cannot guess now", "error")
-    if game_state.end_round_on_timeout(): return await broadcast(lobby)
+    if game_state.end_round_on_timeout():
+        return await broadcast(lobby, settings=not game_state.in_progress())
     pool_finished = game_state.guess_word(p, correct)
     if game_state.timer.finished or pool_finished:
         game_state.next_state()
-        return await broadcast(lobby)
+        return await broadcast(lobby, settings=not game_state.in_progress())
     def update(r: LobbyMember, *_):
         return RoundLog(r, game_state), GuessCount(r, game_state)
     await notify_all(lobby, update)

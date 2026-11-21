@@ -150,7 +150,8 @@ def test_alias_settings_update_reaches_other_members() -> None:
         box = response.text[response.text.rfind('<input', 0, response.text.find('id="hide-skipped-words"')):response.text.find('id="hide-skipped-words"')]
         assert 'name="hide_skipped_words"' in box and 'checked' in box
         assert 'Config updated' in update and 'id="game"' in update
-        assert 'id="alias-config"' not in update
+        assert 'id="alias-config"' in update and 'value="45"' in update
+        assert 'hx-post="/alias/update_settings"' not in update
 
 
 def test_alias_settings_keep_the_selected_wordpack() -> None:

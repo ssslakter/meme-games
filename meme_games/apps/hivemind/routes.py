@@ -156,7 +156,7 @@ def render_hivemind(topics: set[str], reciever, lobby: Lobby):
         return Status(lobby, hx_swap_oob='outerHTML')
     if topics & {'game', 'status'}:
         return (Game(reciever, lobby, hx_swap_oob='true'),
-                HiveMindSettings(reciever, lobby, hx_swap_oob='outerHTML') if is_host(reciever) else None)
+                HiveMindSettings(reciever, lobby, hx_swap_oob='outerHTML'))
 
 
 def _render_hivemind_event(event: LobbyChanged, lobby: Lobby):

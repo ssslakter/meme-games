@@ -267,9 +267,22 @@ def test_alias_settings_only_save_from_the_update_button() -> None:
     assert 'name="player_words_last_word"' in html
     assert 'name="disable_skip"' in html
     assert html.count('hx-post="/alias/update_settings"') == 5
-    assert 'name="player_words_last_word"' not in to_xml(ConfigLobby(host, GameState()))
+    last_word = to_xml(ConfigLobby(host, GameState()))
+    start = last_word.rfind('<input', 0, last_word.find('id="player-words-last-word"'))
+    box = last_word[start:last_word.find('>', start)]
+    assert 'name="player_words_last_word"' in box and 'disabled' not in box
     assert 'hx-trigger="change"' in html and 'hx-include="closest form"' in html
     assert 'mg-more-settings-body space-y-3 p-3 pt-2' in html
+
+
+def test_guests_see_alias_settings_but_cannot_change_them() -> None:
+    guest = LobbyMember(user=User('settings-guest', 'Guest'))
+    game = GameState(config=GameConfig(time_limit=45, player_words=True, player_words_last_word=True))
+    html = to_xml(ConfigLobby(guest, game))
+
+    assert 'value="45"' in html and 'Players write the words' in html
+    assert 'checked' in html and 'disabled' in html
+    assert 'hx-post="/alias/update_settings"' not in html
 
 
 def test_one_team_rotates_leaders_and_shifts_guessers_each_circle():

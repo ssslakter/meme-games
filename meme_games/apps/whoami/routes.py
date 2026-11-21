@@ -171,9 +171,11 @@ async def _render_whoami_event(event: LobbyChanged, lobby: Lobby):
     if 'game' in topics:
         return await notify_all(lobby, lambda r, *_: (
             *WhoAmIView(r, lobby, hx_swap_oob='true'),
-            WhoAmISettings(r, lobby, hx_swap_oob='outerHTML') if is_host(r) else None))
+            WhoAmISettings(r, lobby, hx_swap_oob='outerHTML')))
     if 'topic' in topics:
-        await notify_all(lobby, lambda *_: TopicBanner(lobby, hx_swap_oob='outerHTML'))
+        await notify_all(lobby, lambda r, *_: (
+            TopicBanner(lobby, hx_swap_oob='outerHTML'),
+            WhoAmISettings(r, lobby, hx_swap_oob='outerHTML') if not is_host(r) else None))
     if topics & {'turn', 'question'}:
         await notify_all(lobby, lambda r, *_: (
             TurnStatus(r, lobby, hx_swap_oob='outerHTML'), *QuestionUpdates(r, lobby)))

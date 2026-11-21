@@ -302,30 +302,32 @@ def PackSelectModal(slot: str = 'prompts') -> FT:
 
 
 def HiveMindSettings(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
-    if not is_host(reciever): return None
     from .routes import restart_game, update_settings
     state: HiveMindState = lobby.state
     waiting = state.phase == HivePhase.WAITING
     open = state.phase != HivePhase.WRITING
+    host = is_host(reciever)
+    editable = host and open
+    post = dict(hx_post=update_settings, hx_trigger='change, submit', hx_swap='none') if host else {}
     return Div(
         Button('New game', hx_post=restart_game, hx_swap='none',
                hx_confirm='Clear the scores?', cls=(ButtonT.destructive, 'w-full'))
-            if not waiting and not state.finished else None,
+            if host and not waiting and not state.finished else None,
         PackSelectButton(state, 'prompts'),
         PackSelectButton(state, 'topics'),
         Form(LabelInput('Rounds', name='total_rounds', type='number', min=1, max=ROUNDS_MAX,
-                        value=str(state.total_rounds), disabled=not open),
+                        value=str(state.total_rounds), disabled=not editable),
              LabelInput('Seconds (0 = no clock)', name='seconds', type='number',
-                        min=0, max=SECONDS_MAX, value=str(state.seconds), disabled=not open),
+                        min=0, max=SECONDS_MAX, value=str(state.seconds), disabled=not editable),
              *[Div(CheckboxX(id=f'hive-{kind}', name=kind, value='1',
-                             checked=getattr(state, kind), disabled=not open),
+                             checked=getattr(state, kind), disabled=not editable),
                    # disabled omits the box from a submit, so the stored tick rides along
-                   Input(type='hidden', name=kind, value='1') if not open and getattr(state, kind) else None,
+                   Input(type='hidden', name=kind, value='1') if not editable and getattr(state, kind) else None,
                    FormLabel(_KIND_LABEL[kind], fr=f'hive-{kind}', cls='m-0'),
                    cls='flex items-center gap-2')
                for kind in ('same', 'different', 'topics')],
-             Button('Save', type='submit', disabled=not open, cls=(ButtonT.default, 'w-full')),
-             hx_post=update_settings, hx_trigger='change, submit', hx_swap='none', cls='space-y-2'),
+             Button('Save', type='submit', disabled=not editable, cls=(ButtonT.default, 'w-full')),
+             cls='space-y-2', **post),
         id='hivemind-settings', cls='space-y-3', data_ui='hivemind-settings', **kwargs)
 
 

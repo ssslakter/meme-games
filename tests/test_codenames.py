@@ -362,6 +362,17 @@ def test_guesses_stay_open_until_the_host_caps_them():
     assert state.phase == GamePhase.CLUE
 
 
+def test_guests_see_codenames_settings_but_cannot_change_them():
+    lobby, members, state = ready_lobby('codenames-settings-guest')
+    state.clue_seconds, state.guess_seconds = 30, 20
+    guest = to_xml(HostSettings(members[1], lobby))
+    host = to_xml(HostSettings(lobby.host, lobby))
+
+    assert 'value="30"' in guest and 'value="20"' in guest and 'checked' in guest
+    assert 'hx-post' not in guest and 'Shuffle teams' not in guest
+    assert 'hx-post' in host and 'Shuffle teams' in host
+
+
 def test_host_can_toggle_unlimited_guesses():
     headers = {'user-agent': 'Mozilla/5.0 Chrome/120', 'HX-Request': 'true'}
     with TestClient(app, client=('10.0.0.41', 1)) as host:

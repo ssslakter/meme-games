@@ -4,14 +4,16 @@ from ..domain import game as gm
 from meme_games.apps.word_packs.components import *
 import fasthtml.common as fh
 
-def RangeSlider(label: str, value: str, min: int, max: int, step: int, name: str):
+def RangeSlider(label: str, value: str, min: int, max: int, step: int, name: str,
+                 disabled: bool = False):
     """A native range input, styleable via theme CSS (unlike Franken UI's closed-shadow-DOM Range)."""
     return Div(
         Div(FormLabel(label, fr=name, cls='m-0'),
             Span(value, id=f'{name}-value', cls='text-sm font-medium'),
             cls='flex items-center justify-between'),
         fh.Input(type='range', id=name, name=name, value=value, min=min, max=max, step=step,
-                 cls='uk-range', _=f"on input set #{name}-value.textContent to my.value"),
+                 cls='uk-range', disabled=disabled,
+                 _=f"on input set #{name}-value.textContent to my.value"),
         cls='space-y-2')
 
 
@@ -57,24 +59,27 @@ def PackSelectModal(game_state: gm.GameState) -> FT:
 def PackSelect(game_state: gm.GameState) -> FT:
     return Div(PackSelectButton(game_state), PackSelectModal(game_state))
 
-def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> Optional[FT]:
+def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> FT:
     from ..routes import update_settings
-    if not is_host(r): return None
     config = game_state.config
+    editable = is_host(r)
 
     def check(id: str, name: str, label: str, stored: bool, shown: bool = None, disabled: bool = False):
         # a disabled box is omitted from the submit, so the stored value rides on a hidden input
+        locked = disabled or not editable
+        post = (dict(hx_post=update_settings, hx_trigger='change', hx_include='closest form', hx_swap='none')
+                if editable else {})
         return Div(
-            CheckboxX(id=id, name=None if disabled else name, checked=stored if shown is None else shown,
-                      disabled=disabled, hx_post=update_settings, hx_trigger='change',
-                      hx_include='closest form', hx_swap='none'),
-            fh.Input(type='hidden', name=name, value='on') if disabled and stored else None,
+            CheckboxX(id=id, name=None if locked else name, checked=stored if shown is None else shown,
+                      disabled=locked, **post),
+            fh.Input(type='hidden', name=name, value='on') if locked and stored else None,
             FormLabel(label, fr=id, cls='m-0 cursor-pointer'),
             cls='flex items-center gap-2')
 
     return Div(
         Form(
-             RangeSlider('Time limit', value=str(config.time_limit), min=1, max=120, step=1, name='time_limit'),
+             RangeSlider('Time limit', value=str(config.time_limit), min=1, max=120, step=1,
+                         name='time_limit', disabled=not editable),
              Details(
                  Summary("Advanced", cls='cursor-pointer px-3 py-2 font-medium'),
                  Div(
@@ -85,16 +90,17 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
                            disabled=config.player_words),
                      check('player-words-last-word', 'player_words_last_word',
                            'Last word after timer for player-written words',
-                           config.player_words_last_word, disabled=not config.player_words),
+                           config.player_words_last_word),
                      check('disable-skip', 'disable_skip', 'Disable skip', config.disable_skip),
-                     RangeSlider('Word collection time', value=str(config.word_collection_time), min=10, max=180, step=5, name='word_collection_time'),
-                     LabelInput('Max score', value=str(config.max_score), name='max_score'),
-                     LabelInput('Max teams', value=str(config.max_teams), name='max_teams'),
+                     RangeSlider('Word collection time', value=str(config.word_collection_time),
+                                 min=10, max=180, step=5, name='word_collection_time', disabled=not editable),
+                     LabelInput('Max score', value=str(config.max_score), name='max_score', disabled=not editable),
+                     LabelInput('Max teams', value=str(config.max_teams), name='max_teams', disabled=not editable),
                      cls='mg-more-settings-body space-y-3 p-3 pt-2'),
                  cls='mg-more-settings rounded border', open=oob
                  ),
-             Button("Update settings", cls=(ButtonT.primary, 'w-full'), type='submit'),
-             hx_post = update_settings, hx_swap = 'none', cls='space-y-5'
+             Button("Update settings", cls=(ButtonT.primary, 'w-full'), type='submit', disabled=not editable),
+             cls='space-y-5', **(dict(hx_post=update_settings, hx_swap='none') if editable else {})
         ),
         id='alias-config', hx_swap_oob='true' if oob else None,
     )
