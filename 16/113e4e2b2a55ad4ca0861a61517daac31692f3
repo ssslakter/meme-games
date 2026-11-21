@@ -1,0 +1,51 @@
+tests/test_alias_ui.py
+  s_d17c2b7d90b00a::t_acddd20debf93a 278-287
+  s_d17c2b7d90b00a::t_a1b69e52874697 270,273
+  s_d17c2b7d90b00a::t_cbcd93ce7ea7c8 271-272
+tests/test_whoami.py
+  s_d17c2b7d90b00a::t_01149f61878fba 78-91
+  s_d17c2b7d90b00a::t_0df73c431be696 11
+tests/test_codenames.py
+  s_d17c2b7d90b00a::t_e03fc45edb31fa 365-375
+meme_games/apps/whoami/components/settings.py
+  s_d17c2b7d90b00a::t_40e9e52d8d6bde 32,34-35,37,41,43
+  s_d17c2b7d90b00a::t_774d1beebef942 9,13-16
+tests/test_routes.py
+  s_d17c2b7d90b00a::t_70485784daaa33 153-154
+meme_games/apps/alias/routes.py
+  s_d17c2b7d90b00a::t_8ae23818bb0c1f 29-33,36-37
+  s_d17c2b7d90b00a::t_5b16d6445e6751 130
+  s_d17c2b7d90b00a::t_bbc602ab8a4543 150
+  s_d17c2b7d90b00a::t_5d687984d116bc 214
+  s_d17c2b7d90b00a::t_7b464ae5d72388 193
+  s_d17c2b7d90b00a::t_df38098ce9460a 234-235,239
+meme_games/apps/hivemind/routes.py
+  s_d17c2b7d90b00a::t_1db5509dfe0e4d 159
+meme_games/apps/whoami/routes.py
+  s_d17c2b7d90b00a::t_cad327b3cbcd09 174,176-178
+meme_games/apps/alias/components/settings.py
+  s_d17c2b7d90b00a::t_76301a4c317a9e 7-8,15-16
+  s_d17c2b7d90b00a::t_edc0bfe869cee2 62,65,69-71,73-75,81-82,93,95-98,102-103
+meme_games/apps/hivemind/components.py
+  s_d17c2b7d90b00a::t_1d3cd89440a7ce 309-311,315,319,321,323,325,329-330
+tests/test_hivemind.py
+  s_d17c2b7d90b00a::t_1ffce4d4e2f4b6 334,337-339
+meme_games/apps/codenames/components/game.py
+  s_d17c2b7d90b00a::t_68f5afe4bd46ba 216,218-219,223,225,228,233-235,247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "16113e4e2b2a55ad4ca0861a61517daac31692f3",
+  "prompts": {},
+  "sessions": {
+    "s_d17c2b7d90b00a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "286965a6-4995-48b7-9692-6a04eedae0bf",
+        "model": "grok-4.7"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
