@@ -35,6 +35,8 @@ html:not(.dark) {
   --border: 343 36% 62% !important;
   --input: 343 36% 62% !important;
   --ring: 343 64% 38% !important;
+  --destructive: 350 65% 38% !important;
+  --destructive-foreground: 0 0% 100% !important;
 }
 
 html.dark {
@@ -55,6 +57,8 @@ html.dark {
   --border: 342 32% 38% !important;
   --input: 342 32% 38% !important;
   --ring: 343 72% 70% !important;
+  --destructive: 350 80% 76% !important;
+  --destructive-foreground: 330 25% 9% !important;
 }
 
 .mg-page { background: transparent !important; }
@@ -67,8 +71,7 @@ body {
     radial-gradient(circle at 65% 78%, rgba(190, 71, 104, .12) 0 5px, transparent 6px),
     linear-gradient(135deg, transparent 48%, rgba(247, 168, 189, .08) 49% 51%, transparent 52%) !important;
   background-size: 180px 180px, 240px 240px, 210px 210px, 72px 72px !important;
-  font-family: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif !important;
-  animation: mg-sakura-drift 40s linear infinite;
+  font-family: "Segoe UI", system-ui, sans-serif !important;
 }
 
 /* Tint the page background instead of replacing it: the lobby pages (Who Am I in
@@ -94,7 +97,6 @@ body {
   content: "桜  ";
   display: inline-block;
   color: var(--mg-sakura-deep);
-  animation: mg-sakura-sway 3.5s ease-in-out infinite;
 }
 
 .mg-game-card,
@@ -107,7 +109,7 @@ body {
 .mg-content-card > * {
   position: relative;
   border: 1px solid hsl(var(--border)) !important;
-  border-radius: 18px 6px 18px 6px !important;
+  border-radius: .85rem !important;
   background: hsl(var(--card)) !important;
   box-shadow: 0 10px 28px rgba(91, 41, 68, .12) !important;
   backdrop-filter: blur(8px);
@@ -133,7 +135,6 @@ html.dark .mg-content-card > * {
   color: var(--mg-sakura);
   font-size: 1.25rem;
   pointer-events: none;
-  animation: mg-sakura-sway 4s ease-in-out infinite;
 }
 
 h1, h2, h3, h4, h5,
@@ -142,21 +143,12 @@ h1, h2, h3, h4, h5,
   letter-spacing: .025em;
 }
 
-h1::after {
-  content: "  花見";
-  color: var(--mg-sakura-deep);
-  font-size: .42em;
-  font-weight: 400;
-  vertical-align: middle;
-}
-
 .uk-btn:not(.mg-theme-toggle) {
-  border-radius: 999px !important;
+  border-radius: .55rem !important;
   border: 1px solid hsl(var(--border)) !important;
   background: hsl(var(--card)) !important;
   color: hsl(var(--foreground)) !important;
   font-family: inherit !important;
-  font-size: .8125rem;
   transition: transform .15s ease, box-shadow .15s ease;
 }
 
@@ -164,25 +156,25 @@ h1::after {
    there but you had to hunt for it. The blossom pink stays as the glow, not the ground. */
 .uk-btn.uk-btn-primary {
   border-color: var(--mg-sakura-deep) !important;
-  background: linear-gradient(135deg, var(--mg-sakura-deep), #9d3352) !important;
-  color: white !important;
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
   box-shadow: 0 4px 12px rgba(190, 71, 104, .25) !important;
 }
 
 .uk-btn.uk-btn-destructive {
   border-color: #9d3352 !important;
-  background: #fff !important;
-  color: #9d3352 !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--destructive)) !important;
   box-shadow: none !important;
 }
 
 .uk-btn:not(.mg-theme-toggle):hover {
-  transform: translateY(-2px) rotate(-1deg);
+  border-color: hsl(var(--primary)) !important;
   box-shadow: 0 6px 16px rgba(190, 71, 104, .25) !important;
 }
 
 .uk-btn:not(.mg-theme-toggle):active {
-  transform: translateY(0) scale(.97) rotate(0deg);
+  transform: none;
 }
 
 .uk-input,
@@ -298,7 +290,7 @@ h1::after {
 .mg-ready-badge,
 [data-ui="ready-button"][data-ready="true"] {
   background: rgba(247, 168, 189, .22) !important;
-  color: var(--mg-plum) !important;
+  color: hsl(var(--foreground)) !important;
   animation: mg-sakura-pop .3s ease-out;
 }
 
@@ -358,4 +350,32 @@ h1::after {
 @media (prefers-reduced-motion: reduce) {
   body, .mg-navbar h3::before, .mg-game-card::after, .mg-settings-section::after,
   .mg-ready-badge, [data-ui="ready-button"][data-ready="true"] { animation: none !important; }
+}
+
+h1, h2, h3 { font-family: Georgia, "Yu Mincho", serif; }
+
+.mg-lobby-tools .mg-lobby-settings {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+.mg-chat {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+}
+
+.uk-btn:focus-visible,
+summary:focus-visible {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: 3px;
+}
+
+.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.uk-input::placeholder,
+.uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uk-btn, .mg-section-caret { transition: none !important; }
 }

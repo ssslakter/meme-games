@@ -89,8 +89,7 @@ html.dark .mg-background > div {
 .mg-navbar {
   border: 0 !important;
   border-radius: 0 !important;
-  border-bottom: 8px solid #000 !important;
-  border-image: repeating-linear-gradient(90deg, #000 0 12px, #ff0 12px 24px) 8 !important;
+  border-bottom: 3px solid hsl(var(--primary)) !important;
   font-family: Verdana, Geneva, Tahoma, sans-serif !important;
 }
 
@@ -186,7 +185,7 @@ html:not(.dark) a:not(.uk-btn):visited { color: #551a8b; }
   background: var(--mg-retro-face) !important;
   color: #000 !important;
   font-family: Verdana, Geneva, Tahoma, sans-serif !important;
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 700 !important;
   letter-spacing: 0;
   text-transform: none;
@@ -471,4 +470,30 @@ html.dark .mg-toast {
 html.dark ::selection {
   background: var(--mg-retro-lime);
   color: #000;
+}
+
+.mg-lobby-tools .mg-lobby-settings {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+.mg-chat {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+}
+
+.uk-btn:focus-visible,
+summary:focus-visible {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: 3px;
+}
+
+.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.uk-input::placeholder,
+.uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uk-btn, .mg-section-caret { transition: none !important; }
 }

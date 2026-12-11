@@ -69,7 +69,7 @@
     error.textContent = '';
     status.textContent = `Loading ${name}…`;
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const css = await response.text();
       if (containsImport(css)) throw new Error('Template contains a forbidden @import rule');

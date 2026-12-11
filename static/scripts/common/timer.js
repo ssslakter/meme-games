@@ -45,14 +45,41 @@ const renderers = {
   },
 
   circle: (el, diff, duration) => {
-    const ratio = Math.max(0, diff) / duration;
+    if (!Number.isFinite(diff)) return;
+    const remaining = Math.max(0, diff);
+    const ratio = duration > 0 ? Math.min(1, remaining / duration) : 0;
     const fg    = htmx.find(el, '[ring-fg]');
     const C     = parseFloat(fg.getAttribute('stroke-dasharray'));
     fg.setAttribute('stroke-dashoffset', (C * (1 - ratio)).toFixed(2));
 
     const label = htmx.find(el, '[timer-text]');
-    const secs  = Math.ceil(diff / 1000);
-    label.textContent = secs > 0 ? secs + 's' : '0s';
+    const secs = Math.ceil(remaining / 1000);
+    if (label.textContent !== `${secs}s`) {
+      label.textContent = `${secs}s`;
+      el.setAttribute('aria-label', `${secs} seconds remaining`);
+    }
+
+    el.dataset.urgent = String(remaining <= 10000);
+    if (getComputedStyle(el).getPropertyValue('--mg-timer-digital-display').trim() !== 'grid') return;
+
+    const ticks = Math.ceil(remaining / 10);
+    const digits = `${String(Math.floor(ticks / 6000)).padStart(2, '0')}:${String(Math.floor(ticks / 100) % 60).padStart(2, '0')}:${String(ticks % 100).padStart(2, '0')}`;
+    const nodes = el.querySelectorAll('[data-digit]');
+    const values = digits.replaceAll(':', '').padStart(nodes.length, '0');
+    const segments = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+
+    nodes.forEach((node, index) => {
+      const value = values[index];
+      if (node.dataset.digit === value) return;
+      node.dataset.digit = value;
+      node.querySelectorAll('[data-segment]').forEach(segment => {
+        segment.dataset.lit = String(segments[Number(value)].includes(segment.dataset.segment));
+      });
+    });
+
+    const status = el.querySelector('.mg-digital-status');
+    const state = remaining <= 0 ? 'Time up' : remaining <= 10000 ? 'Urgent' : 'Active';
+    if (status.textContent !== state) status.textContent = state;
   }
 };
 

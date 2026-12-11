@@ -93,7 +93,7 @@ def IdentitySettings(u: User):
         id='identity-settings', cls='mg-settings-section', data_ui='identity-settings')
 
 
-def CustomCssSettings():
+def CustomCssSettings() -> FT:
     return Card(
         H3('Custom CSS'),
         P('Stored only in this browser and applied everywhere, including this page. '
@@ -107,6 +107,7 @@ def CustomCssSettings():
                     fh.Option('Autumn Grove', value='/static/styles/themes/autumn-grove.css'),
                     fh.Option('Cyberpunk 2077', value='/static/styles/themes/cyberpunk-2077.css'),
                     fh.Option('Deep Sea', value='/static/styles/themes/deep-sea.css'),
+                    fh.Option('Evangelion · Modern', value='/static/styles/themes/evangelion.css'),
                     fh.Option('Retro Web', value='/static/styles/themes/retro.css'),
                     fh.Option('Sakura', value='/static/styles/themes/sakura.css'),
                     id='custom-css-template', cls='uk-select w-full sm:max-w-sm',

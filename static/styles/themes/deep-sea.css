@@ -19,6 +19,8 @@
 }
 
 html:not(.dark) {
+  --destructive: 10 70% 38% !important;
+  --destructive-foreground: 0 0% 100% !important;
   --background: 192 38% 88% !important;
   --foreground: 198 55% 12% !important;
   --card: 180 45% 98% !important;
@@ -39,6 +41,8 @@ html:not(.dark) {
 }
 
 html.dark {
+  --destructive: 12 90% 76% !important;
+  --destructive-foreground: 200 62% 6% !important;
   --background: 200 62% 5% !important;
   --foreground: 176 44% 88% !important;
   --card: 199 48% 10% !important;
@@ -69,7 +73,6 @@ body {
     linear-gradient(160deg, transparent 46%, rgba(79, 227, 208, .05) 47% 53%, transparent 54%) !important;
   background-size: 100% 100%, 220px 220px, 300px 300px, 160px 160px !important;
   font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif !important;
-  animation: mg-sea-drift 52s linear infinite;
 }
 
 /* Tint the page background instead of replacing it: the lobby pages carry a photo on
@@ -105,7 +108,7 @@ body {
 .mg-content-card > * {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--mg-sea-glow) 30%, hsl(var(--border))) !important;
-  border-radius: 1.25rem !important;
+  border-radius: .85rem !important;
   background: hsl(var(--card)) !important;
   box-shadow: 0 12px 32px rgba(2, 18, 26, .16) !important;
   backdrop-filter: blur(9px);
@@ -134,7 +137,6 @@ html.dark .mg-content-card > * {
   color: var(--mg-sea-glow);
   font-size: .95rem;
   pointer-events: none;
-  animation: mg-sea-pulse 5s ease-in-out infinite;
 }
 
 h1, h2, h3, h4, h5,
@@ -144,7 +146,7 @@ h1, h2, h3, h4, h5,
 }
 
 .uk-btn:not(.mg-theme-toggle) {
-  border-radius: 999px !important;
+  border-radius: .55rem !important;
   border: 1px solid hsl(var(--border)) !important;
   background: hsl(var(--card)) !important;
   color: hsl(var(--foreground)) !important;
@@ -154,24 +156,24 @@ h1, h2, h3, h4, h5,
 
 .uk-btn.uk-btn-primary {
   border-color: transparent !important;
-  background: linear-gradient(135deg, #0f7f86, #14b8a6) !important;
-  color: #f2fffd !important;
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
   box-shadow: 0 6px 18px rgba(15, 127, 134, .35) !important;
 }
 
 .uk-btn.uk-btn-destructive {
   border-color: #c2412d !important;
   background: hsl(var(--card)) !important;
-  color: #c2412d !important;
+  color: hsl(var(--destructive)) !important;
   box-shadow: none !important;
 }
 
 .uk-btn:not(.mg-theme-toggle):hover {
-  transform: translateY(-2px);
+  border-color: hsl(var(--primary)) !important;
   box-shadow: 0 8px 22px rgba(15, 127, 134, .3), 0 0 16px rgba(79, 227, 208, .25) !important;
 }
 
-.uk-btn:not(.mg-theme-toggle):active { transform: translateY(0) scale(.97); }
+.uk-btn:not(.mg-theme-toggle):active { transform: none; }
 
 .uk-input,
 .uk-textarea,
@@ -297,7 +299,7 @@ html:not(.dark) .mg-timer {
 .mg-ready-badge,
 [data-ui="ready-button"][data-ready="true"] {
   background: rgba(79, 227, 208, .2) !important;
-  color: #0b6b72 !important;
+  color: hsl(var(--foreground)) !important;
   animation: mg-sea-pop .3s ease-out;
 }
 
@@ -363,4 +365,30 @@ html:not(.dark) .mg-timer {
 @media (prefers-reduced-motion: reduce) {
   body, .mg-game-card::after, .mg-settings-section::after,
   .mg-ready-badge, [data-ui="ready-button"][data-ready="true"] { animation: none !important; }
+}
+
+.mg-lobby-tools .mg-lobby-settings {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+.mg-chat {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+}
+
+.uk-btn:focus-visible,
+summary:focus-visible {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: 3px;
+}
+
+.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.uk-input::placeholder,
+.uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uk-btn, .mg-section-caret { transition: none !important; }
 }

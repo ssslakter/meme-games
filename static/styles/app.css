@@ -13,7 +13,7 @@
   color: var(--mg-timer-progress);
 }
 
-.mg-timer circle:first-child {
+.mg-timer-circle > circle:first-child {
   stroke: var(--mg-timer-track) !important;
   stroke-width: 7 !important;
 }
@@ -26,6 +26,10 @@
 .mg-timer [timer-text] {
   fill: var(--mg-timer-progress) !important;
 }
+
+.mg-visual-timer { min-width: 0; max-width: 100%; }
+.mg-timer-circle { display: var(--mg-timer-circle-display, block); }
+.mg-timer-digital { display: var(--mg-timer-digital-display, none); }
 
 .mg-anim {
   transition: left .5s ease-in-out, top .5s ease-in-out, width .5s ease-in-out, height .5s ease-in-out;

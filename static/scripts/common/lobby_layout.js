@@ -1,0 +1,24 @@
+(function () {
+  const narrow = matchMedia('(max-width: 1279px)');
+
+  function arrangeSettings(reset = false) {
+    document.querySelectorAll('.mg-lobby-tools .mg-settings-panel').forEach(panel => {
+      if (!reset && panel.dataset.layoutReady) return;
+      panel.open = !narrow.matches;
+      panel.dataset.layoutReady = 'true';
+    });
+  }
+
+  narrow.addEventListener('change', () => arrangeSettings(true));
+  document.addEventListener('DOMContentLoaded', () => arrangeSettings());
+  document.addEventListener('htmx:afterSettle', () => arrangeSettings());
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && narrow.matches) {
+      document.querySelectorAll('.mg-lobby-tools .mg-settings-panel[open]').forEach(panel => { panel.open = false; });
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!narrow.matches || event.target.closest('.mg-settings-panel')) return;
+    document.querySelectorAll('.mg-lobby-tools .mg-settings-panel[open]').forEach(panel => { panel.open = false; });
+  });
+})();

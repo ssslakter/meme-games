@@ -68,7 +68,6 @@ body {
   background-size: 32px 32px !important;
   background-position: 0 0, 0 0 !important;
   font-family: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif !important;
-  animation: mg-cyber-grid-drift 12s linear infinite;
 }
 
 .mg-background {
@@ -90,7 +89,6 @@ body {
   transform: perspective(420px) rotateX(62deg) scale(1.35);
   transform-origin: center top;
   mask-image: linear-gradient(to bottom, transparent, black 18%, black 75%, transparent);
-  animation: mg-cyber-floor 2.8s linear infinite;
 }
 
 .mg-background::after {
@@ -102,7 +100,6 @@ body {
   background: linear-gradient(90deg, transparent, rgba(0, 240, 255, .07), rgba(255, 52, 95, .1), transparent);
   filter: blur(12px);
   transform: skewX(-14deg);
-  animation: mg-cyber-ambient 8s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -114,9 +111,8 @@ body::after {
   background: linear-gradient(to bottom, transparent 0, rgba(0, 240, 255, .12) 47%, rgba(232, 251, 255, .22) 50%, rgba(255, 52, 95, .08) 53%, transparent 100%);
   background-repeat: no-repeat;
   background-size: 100% 14rem;
-  opacity: .5;
+  opacity: .06;
   mix-blend-mode: screen;
-  animation: mg-cyber-scan 7s linear infinite;
 }
 
 .mg-navbar,
@@ -129,7 +125,7 @@ body::after {
 .mg-content-card > * {
   border: 1px solid rgba(0, 240, 255, .16) !important;
   border-radius: 0 !important;
-  box-shadow: 5px 5px 0 rgba(255, 52, 95, .72), 0 0 18px rgba(0, 240, 255, .22) !important;
+  box-shadow: 2px 2px 0 rgba(255, 52, 95, .45) !important;
   background-color: color-mix(in srgb, hsl(var(--card)) 94%, transparent) !important;
   color: hsl(var(--card-foreground)) !important;
   background-image:
@@ -290,18 +286,17 @@ body::after {
 
 h1, h2, h3, h4, h5,
 .uk-h1, .uk-h2, .uk-h3, .uk-h4 {
-  font-style: italic;
-  font-weight: 900 !important;
+  font-style: normal;
+  font-weight: 700 !important;
   letter-spacing: .035em;
   text-transform: uppercase;
-  text-shadow: 2px 2px 0 rgba(255, 52, 95, .7), 0 0 12px rgba(0, 240, 255, .25);
+  text-shadow: none;
 }
 
-.uk-btn {
+.uk-btn:not(.mg-theme-toggle) {
   border: 1px solid currentColor !important;
   border-radius: 0 !important;
   padding-block: .6em !important;
-  font-size: .8125rem;
   font-weight: 800 !important;
   line-height: 1.25;
   letter-spacing: .01em;
@@ -550,7 +545,7 @@ html:not(.dark) .uk-h2,
 html:not(.dark) .uk-h3,
 html:not(.dark) .uk-h4 {
   color: var(--mg-cyber-ink) !important;
-  text-shadow: 3px 3px 0 rgba(255, 52, 95, .45);
+  text-shadow: none;
 }
 
 html:not(.dark) .mg-game-controls,
@@ -572,7 +567,7 @@ html:not(.dark) [data-ui="ready-button"][data-ready="true"] {
 
 html:not(.dark) body::after {
   mix-blend-mode: multiply;
-  opacity: .28;
+  opacity: .04;
 }
 
 ::selection {
@@ -607,4 +602,30 @@ html:not(.dark) body::after {
 
 @media (prefers-reduced-motion: reduce) {
   body, .mg-background::before, .mg-background::after, body::after { animation: none !important; }
+}
+
+.mg-lobby-tools .mg-lobby-settings {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+.mg-chat {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+}
+
+.uk-btn:focus-visible,
+summary:focus-visible {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: 3px;
+}
+
+.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.uk-input::placeholder,
+.uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uk-btn, .mg-section-caret { transition: none !important; }
 }
