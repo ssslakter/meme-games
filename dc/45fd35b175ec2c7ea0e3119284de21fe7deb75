@@ -1,0 +1,26 @@
+meme_games/apps/user/components/general.py
+  s_bab96db506023d::t_dcbb369800c97d 108
+static/styles/themes/cyberpunk-2077.css
+  s_bab96db506023d::t_a2083ade259682 632-637
+static/styles/themes/christmas.css
+  s_bab96db506023d::t_a2083ade259682 115-128
+  s_bab96db506023d::t_dcbb369800c97d 1-114
+static/styles/themes/sakura.css
+  s_bab96db506023d::t_a2083ade259682 382-399
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dc45fd35b175ec2c7ea0e3119284de21fe7deb75",
+  "prompts": {},
+  "sessions": {
+    "s_bab96db506023d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a264c6-4c85-7342-a4a0-cee2964eb29b",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
