@@ -1,0 +1,73 @@
+static/scripts/common/theme_effects.js
+  s_7b9477ca5127c5::t_d17b9147425d06 1-28,30-70,72-287,290-298,300,302-314,317-368
+  s_7b9477ca5127c5::t_ce9e01ca9a977c 299,301,315
+  s_7b9477ca5127c5::t_555370a68e2151 29,71,288-289,316
+meme_games/apps/shared/timer.py
+  s_7b9477ca5127c5::t_907925158f8f98 61-70,90,92
+static/styles/theme-timers.css
+  s_7b9477ca5127c5::t_907925158f8f98 1-65
+static/styles/themes/christmas.css
+  s_7b9477ca5127c5::t_65f134cd508e25 2-4,57,62-82,85-91,94-97,100-101,103-105,107,110-111,113-133,137-140,143-147,152-153,155,160-161,163,166,179-200,202-216,220-226,228-234
+  s_7b9477ca5127c5::t_76d4ad5191d604 217-219,227
+  s_7b9477ca5127c5::t_f5fe55a291e884 201
+static/styles/themes/evangelion.css
+  s_7b9477ca5127c5::t_1b2514da1e51b4 2-5,16-22,38-46,48-49,52-54,60-61,66,70-71,74-86,101-103,105,122,126-127,198,202-208,212-224,240,250,252
+static/styles/themes/autumn-grove.css
+  s_7b9477ca5127c5::t_aa5fe895b36bc0 393-496,498-509,511-516,518-525
+  s_7b9477ca5127c5::t_5fb54e609b5b70 6-7,497,517
+  s_7b9477ca5127c5::t_b90162ed9cf362 3-5,8
+  s_7b9477ca5127c5::t_1b3c5fb63a7643 510
+static/styles/theme-experience.css
+  s_7b9477ca5127c5::t_2dd1c19029117c 1,4-6,10-13,16-27,30-33,36-39,42-77,86-92,95-96,98-101,103-104,107-111,113-116,119-122,124,126-132
+  s_7b9477ca5127c5::t_c1d6dcc4b0baaa 78-81,83
+  s_7b9477ca5127c5::t_793eacc67f3b1e 123
+meme_games/apps/user/components/general.py
+  s_7b9477ca5127c5::t_8aedf032470b5f 97-98,100-105,107-109,111,113-119,124,127-128,135-137,139-144,151-161,163-169,171-175,177-181
+  s_7b9477ca5127c5::t_555370a68e2151 112,162,170,176
+  s_7b9477ca5127c5::t_ce9e01ca9a977c 138
+  s_7b9477ca5127c5::t_e788e0b64602ee 99
+  s_7b9477ca5127c5::t_0b8abe3ef63d32 182-183
+static/scripts/common/timer.js
+  s_7b9477ca5127c5::t_ceaa555b207029 22-23,51,72-74,112-133,137-143
+  s_7b9477ca5127c5::t_0d949e2487c675 52-53,65-70
+  s_7b9477ca5127c5::t_7db9c7c31c99a7 71,144
+static/styles/themes/sakura.css
+  s_7b9477ca5127c5::t_f5fe55a291e884 220
+  s_7b9477ca5127c5::t_76d4ad5191d604 2-4,67,71,73-75,77-79,82,84-92,95-105,108-113,116-117,119-121,125-135,138-145,148,152-153,157,160,163-167,169-174,177-184,186-187,195,200-201,203-204,206-217,221-235,238-247,250-255,258-266
+static/scripts/common/custom_css.js
+  s_7b9477ca5127c5::t_ce9e01ca9a977c 77
+  s_7b9477ca5127c5::t_098f7585480711 5-6,14,17,25,78,84,94,99-101,103,110-111,124-127,129
+  s_7b9477ca5127c5::t_532bb023f67f08 16,26-37,57
+meme_games/apps/home/routes.py
+  s_7b9477ca5127c5::t_e788e0b64602ee 35
+  s_7b9477ca5127c5::t_555370a68e2151 51,91
+static/styles/themes/retro.css
+  s_7b9477ca5127c5::t_1ab8bc0fa4f3ce 505-652,654-684
+  s_7b9477ca5127c5::t_b9dbbd8418fe5d 4-8
+  s_7b9477ca5127c5::t_5fb54e609b5b70 653
+README.md
+  s_7b9477ca5127c5::t_2a3a310fe43fe4 28-65
+static/images/themes/README.md
+  s_7b9477ca5127c5::t_47ceea64e7a2ca 7
+  s_7b9477ca5127c5::t_2a3a310fe43fe4 1-6,8-34
+static/styles/themes/deep-sea.css
+  s_7b9477ca5127c5::t_f37765ade442e2 3-8
+  s_7b9477ca5127c5::t_5fb54e609b5b70 528
+  s_7b9477ca5127c5::t_2e5aec4b46fa5b 401-527,529-534
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1e4661cd270c63edd2890a2084566ba9986c2ade",
+  "prompts": {},
+  "sessions": {
+    "s_7b9477ca5127c5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26516-d19b-7a13-93f5-d59f32ffcdfd",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
