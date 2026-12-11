@@ -19,9 +19,10 @@ function walkTimers(renderType, fn) {
     const target   = new Date(el.dataset.target).getTime();
     const diff     = target - now;
     const duration = parseFloat(el.dataset.duration);
+    if (!Number.isFinite(diff)) continue;
+
     fn(el, diff, duration);
 
-    if (!Number.isFinite(diff)) continue;
     if (!el.dataset.armed) {
       el.dataset.armed = "true";
       // inserted already finished: a reconnect re-render must not resubmit the word form
@@ -47,7 +48,9 @@ const renderers = {
   circle: (el, diff, duration) => {
     if (!Number.isFinite(diff)) return;
     const remaining = Math.max(0, diff);
-    const ratio = duration > 0 ? Math.min(1, remaining / duration) : 0;
+    const ratio = Number.isFinite(duration) && duration > 0 ? Math.min(1, remaining / duration) : 0;
+    el.style.setProperty('--mg-timer-remaining', ratio.toFixed(5));
+
     const fg    = htmx.find(el, '[ring-fg]');
     const C     = parseFloat(fg.getAttribute('stroke-dasharray'));
     fg.setAttribute('stroke-dashoffset', (C * (1 - ratio)).toFixed(2));
@@ -59,8 +62,16 @@ const renderers = {
       el.setAttribute('aria-label', `${secs} seconds remaining`);
     }
 
-    el.dataset.urgent = String(remaining <= 10000);
-    if (getComputedStyle(el).getPropertyValue('--mg-timer-digital-display').trim() !== 'grid') return;
+    const themeTime = el.querySelector('[data-theme-time]');
+    if (themeTime && themeTime.textContent !== `${secs}s`) themeTime.textContent = `${secs}s`;
+
+    const themeStatus = el.querySelector('[data-theme-status]');
+    const themeState = remaining <= 0 ? 'Time up' : remaining <= 10000 ? 'Almost there' : 'Time remaining';
+    if (themeStatus && themeStatus.textContent !== themeState) themeStatus.textContent = themeState;
+
+    const urgent = String(remaining <= 10000);
+    if (el.dataset.urgent !== urgent) el.dataset.urgent = urgent;
+    if (!usesDigitalTimer(el)) return;
 
     const ticks = Math.ceil(remaining / 10);
     const digits = `${String(Math.floor(ticks / 6000)).padStart(2, '0')}:${String(Math.floor(ticks / 100) % 60).padStart(2, '0')}:${String(ticks % 100).padStart(2, '0')}`;
@@ -98,13 +109,39 @@ function renderElapsedTimers() {
   }
 }
 
+let timerThemeVersion = 0;
+const timerThemeModes = new WeakMap();
+
+function usesDigitalTimer(el) {
+  let mode = timerThemeModes.get(el);
+  if (!mode || mode.version !== timerThemeVersion) {
+    mode = {
+      version: timerThemeVersion,
+      digital: getComputedStyle(el).getPropertyValue('--mg-timer-digital-display').trim() === 'grid'
+    };
+    timerThemeModes.set(el, mode);
+  }
+
+  return mode.digital;
+}
+
+document.addEventListener('theme:changed', () => timerThemeVersion++);
+new MutationObserver(() => timerThemeVersion++).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['class', 'data-theme-timers']
+});
+
 setInterval(renderTextTimers, 2000);
 setInterval(renderElapsedTimers, 1000);
 
-function animateVisuals() {
-  walkTimers('circle', (el, diff, duration) => {
-    renderers.circle(el, diff, duration);
-  });
+let lastTimerFrame = 0;
+
+function animateVisuals(timestamp) {
+  if (!document.hidden && timestamp - lastTimerFrame >= 1000 / 30) {
+    lastTimerFrame = timestamp;
+    walkTimers('circle', renderers.circle);
+  }
+
   requestAnimationFrame(animateVisuals);
 }
 requestAnimationFrame(animateVisuals);

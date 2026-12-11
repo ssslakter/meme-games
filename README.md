@@ -25,6 +25,44 @@ Run the tests with
 pixi run test
 ```
 
+## Themes
+
+Open **Settings → Themes & atmosphere** to preview Christmas, Sakura, Autumn Grove,
+Deep Sea, Evangelion, or Retro Web. Press **Save changes** to keep a theme. Existing
+saved copies remain editable; choose a theme again to load its newest version.
+Theme CSS and effect preferences stay in the current browser.
+
+Background effects, pointer interaction, the Christmas companion, and themed timers
+have independent switches. Motion follows the device's reduced-motion preference
+by default; choose **Still** to stop decorative animation. Click the Christmas
+companion for a snowfall burst, or use her close button to hide her until enabled
+again in Settings.
+
+The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
+components through `.mg-navbar`, `.mg-game-card`, `.mg-round-center`, `.mg-label`,
+and the existing color variables. These additional hooks control atmosphere and timers:
+
+| CSS variable | Purpose |
+| --- | --- |
+| `--mg-theme-scene` | `christmas`, `sakura`, `autumn-grove`, `deep-sea`, `evangelion`, or `retro`; omit to disable the scene |
+| `--mg-scene-color` | Optional CSS color for particles |
+| `--mg-scene-opacity` | Scene opacity from `0` to `1` |
+| `--mg-scene-speed` | Particle speed multiplier from `0.1` to `3` |
+| `--mg-timer-circle-display` | `none` hides the standard ring |
+| `--mg-timer-art-display` | `grid` enables the shared timer artwork |
+| `--mg-timer-digital-display` | `grid` enables the segmented digital timer |
+| `--mg-timer-heading`, `--mg-timer-caption` | Quoted text for the shared artwork |
+| `--mg-timer-progress`, `--mg-timer-track` | Timer colors |
+
+Artwork uses `.mg-timer-art`, `.mg-art-readout`, `.mg-art-track`, and
+`.mg-art-progress`. The timer updates `--mg-timer-remaining` from `1` to `0`, so CSS
+can draw any progress shape without another clock. Paused and urgent states use
+`data-paused` and `data-urgent` on `.mg-visual-timer`. Themes supply light and dark
+palettes with `html:not(.dark)` and `html.dark`.
+
+Original theme illustrations and their generation prompts are documented in
+[static/images/themes/README.md](static/images/themes/README.md).
+
 ## Agent players (optional)
 
 The MCP gateway is a separate package in `mcp_gateway/`; the web application does not install its dependencies unless you opt in.

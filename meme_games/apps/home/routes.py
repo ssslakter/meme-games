@@ -32,7 +32,7 @@ def GameCard(title, desc, href):
 
 
 @rt
-def index():
+def index() -> Any:
     footer = Footer(Div(
                 P("© 2025 Meme games. All rights reserved.",
                   cls="text-[color:hsl(var(--muted-foreground))]"),
@@ -48,6 +48,7 @@ def index():
         )
     return (Title("Home"),
             Div(
+        Background(no_image=True),
         Main(
             Navbar(),
             Section(
@@ -87,6 +88,6 @@ def index():
             cls="mg-page-content flex-1", data_ui='page-content'
         ),
         footer,
-        cls="mg-page flex flex-col min-h-screen pt-20 bg-gray-50 dark:bg-transparent",
+        cls="mg-page relative isolate flex flex-col min-h-screen pt-20 bg-gray-50 dark:bg-transparent",
         data_page='home', data_ui='page'
     ))

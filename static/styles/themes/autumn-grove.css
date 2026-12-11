@@ -1,5 +1,11 @@
 /* Late-October woodland theme for Meme Games */
 :root {
+  --mg-theme-scene: autumn-grove;
+  --mg-timer-circle-display: none;
+  --mg-timer-art-display: grid;
+  --mg-timer-heading: 'A MOMENT IN THE GROVE';
+  --mg-timer-caption: 'LET THE LEAVES TAKE THEIR TIME';
+  --mg-autumn-branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 150'%3E%3Cg fill='none' stroke='%23bd6c30' stroke-width='1.5'%3E%3Cpath d='M8 145Q64 81 153 13M51 99L24 45M81 70L82 26M103 54L148 65'/%3E%3C/g%3E%3Cg fill='%23b85c26'%3E%3Cpath d='M23 45Q-2 37 9 10Q35 16 23 45M51 99Q20 100 19 75Q45 62 51 99M82 26Q57 17 70 0Q91 5 82 26'/%3E%3C/g%3E%3Cg fill='%23d79d42'%3E%3Cpath d='M81 70Q43 68 51 39Q79 39 81 70M103 54Q104 19 134 22Q139 49 103 54M148 65Q161 35 170 51Q174 77 148 65M121 39Q134 11 156 14Q155 38 121 39'/%3E%3C/g%3E%3C/svg%3E");
   --mg-autumn-amber: #c9761f;
   --mg-autumn-rust: #9c3f22;
   --mg-autumn-ochre: #d9a441;
@@ -383,4 +389,137 @@ summary:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .uk-btn, .mg-section-caret { transition: none !important; }
+}
+
+body {
+  background-image: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+}
+
+html.dark body {
+  background-image: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') !important;
+}
+
+.mg-background {
+  background: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') center / cover !important;
+  filter: none !important;
+}
+
+html.dark .mg-background {
+  background: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') center / cover !important;
+}
+
+.mg-background > div { background: transparent !important; backdrop-filter: none !important; }
+
+.mg-navbar {
+  border-bottom: 4px double #b9894d !important;
+  background: linear-gradient(100deg, hsl(var(--card)), hsl(var(--card) / .95)), var(--mg-autumn-branch) right center / 100px no-repeat !important;
+  box-shadow: 0 4px 0 #53301922, 0 10px 24px #29160e22 !important;
+}
+
+.mg-navbar h3::before {
+  content: '';
+  width: 1.8rem;
+  height: 1.8rem;
+  display: inline-block;
+  margin-right: .55rem;
+  vertical-align: middle;
+  background: var(--mg-autumn-branch) center / contain no-repeat;
+}
+
+:is(.mg-game-card, .mg-round-history, .mg-round-center, .mg-settings-panel, .mg-panel, .mg-settings-section, .mg-spectators, .mg-chat) {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: .2rem .2rem 1.15rem .2rem !important;
+  background: linear-gradient(120deg, hsl(var(--card)), hsl(var(--card) / .96)), repeating-linear-gradient(2deg, #794f1c0c 0 1px, transparent 1px 5px) !important;
+  box-shadow: inset 0 0 0 4px hsl(var(--card)), inset 0 0 0 5px #b9894d33, 0 8px 26px #2c160e26 !important;
+}
+
+.mg-game-card::after, .mg-settings-section::after { content: ''; }
+
+.mg-settings-summary {
+  border-bottom: 1px solid #b9894d44;
+  color: hsl(var(--primary));
+  font-family: Georgia, serif;
+}
+
+.uk-btn:not(.mg-theme-toggle) {
+  border-radius: .3rem .3rem .8rem .3rem !important;
+  background: linear-gradient(160deg, hsl(var(--card)), hsl(var(--secondary))) !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 2px 0 #5e391733 !important;
+}
+
+.uk-btn.uk-btn-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)), color-mix(in srgb, hsl(var(--primary)) 82%, #47260f)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  box-shadow: inset 0 1px 0 #f6dbac55, 0 3px 0 #5e391766 !important;
+}
+
+.uk-btn.uk-btn-destructive { background: hsl(var(--card)) !important; }
+
+.mg-timer {
+  width: min(100%, 22rem);
+  color: #69391c !important;
+  filter: drop-shadow(0 5px 8px #2b160d22);
+}
+
+.mg-timer-art {
+  position: relative;
+  isolation: isolate;
+  gap: .6rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1.15rem 2rem;
+  overflow: hidden;
+  border: 1px solid #b58a54;
+  border-radius: .25rem .25rem 1.75rem .25rem;
+  background: linear-gradient(125deg, #fff8e9, #f1dfb8);
+  color: #69391c;
+  box-shadow: inset 0 0 0 5px #fff4dc, inset 0 0 0 6px #b58a5455, 0 5px 0 #6c461e33;
+  text-align: center;
+}
+
+.mg-timer-art::before, .mg-timer-art::after {
+  position: absolute;
+  z-index: -1;
+  width: 100px;
+  height: 100px;
+  background: var(--mg-autumn-branch) center / contain no-repeat;
+  opacity: .7;
+  content: '';
+  pointer-events: none;
+}
+
+.mg-timer-art::before { left: -18px; bottom: -7px; transform: rotate(12deg); }
+.mg-timer-art::after { right: -25px; top: -15px; transform: rotate(190deg); }
+
+.mg-art-heading { font: 600 .55rem/1.5 system-ui, sans-serif; letter-spacing: .22em; }
+.mg-art-readout { font: 4rem/1 Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+
+.mg-art-track {
+  height: 1rem;
+  margin: 0 .4rem;
+  overflow: hidden;
+  background: #e0cc9e;
+  border-radius: 100% 0;
+  box-shadow: inset 0 1px 3px #6c461e33;
+}
+
+.mg-art-progress {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(130deg, #ab4f25 0 11px, #d38a35 11px 22px, #bba044 22px 33px);
+  border-radius: inherit;
+  transition: width .2s linear;
+}
+
+.mg-art-caption { font: .5rem/1.6 system-ui, sans-serif; letter-spacing: .12em; }
+
+[data-urgent='true'] .mg-art-readout { color: #a53d24; }
+[data-urgent='true'] .mg-art-progress { background: #a53d24; }
+[data-paused='true'] .mg-art-progress { opacity: .55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-art-progress { transition: none; }
 }

@@ -58,6 +58,16 @@ def DigitalTimer(seconds: float, paused: bool) -> FT:
         cls='mg-timer-digital', aria_hidden='true')
 
 
+def ArtTimer(seconds: float, paused: bool) -> FT:
+    status = 'Paused' if paused else 'Time up' if seconds <= 0 else 'Time remaining'
+    return Div(
+        Div(cls='mg-art-heading'),
+        Div(Span(f'{max(0, math.ceil(seconds))}s', data_theme_time=True), cls='mg-art-readout'),
+        Div(Div(cls='mg-art-progress'), cls='mg-art-track'),
+        Div(Span(status, data_theme_status=True), cls='mg-art-caption'),
+        cls='mg-timer-art', aria_hidden='true')
+
+
 def CircleTimer(time: dt.timedelta | float, **kwargs: Any) -> FT:
     seconds = time.total_seconds() if isinstance(time, dt.timedelta) else time
     circumference = 2 * math.pi * 45
@@ -77,6 +87,7 @@ def CircleTimer(time: dt.timedelta | float, **kwargs: Any) -> FT:
                      timer_text=True, dominant_baseline='middle', cls='fill-current'),
             viewBox='0 0 100 100', cls='mg-timer-circle w-20 h-20', aria_hidden='true'),
         DigitalTimer(seconds, paused),
+        ArtTimer(seconds, paused),
         cls='mg-visual-timer', role='timer', aria_label=f'{max(0, math.ceil(seconds))} seconds remaining',
-        data_urgent=str(seconds <= 10).lower())
+        style=f'--mg-timer-remaining: {ratio:.6f}', data_urgent=str(seconds <= 10).lower())
     return Timer(time, renderer=renderer, data_render='circle', **kwargs)

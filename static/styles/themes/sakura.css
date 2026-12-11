@@ -1,5 +1,7 @@
-/* Japanese spring and sakura theme for Meme Games */
 :root {
+  --mg-theme-scene: sakura;
+  --mg-timer-circle-display: none;
+  --mg-timer-art-display: grid;
   --mg-sakura: #f7a8bd;
   --mg-sakura-deep: #be4768;
   --mg-plum: #5b2944;
@@ -61,176 +63,128 @@ html.dark {
   --destructive-foreground: 330 25% 9% !important;
 }
 
-.mg-page { background: transparent !important; }
-
 body {
-  background-color: hsl(var(--background)) !important;
-  background-image:
-    radial-gradient(circle at 10% 15%, rgba(247, 168, 189, .22) 0 4px, transparent 5px),
-    radial-gradient(circle at 85% 22%, rgba(247, 168, 189, .18) 0 6px, transparent 7px),
-    radial-gradient(circle at 65% 78%, rgba(190, 71, 104, .12) 0 5px, transparent 6px),
-    linear-gradient(135deg, transparent 48%, rgba(247, 168, 189, .08) 49% 51%, transparent 52%) !important;
-  background-size: 180px 180px, 240px 240px, 210px 210px, 72px 72px !important;
+  background: hsl(var(--background)) !important;
   font-family: "Segoe UI", system-ui, sans-serif !important;
 }
 
-/* Tint the page background instead of replacing it: the lobby pages (Who Am I in
-   particular) carry a photo on .mg-background, and overriding background-image
-   here erased it. The overlay child is empty, so the wash goes there. */
-.mg-background { filter: none !important; }
+.mg-page { background: transparent !important; }
 
-.mg-background > div {
+.mg-background {
+  filter: none !important;
+  background-color: hsl(var(--background)) !important;
   background-image:
-    radial-gradient(ellipse at top, rgba(247, 168, 189, .24), transparent 58%),
-    linear-gradient(to bottom, transparent, rgba(102, 143, 105, .08));
+    radial-gradient(ellipse at 12% 0, #edb4c355, transparent 55%),
+    radial-gradient(ellipse at 95% 85%, #97aa8d30, transparent 50%),
+    repeating-linear-gradient(90deg, transparent 0 5px, #b37f8b05 5px 6px) !important;
 }
 
-.mg-navbar {
-  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent) !important;
-  border: 0 !important;
-  border-bottom: 2px solid var(--mg-sakura) !important;
-  box-shadow: 0 5px 20px rgba(91, 41, 68, .12) !important;
-  backdrop-filter: blur(14px);
-}
+.mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
-.mg-navbar h3::before {
-  content: "桜  ";
-  display: inline-block;
-  color: var(--mg-sakura-deep);
-}
-
-.mg-game-card,
-.mg-round-history,
-.mg-round-center,
-.mg-settings-panel,
-.mg-panel,
-.mg-settings-section,
-.mg-spectators,
-.mg-content-card > * {
-  position: relative;
-  border: 1px solid hsl(var(--border)) !important;
-  border-radius: .85rem !important;
-  background: hsl(var(--card)) !important;
-  box-shadow: 0 10px 28px rgba(91, 41, 68, .12) !important;
-  backdrop-filter: blur(8px);
-}
-
-html.dark .mg-game-card,
-html.dark .mg-round-history,
-html.dark .mg-round-center,
-html.dark .mg-settings-panel,
-html.dark .mg-panel,
-html.dark .mg-settings-section,
-html.dark .mg-spectators,
-html.dark .mg-content-card > * {
-  background: color-mix(in srgb, hsl(var(--card)) 94%, transparent) !important;
-}
-
-.mg-game-card::after,
-.mg-settings-section::after {
-  content: "✿";
+.mg-background::before {
+  content: "";
   position: absolute;
-  top: .35rem;
-  right: .65rem;
-  color: var(--mg-sakura);
-  font-size: 1.25rem;
+  inset: 3rem auto auto 0;
+  width: min(45vw, 550px);
+  height: 420px;
+  opacity: .48;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 420'%3E%3Cdefs%3E%3Cg id='f' fill='%23e4a0b4'%3E%3Cpath d='M0 0C-19-9-12-29 0-19 12-29 19-9 0 0M0 0C3-21 25-22 19-7 32 1 11 15 0 0M0 0C20-4 29 16 13 16 9 32-9 18 0 0M0 0C10 17-6 33-11 17-29 19-22-3 0 0M0 0C-12 17-32 10-19-1-26-16-5-21 0 0'/%3E%3Ccircle r='3' fill='%23bb6986'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%237f5961' stroke-linecap='round'%3E%3Cpath d='M-10 310Q95 160 185 144T370 45M93 190Q93 117 154 44M186 145Q261 177 325 131M260 106Q289 56 283 16' stroke-width='5'/%3E%3Cpath d='M116 170l46-39M147 147l-8-43M201 139l23-53M311 76l33 12M286 150l12 28' stroke-width='2'/%3E%3C/g%3E%3Cuse href='%23f' x='151' y='47'/%3E%3Cuse href='%23f' x='125' y='94' transform='rotate(18 125 94)'/%3E%3Cuse href='%23f' x='165' y='121'/%3E%3Cuse href='%23f' x='215' y='94' transform='rotate(27 215 94)'/%3E%3Cuse href='%23f' x='248' y='133'/%3E%3Cuse href='%23f' x='293' y='168'/%3E%3Cuse href='%23f' x='324' y='127' transform='rotate(17 324 127)'/%3E%3Cuse href='%23f' x='285' y='25'/%3E%3Cuse href='%23f' x='337' y='86'/%3E%3Cuse href='%23f' x='365' y='48' transform='rotate(17 365 48)'/%3E%3Cuse href='%23f' x='92' y='174'/%3E%3C/svg%3E") left top / contain no-repeat;
   pointer-events: none;
 }
 
-h1, h2, h3, h4, h5,
-.uk-h1, .uk-h2, .uk-h3, .uk-h4 {
-  color: hsl(var(--foreground)) !important;
-  letter-spacing: .025em;
+.mg-background::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12rem;
+  opacity: .16;
+  background:
+    radial-gradient(ellipse at 50% 100%, transparent 65%, #a8848e 66% 68%, transparent 69%) 0 0 / 80px 38px,
+    radial-gradient(ellipse at 50% 100%, transparent 65%, #a8848e 66% 68%, transparent 69%) 40px 19px / 80px 38px;
+  mask-image: linear-gradient(transparent, #000);
+  pointer-events: none;
 }
 
-.uk-btn:not(.mg-theme-toggle) {
-  border-radius: .55rem !important;
+.mg-navbar {
+  border: 0 !important;
+  border-bottom: 1px solid #c2839b70 !important;
+  background: hsl(var(--card) / .95) !important;
+  box-shadow: 0 6px 24px #6d384b10 !important;
+  backdrop-filter: blur(16px);
+}
+
+.mg-navbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: linear-gradient(90deg, #a95270, #f1b6c8 35%, #e8cba3 65%, #849b79);
+  pointer-events: none;
+}
+
+.mg-navbar h3 { font-family: Georgia, "Yu Mincho", serif; letter-spacing: .03em; }
+.mg-navbar h3::before { content: "桜"; margin-right: .55rem; color: hsl(var(--primary)); font-weight: 400; }
+
+.mg-game-card, .mg-round-history, .mg-round-center, .mg-settings-panel,
+.mg-panel, .mg-settings-section, .mg-spectators, .mg-chat,
+.mg-content-card > *, .mg-game-controls, .uk-modal-dialog, .mg-toast {
   border: 1px solid hsl(var(--border)) !important;
+  border-radius: 1.1rem .35rem 1.1rem .35rem !important;
+  background: hsl(var(--card) / .96) !important;
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 10px 28px #5b294410, inset 0 1px 0 #ffffff45 !important;
+}
+
+.mg-game-card { position: relative; border-top: 3px solid #db9bb0 !important; }
+.mg-game-card::after { content: "✿"; position: absolute; right: .6rem; bottom: .1rem; color: #c7889c50; font-size: 2rem; pointer-events: none; }
+.mg-settings-summary { background: hsl(var(--secondary) / .45); border-radius: 1rem .3rem 0 0; }
+.mg-lobby-tools .mg-lobby-settings { background: hsl(var(--card)) !important; }
+
+h1, h2, h3 { font-family: Georgia, "Yu Mincho", serif; }
+h1, h2, h3, h4, h5 { color: hsl(var(--foreground)); }
+
+.uk-btn:not(.mg-theme-toggle) {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: .75rem .25rem .75rem .25rem !important;
   background: hsl(var(--card)) !important;
   color: hsl(var(--foreground)) !important;
   font-family: inherit !important;
-  transition: transform .15s ease, box-shadow .15s ease;
+  box-shadow: 0 2px 0 #9c657a14 !important;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 
-/* White on the pale end of the old gradient came out at roughly 1.9:1 - the label was
-   there but you had to hunt for it. The blossom pink stays as the glow, not the ground. */
 .uk-btn.uk-btn-primary {
-  border-color: var(--mg-sakura-deep) !important;
+  border-color: hsl(var(--primary)) !important;
   background: hsl(var(--primary)) !important;
   color: hsl(var(--primary-foreground)) !important;
-  box-shadow: 0 4px 12px rgba(190, 71, 104, .25) !important;
+  box-shadow: inset 0 1px 0 #ffffff35, 0 4px 12px #be476825 !important;
 }
 
-.uk-btn.uk-btn-destructive {
-  border-color: #9d3352 !important;
-  background: hsl(var(--card)) !important;
-  color: hsl(var(--destructive)) !important;
-  box-shadow: none !important;
+.uk-btn.uk-btn-destructive { color: hsl(var(--destructive)) !important; background: hsl(var(--destructive) / .07) !important; }
+.uk-btn:not(.mg-theme-toggle):hover { border-color: hsl(var(--primary)) !important; box-shadow: 0 4px 14px #be476830 !important; }
+.uk-btn:not(.mg-theme-toggle):active { transform: translateY(1px); }
+.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
+.uk-btn:focus-visible, summary:focus-visible { outline: 2px solid hsl(var(--ring)) !important; outline-offset: 3px; }
+
+.uk-input, .uk-textarea, .uk-select {
+  border: 1px solid hsl(var(--input)) !important;
+  border-radius: .65rem .25rem .65rem .25rem !important;
+  background: hsl(var(--background) / .6) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: inset 0 2px 4px #5b294408 !important;
 }
 
-.uk-btn:not(.mg-theme-toggle):hover {
-  border-color: hsl(var(--primary)) !important;
-  box-shadow: 0 6px 16px rgba(190, 71, 104, .25) !important;
-}
+.uk-input:focus, .uk-textarea:focus, .uk-select:focus { border-color: hsl(var(--primary)) !important; box-shadow: 0 0 0 3px #f7a8bd30 !important; }
+.uk-input::placeholder, .uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+.mg-avatar, .mg-avatar-big { border: 3px solid var(--mg-sakura) !important; box-shadow: 0 0 0 3px #f7a8bd25; }
+.mg-label { border-radius: .8rem .25rem .8rem .25rem !important; box-shadow: 0 6px 18px #5b294430 !important; }
+.mg-theme-toggle { --mg-theme-toggle-bg: var(--mg-plum); --mg-theme-toggle-icon: var(--mg-cream); --mg-theme-toggle-thumb: var(--mg-cream); }
+.mg-ready-badge, [data-ui='ready-button'][data-ready='true'] { background: #f7a8bd30 !important; color: hsl(var(--foreground)) !important; }
+.mg-word-entry[data-result='guessed'] { background-color: #668f6920 !important; }
+.mg-word-entry[data-result='skipped'] { background-color: #be47681a !important; }
 
-.uk-btn:not(.mg-theme-toggle):active {
-  transform: none;
-}
-
-.uk-input,
-.uk-textarea,
-.uk-select {
-  border: 1px solid hsl(var(--border)) !important;
-  border-radius: 12px !important;
-  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent) !important;
-  box-shadow: inset 0 1px 4px rgba(91, 41, 68, .08) !important;
-}
-
-.uk-input:focus,
-.uk-textarea:focus,
-.uk-select:focus {
-  border-color: var(--mg-sakura-deep) !important;
-  box-shadow: 0 0 0 3px rgba(247, 168, 189, .28) !important;
-}
-
-.mg-avatar,
-.mg-avatar-big {
-  border: 3px solid var(--mg-sakura) !important;
-  box-shadow: 0 0 0 4px rgba(247, 168, 189, .18), 0 8px 20px rgba(91, 41, 68, .18);
-}
-
-.mg-game-controls {
-  background: color-mix(in srgb, hsl(var(--card)) 92%, transparent) !important;
-  border-color: var(--mg-sakura) !important;
-  box-shadow: 0 -8px 24px rgba(91, 41, 68, .12);
-  backdrop-filter: blur(12px);
-}
-
-.mg-timer {
-  --mg-timer-progress: var(--mg-sakura-deep);
-  --mg-timer-track: rgba(247, 168, 189, .35);
-  color: var(--mg-sakura-deep) !important;
-  filter: drop-shadow(0 3px 5px rgba(190, 71, 104, .22));
-}
-
-.mg-theme-toggle {
-  --mg-theme-toggle-bg: var(--mg-plum);
-  --mg-theme-toggle-icon: var(--mg-cream);
-  --mg-theme-toggle-thumb: var(--mg-cream);
-}
-
-.uk-checkbox {
-  position: relative;
-  border-color: var(--mg-sakura-deep) !important;
-  accent-color: var(--mg-sakura-deep);
-}
-
-.uk-checkbox:checked {
-  background-image: none !important;
-  background-color: var(--mg-sakura-deep) !important;
-  border-color: var(--mg-sakura-deep) !important;
-}
-
+.uk-checkbox { position: relative; border-color: hsl(var(--primary)) !important; accent-color: hsl(var(--primary)); }
+.uk-checkbox:checked { background-image: none !important; background-color: hsl(var(--primary)) !important; border-color: hsl(var(--primary)) !important; }
 .uk-checkbox:checked::after {
   content: "";
   position: absolute;
@@ -238,64 +192,78 @@ h1, h2, h3, h4, h5,
   top: 1px;
   width: 4px;
   height: 8px;
-  border: solid var(--mg-cream);
+  border: solid hsl(var(--primary-foreground));
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
-.uk-range {
-  -webkit-appearance: none !important;
-  appearance: none !important;
+.uk-range { accent-color: hsl(var(--primary)); }
+::selection { background: #f7a8bd; color: #5b2944; }
+
+.mg-timer { width: min(100%, 22rem); color: hsl(var(--primary)) !important; filter: none !important; }
+.mg-visual-timer { width: 100%; }
+
+.mg-timer-art {
+  position: relative;
+  justify-items: center;
+  gap: .6rem;
+  min-width: 0;
+  padding: 1rem 1.25rem 1.2rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem .3rem 1.5rem .3rem;
+  background:
+    radial-gradient(ellipse at 0 0, #f7a8bd30, transparent 60%),
+    hsl(var(--card));
+  box-shadow: 0 8px 20px #5b294415;
+}
+
+.mg-art-heading { text-align: center; font-size: 0 !important; line-height: 1.3; }
+.mg-art-heading::before { content: "花見"; display: block; margin-bottom: .2rem; font-family: Georgia, serif; font-size: 1rem; color: hsl(var(--primary)); letter-spacing: .2em; }
+.mg-art-heading::after { content: "A MOMENT IN BLOOM"; color: hsl(var(--muted-foreground)); font-size: .56rem; letter-spacing: .19em; font-weight: 600; }
+.mg-art-readout { font-family: Georgia, serif; font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1; color: hsl(var(--primary)); font-variant-numeric: tabular-nums; }
+
+.mg-art-track {
+  position: relative;
   width: 100%;
-  height: 1.25rem;
-  background: transparent !important;
-  accent-color: var(--mg-sakura-deep);
-  cursor: pointer;
+  height: 1.7rem;
+  overflow: hidden;
+  border: 3px solid #334a35;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse, #dacbb7 0 1px, transparent 1.3px) 0 0 / 5px 4px,
+    #fff6e8;
+  box-shadow: 0 3px 0 #334a3518;
 }
 
-.uk-range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--mg-sakura), rgba(247, 168, 189, .25));
+.mg-art-progress {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--mg-timer-remaining, 1));
+  transform-origin: left;
+  border-radius: .8rem;
+  background:
+    repeating-linear-gradient(100deg, transparent 0 16px, #ffd8c185 16px 18px),
+    linear-gradient(#ef9e8d, #e78576);
+  box-shadow: inset 0 2px 0 #ffd2be;
 }
 
-.uk-range::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--mg-sakura), rgba(247, 168, 189, .25));
+.mg-art-track::after {
+  content: "";
+  position: absolute;
+  inset: -1px 17%;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 3px), #334a35 0 25%);
+  pointer-events: none;
 }
 
-.uk-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
-  border-radius: 50%;
-  border: 2px solid var(--mg-cream);
-  background: var(--mg-sakura-deep);
-  box-shadow: 0 2px 6px rgba(190, 71, 104, .4);
-  cursor: pointer;
-}
+.mg-art-caption { font-size: 0 !important; line-height: 1.4; }
+.mg-art-caption::before { content: none; }
+.mg-art-caption::after { content: "Salmon roll · made to share"; font-family: Georgia, serif; font-style: italic; font-size: .68rem; color: hsl(var(--muted-foreground)); }
+[data-paused='true'] .mg-art-caption::after { content: "A moment to pause"; }
+[data-urgent='true']:not([data-paused='true']) .mg-art-readout { color: hsl(var(--destructive)); }
 
-.uk-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--mg-cream);
-  border-radius: 50%;
-  background: var(--mg-sakura-deep);
-  box-shadow: 0 2px 6px rgba(190, 71, 104, .4);
-  cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .uk-btn { transition: none !important; }
 }
-
-.mg-ready-badge,
-[data-ui="ready-button"][data-ready="true"] {
-  background: rgba(247, 168, 189, .22) !important;
-  color: hsl(var(--foreground)) !important;
-  animation: mg-sakura-pop .3s ease-out;
-}
-
-.mg-word-entry[data-result="guessed"] { background-color: rgba(102, 143, 105, .14) !important; }
-.mg-word-entry[data-result="skipped"] { background-color: rgba(190, 71, 104, .12) !important; }
 
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 [data-page="codenames"] .mg-word-card[data-color="red"] {
@@ -318,82 +286,4 @@ h1, h2, h3, h4, h5,
   background: #211820 !important;
   color: #fff5f7 !important;
   box-shadow: 0 10px 28px rgba(33, 24, 32, .28) !important;
-}
-
-.mg-toast {
-  border-radius: 18px 6px 18px 6px !important;
-  background: color-mix(in srgb, hsl(var(--card)) 95%, transparent) !important;
-  box-shadow: 0 10px 28px rgba(91, 41, 68, .18) !important;
-  backdrop-filter: blur(10px);
-}
-
-::selection {
-  background: var(--mg-sakura);
-  color: var(--mg-plum);
-}
-
-@keyframes mg-sakura-drift {
-  to { background-position: 180px 180px, -240px 240px, 210px -210px, 72px 72px; }
-}
-
-@keyframes mg-sakura-sway {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(8deg); }
-}
-
-@keyframes mg-sakura-pop {
-  0% { transform: scale(.8); }
-  60% { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body, .mg-navbar h3::before, .mg-game-card::after, .mg-settings-section::after,
-  .mg-ready-badge, [data-ui="ready-button"][data-ready="true"] { animation: none !important; }
-}
-
-h1, h2, h3 { font-family: Georgia, "Yu Mincho", serif; }
-
-.mg-lobby-tools .mg-lobby-settings {
-  background: hsl(var(--card)) !important;
-  color: hsl(var(--card-foreground)) !important;
-}
-
-.mg-chat {
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card)) !important;
-  color: hsl(var(--card-foreground));
-}
-
-.uk-btn:focus-visible,
-summary:focus-visible {
-  outline: 2px solid hsl(var(--ring)) !important;
-  outline-offset: 3px;
-}
-
-.uk-btn:disabled { opacity: .45; cursor: not-allowed; }
-
-.uk-input::placeholder,
-.uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .uk-btn, .mg-section-caret { transition: none !important; }
-}
-
-html:not(.dark) {
-  --background: 350 55% 96% !important;
-  --border: 345 35% 76% !important;
-  --input: 345 35% 67% !important;
-}
-
-html:not(.dark) body {
-  background-image: radial-gradient(circle at 20% 25%, rgba(190, 71, 104, .1) 0 3px, transparent 4px), radial-gradient(circle at 75% 70%, rgba(247, 168, 189, .18) 0 5px, transparent 6px) !important;
-  background-size: 180px 180px, 250px 250px !important;
-}
-
-html:not(.dark) .mg-game-card, html:not(.dark) .mg-round-history,
-html:not(.dark) .mg-round-center, html:not(.dark) .mg-settings-panel,
-html:not(.dark) .mg-panel, html:not(.dark) .mg-settings-section,
-html:not(.dark) .mg-spectators, html:not(.dark) .mg-content-card > * {
-  box-shadow: 0 8px 24px rgba(91, 41, 68, .08) !important;
 }

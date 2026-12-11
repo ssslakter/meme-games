@@ -94,40 +94,91 @@ def IdentitySettings(u: User):
 
 
 def CustomCssSettings() -> FT:
+    themes = (
+        ('christmas', 'Christmas', 'Candy canes, frosted glass & snowfall'),
+        ('sakura', 'Sakura', 'Blossoms, paper & a sushi countdown'),
+        ('autumn-grove', 'Autumn Grove', 'Golden woodland & drifting leaves'),
+        ('deep-sea', 'Deep Sea', 'Bioluminescence & a diving instrument'),
+        ('evangelion', 'Evangelion', 'Reactive A.T. field & a NERV clock'),
+        ('retro', 'Retro Web', 'Pixel stars & an arcade countdown'),
+    )
+
     return Card(
-        H3('Custom CSS'),
-        P('Stored only in this browser and applied everywhere, including this page. '
-          'Untick "Enable custom CSS" and save to go back to the default look.',
-          cls=TextT.muted),
+        H3('Themes & atmosphere'),
+        P('Pick a world for your next game night. Each theme has its own scenery, details, and timer. '
+          'Your choices stay in this browser.', cls=TextT.muted),
         Div(
+            Div(*[
+                fh.Button(
+                    Span(Span(cls='mg-theme-preview-art'), cls=f'mg-theme-preview mg-theme-preview-{slug}',
+                         aria_hidden='true'),
+                    Span(Strong(name), Small(description), cls='mg-theme-choice-label'),
+                    type='button', cls='mg-theme-choice', data_theme_choice=slug,
+                    onclick=f"loadCustomCssTemplate('/static/styles/themes/{slug}.css', '{name}')")
+                for slug, name, description in themes
+            ], cls='mg-theme-gallery'),
             Div(
                 FormLabel('Template', fr='custom-css-template', cls='block'),
                 fh.Select(
                     fh.Option('Choose a template…', value='', selected=True),
-                    fh.Option('Autumn Grove', value='/static/styles/themes/autumn-grove.css'),
-                    fh.Option('Christmas', value='/static/styles/themes/christmas.css'),
-                    fh.Option('Cyberpunk 2077', value='/static/styles/themes/cyberpunk-2077.css'),
-                    fh.Option('Deep Sea', value='/static/styles/themes/deep-sea.css'),
-                    fh.Option('Evangelion · Modern', value='/static/styles/themes/evangelion.css'),
-                    fh.Option('Retro Web', value='/static/styles/themes/retro.css'),
-                    fh.Option('Sakura', value='/static/styles/themes/sakura.css'),
+                    *[fh.Option(name, value=f'/static/styles/themes/{slug}.css') for slug, name, _ in themes],
                     id='custom-css-template', cls='uk-select w-full sm:max-w-sm',
                     onchange="if (this.value) { loadCustomCssTemplate(this.value, this.options[this.selectedIndex].text); this.value = ''; }"),
-                P('Loading a template only places its contents in the editor. Edit it freely, then press Save changes.',
+                P('Choose a theme to preview it here, then press Save changes to keep it. '
+                  'You can edit its CSS below.',
                   cls=TextT.muted),
                 cls='space-y-2'),
             Div(
                 CheckboxX(id='custom-css-enabled', cls='shrink-0'),
                 FormLabel('Enable custom CSS', fr='custom-css-enabled', cls='m-0 cursor-pointer'),
                 cls='flex items-center gap-2'),
-            TextArea(id='custom-css-editor', rows=20, spellcheck='false',
-                     placeholder='html:not(.dark) {\n  /* light theme */\n}\n\nhtml.dark {\n  /* dark theme */\n}',
-                     cls='w-full resize-y font-mono whitespace-pre'),
+            ThemeEffectSettings(),
+            Details(
+                Summary('Customize theme CSS', cls='cursor-pointer font-semibold'),
+                P('Start with a theme, then change its colors, textures, and timer styles.',
+                  cls=TextT.muted),
+                TextArea(id='custom-css-editor', rows=20, spellcheck='false',
+                         placeholder='html:not(.dark) {\n  --primary: 350 70% 35%;\n}\n\nhtml.dark {\n  --primary: 350 70% 75%;\n}',
+                         cls='w-full resize-y font-mono whitespace-pre'),
+                Button('Clear CSS', type='button', onclick='clearCustomCss()'),
+                cls='mg-theme-editor space-y-3'),
             P(id='custom-css-error', cls='text-destructive', role='alert'),
             P(id='custom-css-status', cls=TextT.muted, role='status'),
-            Button('Clear CSS', type='button', onclick='clearCustomCss()'),
             cls='space-y-4'),
         cls='mg-settings-section', data_ui='custom-css-settings')
+
+
+def ThemeEffectSettings() -> FT:
+    options = (
+        ('effects', 'Background effects', 'Snow, petals, leaves, bubbles, and the A.T. field.'),
+        ('interactive', 'Interactive backgrounds', 'Let the A.T. field respond to your pointer.'),
+        ('mascot', 'Christmas companion', 'A little festive visitor. Click her for a snowy surprise.'),
+        ('timers', 'Themed timers', 'Use each theme’s timer design during a round.'),
+    )
+
+    return Div(
+        H4('Make it yours'),
+        Div(*[
+            fh.Label(
+                CheckboxX(id=f'theme-{key}', data_theme_preference=key, cls='shrink-0',
+                          onchange='saveThemePreferences()'),
+                Span(Strong(title), Small(description), cls='mg-theme-option-label'),
+                cls='mg-theme-option')
+            for key, title, description in options
+        ], cls='mg-theme-options'),
+        Div(
+            fh.Label('Motion', fr='theme-motion'),
+            fh.Select(
+                fh.Option('Follow device setting', value='system'),
+                fh.Option('Animate', value='full'),
+                fh.Option('Still', value='reduced'),
+                id='theme-motion', cls='uk-select', onchange='saveThemePreferences()'),
+            fh.Label('Amount of decoration', fr='theme-density'),
+            fh.Input(type='range', min=10, max=100, step=10, value=60, id='theme-density',
+                     cls='uk-range', oninput='saveThemePreferences()'),
+            cls='mg-theme-adjustments'),
+        P('These controls apply immediately. “Still” also disables animated theme decorations.', cls=TextT.muted),
+        cls='mg-theme-preferences space-y-4')
 
 
 def SettingsSaveBar():
