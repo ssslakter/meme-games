@@ -1,0 +1,62 @@
+static/styles/app.css
+  s_3699c394743904::t_e24ad9b7c260ce 16,30-32
+  s_3699c394743904::t_f6f33b7e9fabcd 33
+meme_games/apps/shared/timer.py
+  s_3699c394743904::t_67e13be31cb750 48,55,81
+  s_3699c394743904::t_f1fd5cd2faa5d3 4,7-8,11-13,15,18,22-47,49-54,56-61,64-80
+static/styles/themes/cyberpunk-2077.css
+  s_3699c394743904::t_a6cc0aa2acce6c 114,128,289-290,293,296,548,570
+  s_3699c394743904::t_cd85a2a6cce664 606-631
+meme_games/apps/user/components/general.py
+  s_3699c394743904::t_f1fd5cd2faa5d3 96,110
+static/scripts/common/custom_css.js
+  s_3699c394743904::t_57686fa48cea41 72
+static/styles/themes/autumn-grove.css
+  s_3699c394743904::t_cd85a2a6cce664 75,293,359-386
+  s_3699c394743904::t_a6cc0aa2acce6c 148,158-159,166,171,175
+  s_3699c394743904::t_db705628455396 22-23,44-45
+static/styles/responsive.css
+  s_3699c394743904::t_97ee5014952f20 256
+  s_3699c394743904::t_75340e27aad8d9 57-58,215-230,241-242,249-255,257-264,272-280,282-285,291-296
+  s_3699c394743904::t_57686fa48cea41 281,286-289
+  s_3699c394743904::t_e83abf87652ccb 212
+  s_3699c394743904::t_a65432d281c904 231-240,265-271,290
+  s_3699c394743904::t_db705628455396 243-248
+static/scripts/common/lobby_layout.js
+  s_3699c394743904::t_75340e27aad8d9 1-24
+static/styles/themes/deep-sea.css
+  s_3699c394743904::t_a6cc0aa2acce6c 111,149,159-160,167,172,176
+  s_3699c394743904::t_cd85a2a6cce664 302,369-394
+  s_3699c394743904::t_db705628455396 22-23,44-45
+static/styles/themes/sakura.css
+  s_3699c394743904::t_db705628455396 38-39,60-61
+  s_3699c394743904::t_cd85a2a6cce664 74,354-381
+  s_3699c394743904::t_a6cc0aa2acce6c 112,147,159-160,166-167,172,177,293
+static/styles/themes/evangelion.css
+  s_3699c394743904::t_e566555a82a318 1-156,176-228,230-231,233-246
+  s_3699c394743904::t_476ebe78a4d74b 157-175
+  s_3699c394743904::t_67e13be31cb750 229,232
+static/styles/themes/retro.css
+  s_3699c394743904::t_cd85a2a6cce664 474-499
+  s_3699c394743904::t_a6cc0aa2acce6c 92,188
+static/scripts/common/timer.js
+  s_3699c394743904::t_e24ad9b7c260ce 48-50,56-61,63-67,69-82
+  s_3699c394743904::t_a6cc0aa2acce6c 68
+  s_3699c394743904::t_67e13be31cb750 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "93482c0cfb520c6d193164105ce24372da9f1e12",
+  "prompts": {},
+  "sessions": {
+    "s_3699c394743904": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a264a8-64c4-7d93-ba77-87fb1f1a5c8b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
