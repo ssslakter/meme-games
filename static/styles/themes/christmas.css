@@ -1,0 +1,128 @@
+:root {
+  --radius: .8rem;
+  --mg-label-bg: #fffaf0;
+  --mg-label-fg: #173c30;
+  --mg-label-border: #b73540;
+  --mg-label-handle: #a52c39;
+}
+
+html:not(.dark) {
+  --background: 42 43% 92% !important;
+  --foreground: 155 35% 15% !important;
+  --card: 42 60% 98% !important;
+  --card-foreground: 155 35% 15% !important;
+  --popover: 42 60% 98% !important;
+  --popover-foreground: 155 35% 15% !important;
+  --primary: 353 61% 38% !important;
+  --primary-foreground: 0 0% 100% !important;
+  --secondary: 145 22% 84% !important;
+  --secondary-foreground: 155 35% 18% !important;
+  --muted: 40 27% 88% !important;
+  --muted-foreground: 155 18% 30% !important;
+  --accent: 43 65% 80% !important;
+  --accent-foreground: 155 35% 15% !important;
+  --border: 145 19% 62% !important;
+  --input: 145 19% 62% !important;
+  --ring: 353 61% 38% !important;
+  --destructive: 353 70% 38% !important;
+  --destructive-foreground: 0 0% 100% !important;
+}
+
+html.dark {
+  --background: 155 31% 8% !important;
+  --foreground: 42 45% 92% !important;
+  --card: 155 25% 13% !important;
+  --card-foreground: 42 45% 92% !important;
+  --popover: 155 25% 13% !important;
+  --popover-foreground: 42 45% 92% !important;
+  --primary: 353 70% 72% !important;
+  --primary-foreground: 155 31% 8% !important;
+  --secondary: 150 22% 23% !important;
+  --secondary-foreground: 42 45% 92% !important;
+  --muted: 155 19% 20% !important;
+  --muted-foreground: 42 24% 72% !important;
+  --accent: 43 58% 63% !important;
+  --accent-foreground: 155 31% 8% !important;
+  --border: 150 22% 34% !important;
+  --input: 150 22% 34% !important;
+  --ring: 353 70% 72% !important;
+  --destructive: 353 70% 72% !important;
+  --destructive-foreground: 155 31% 8% !important;
+}
+
+body {
+  background-color: hsl(var(--background)) !important;
+  background-image: radial-gradient(circle, rgba(184, 55, 64, .1) 2px, transparent 3px), radial-gradient(circle, rgba(53, 115, 77, .1) 2px, transparent 3px) !important;
+  background-position: 0 0, 30px 30px !important;
+  background-size: 60px 60px !important;
+  font-family: "Segoe UI", system-ui, sans-serif !important;
+}
+
+.mg-page { background: transparent !important; }
+.mg-background { filter: none !important; }
+.mg-background > div { background-image: linear-gradient(to bottom, rgba(29, 90, 58, .12), rgba(130, 35, 44, .1)); }
+
+.mg-navbar {
+  background: hsl(var(--card) / .96) !important;
+  border-bottom: 3px solid #a82f3d !important;
+  box-shadow: 0 4px 18px rgba(20, 54, 38, .14) !important;
+}
+
+.mg-navbar h3::before { content: "✦ "; color: #b1852d; }
+
+.mg-game-card, .mg-round-history, .mg-round-center, .mg-settings-panel,
+.mg-panel, .mg-settings-section, .mg-spectators, .mg-content-card > *,
+.mg-chat, .mg-game-controls, .mg-toast {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: .8rem !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 6px 20px rgba(20, 54, 38, .12) !important;
+}
+
+.uk-btn:not(.mg-theme-toggle) {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: .5rem !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.uk-btn.uk-btn-primary {
+  border-color: hsl(var(--primary)) !important;
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.uk-btn.uk-btn-destructive { color: hsl(var(--destructive)) !important; }
+.uk-btn:not(.mg-theme-toggle):hover { border-color: hsl(var(--primary)) !important; }
+.uk-btn:focus-visible, summary:focus-visible { outline: 2px solid hsl(var(--ring)) !important; outline-offset: 3px; }
+
+.uk-input, .uk-textarea, .uk-select {
+  border: 1px solid hsl(var(--input)) !important;
+  border-radius: .5rem !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.uk-input::placeholder, .uk-textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+.uk-checkbox { accent-color: hsl(var(--primary)); }
+.uk-range { accent-color: hsl(var(--primary)); }
+.mg-avatar, .mg-avatar-big { border: 2px solid #b73540 !important; }
+.mg-label { border-radius: .7rem !important; box-shadow: 0 6px 18px rgba(20, 54, 38, .2) !important; }
+.mg-timer { --mg-timer-progress: hsl(var(--primary)); --mg-timer-track: hsl(var(--border)); color: hsl(var(--primary)) !important; }
+.mg-theme-toggle { --mg-theme-toggle-bg: #194b35; --mg-theme-toggle-icon: #fff4d9; --mg-theme-toggle-thumb: #fff4d9; }
+::selection { background: #d7b76a; color: #173c30; }
+
+.uk-checkbox { position: relative; border-color: hsl(var(--primary)) !important; }
+.uk-checkbox:checked { background-image: none !important; background-color: hsl(var(--primary)) !important; }
+.uk-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid hsl(var(--primary-foreground));
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}

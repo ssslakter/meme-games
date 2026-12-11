@@ -629,3 +629,9 @@ summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .uk-btn, .mg-section-caret { transition: none !important; }
 }
+
+html:not(.dark) .uk-checkbox:checked { background-color: #00c4d4 !important; }
+html:not(.dark) .mg-timer { --mg-timer-progress: #007782; --mg-timer-track: rgba(157, 18, 56, .25); color: #007782 !important; filter: none; }
+html:not(.dark) .mg-score[data-sign="positive"] { color: #006b70 !important; }
+html:not(.dark) .mg-score[data-sign="negative"] { color: #a51d40 !important; }
+html:not(.dark) .uk-input, html:not(.dark) .uk-textarea, html:not(.dark) .uk-select { border-color: #568b90 !important; }

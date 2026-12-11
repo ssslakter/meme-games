@@ -105,6 +105,7 @@ def CustomCssSettings() -> FT:
                 fh.Select(
                     fh.Option('Choose a template…', value='', selected=True),
                     fh.Option('Autumn Grove', value='/static/styles/themes/autumn-grove.css'),
+                    fh.Option('Christmas', value='/static/styles/themes/christmas.css'),
                     fh.Option('Cyberpunk 2077', value='/static/styles/themes/cyberpunk-2077.css'),
                     fh.Option('Deep Sea', value='/static/styles/themes/deep-sea.css'),
                     fh.Option('Evangelion · Modern', value='/static/styles/themes/evangelion.css'),
