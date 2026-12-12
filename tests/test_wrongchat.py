@@ -277,3 +277,98 @@ def test_host_can_start_over_without_waiting_for_a_disconnected_player(room):
         assert not lobby.locked
         assert seated[0].is_player and seated[1].is_player
         assert not seated[2].is_player and not seated[3].is_player
+
+
+def test_default_question_pack_and_legacy_lobbies():
+    from meme_games.apps.word_packs import WordPackRepo
+    from meme_games.apps.wrongchat.domain import WrongChatState, parse_pairs
+
+    repo = DI.get(WordPackRepo)
+    pack = repo.find('Wrong Chat')
+    assert pack and len(parse_pairs(pack.words_)) == 36
+    repo.init_defaults()
+    assert repo.find('Wrong Chat').id == pack.id
+    game = WrongChatState.from_dict({'phase': 'waiting'})
+    assert game.pack.id == pack.id
+    assert game.start(PLAYERS)
+
+
+@pytest.mark.parametrize('bad', ['one', 'a | ', '| b', 'a|b|c', 'same | SAME', 'B | a'])
+def test_bad_pair_reports_original_line_number(bad):
+    from meme_games.apps.wrongchat.domain import parse_pairs
+
+    with pytest.raises(ValueError, match='Line 3'):
+        parse_pairs('a | b\n\n' + bad)
+
+
+def test_missing_or_empty_pack_cannot_replace_the_default_or_start_a_game():
+    from meme_games.apps.wrongchat.domain import PackError, parse_pairs
+
+    with pytest.raises(ValueError, match='empty'):
+        parse_pairs(' \n')
+    game = new_game()
+    with pytest.raises(PackError, match='unavailable'):
+        game.select_pack('deleted-pack')
+    assert not game.pack_id
+    game.pack_id = 'deleted-pack'
+    with pytest.raises(PackError, match='unavailable'):
+        game.start(PLAYERS)
+    assert not game.scores
+
+
+def test_host_selects_a_shared_pack_and_the_deal_survives_edits(room):
+    from meme_games.apps.word_packs import WordPackRepo
+    from meme_games.domain import Lobby
+
+    lobby, (host, guest, _, _, watcher), url = room
+    repo = DI.get(WordPackRepo)
+    key = 'wc-test-pack'
+    select = '/wrongchat/actions/select_pack'
+    start = '/wrongchat/actions/start_game'
+
+    def save(words):
+        response = host.post('/word_packs/save', data={'id': key, 'name': 'Viajes', 'words': words})
+        assert response.status_code == 200
+
+    try:
+        save('A | B\nmissing separator')
+        host.post(select, data={'id': key})
+        assert not lobby.state.pack_id
+        save(' ¿Tren? | ¿Avión? \n\n¿Mar?|¿Montaña?')
+        picker = host.get('/wrongchat/actions/packs').text
+        assert 'Viajes' in picker and '2 pairs' in picker and '¿Tren?' not in picker
+        assert 'Viajes' not in guest.get('/wrongchat/actions/packs').text
+        guest.post(select, data={'id': key})
+        assert not lobby.state.pack_id
+        host.post(select, data={'id': key})
+        assert lobby.state.pack_id == key
+        assert 'Viajes' in guest.get(url).text
+        host.post(start, data={'rounds': 3})
+        assert not lobby.locked and not lobby.state.scores
+        save('A | B\nmissing separator')
+        assert 'Line 2' in host.get('/wrongchat/actions/packs').text
+        host.post(start, data={'rounds': 1})
+        assert not lobby.locked
+        save(' ¿Tren? | ¿Avión? \n\n¿Mar?|¿Montaña?')
+        host.post(start, data={'rounds': 2})
+        game = lobby.state
+        assert lobby.locked
+        assert {frozenset(pair) for pair in [*game.deck, (game.question, game.other_question)]} == {
+            frozenset(['¿Tren?', '¿Avión?']), frozenset(['¿Mar?', '¿Montaña?'])}
+        assert game.question not in watcher.get(url).text
+        host.post(select, data={'id': repo.find('Wrong Chat').id})
+        assert game.pack_id == key
+        repo.delete(key)
+        restored = Lobby(current_game='wrongchat', states_json=lobby.dump_states())
+        restored.load_states()
+        assert restored.state.pack_id == key
+        assert list(restored.state.deck[0]) == list(game.deck[0])
+        assert restored.state.question == game.question
+        host.post('/wrongchat/actions/restart_game', data={'round_id': game.round_id})
+        assert game.pack_id == key and 'unavailable' in host.get(url).text
+        host.post(start, data={'rounds': 1})
+        assert not lobby.locked
+        host.post(select, data={'id': repo.find('Wrong Chat').id})
+        assert game.pack.name == 'Wrong Chat'
+    finally:
+        if repo.get_by_id(key): repo.delete(key)

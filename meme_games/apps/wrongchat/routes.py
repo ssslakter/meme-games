@@ -1,13 +1,13 @@
 from meme_games.core import APIRouter, DI, Redirect, Request, add_toast, random_id
-from meme_games.domain import LobbyChanged, LobbyService, lobby_events, notify_all
+from meme_games.domain import LobbyChanged, LobbyService, is_host, lobby_events, notify_all
 from ..shared.actions import ActionRejected
 from ..shared.spectators import register_game_view
 from ..shared.utils import (fresh_lobby_redirect, lobby_state, new_lobby_options,
                             register_game_page, register_route)
 from ..shared.ws_route import lobby_ws
 from .actions import wrongchat_actions
-from .components import Game, MainBlock, Progress
-from .domain import DEFAULT_ROUNDS, WRONGCHAT, Phase
+from .components import DeckChoices, Game, MainBlock, Progress
+from .domain import DEFAULT_ROUNDS, WRONGCHAT, PackError, Phase
 
 rt = APIRouter('/wrongchat')
 register_route(rt)
@@ -27,12 +27,23 @@ def index(req: Request, lobby_id: str = None):
 async def _act(req, action, *args):
     lobby, _, member = lobby_state(req, WRONGCHAT)
     try: await action(lobby, member, *args)
-    except ActionRejected as error: return add_toast(req.session, str(error), 'error')
+    except (ActionRejected, PackError) as error: return add_toast(req.session, str(error), 'error')
 
 
 @rt.post('/actions/play')
 async def play(req: Request):
     return await _act(req, wrongchat_actions.join)
+
+
+@rt.get('/actions/packs')
+def packs(req: Request):
+    _, state, member = lobby_state(req, WRONGCHAT)
+    if is_host(member) and state.phase == Phase.WAITING: return DeckChoices(state)
+
+
+@rt.post('/actions/select_pack')
+async def select_pack(req: Request, id: str):
+    return await _act(req, wrongchat_actions.select_pack, id)
 
 
 @rt.post('/actions/start_game')

@@ -21,6 +21,11 @@ class WrongChatActions(GameActions):
 
         return await self._change(lobby, mutate, 'Joined', 'roster', 'No open seats right now')
 
+    async def select_pack(self, lobby, member, pack_id):
+        return await self._change(lobby,
+            lambda: is_host(member) and lobby.state.select_pack(pack_id),
+            'Deck selected', rejected='Only the host can choose a deck before the match')
+
     async def start(self, lobby: Lobby[WrongChatState], member: LobbyMember, rounds: int):
         self.require_free(member, lobby)
 

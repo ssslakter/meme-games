@@ -86,6 +86,8 @@
 .wc-copy p { line-height: 1.6; text-wrap: pretty; }
 .wc-actions { border-top: 1px solid hsl(var(--border)); padding-block: 1.15rem; }
 .wc-actions .uk-btn { min-width: 9rem; }
+.wc-deck-choice { padding-block: .8rem; border-top: 1px solid hsl(var(--border)); overflow-wrap: anywhere; }
+.wc-deck-choice button { flex-shrink: 0; }
 .wc-count { margin-left: .65rem; }
 .wc-seats, .wc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .wc-seat { min-width: 0; padding: .6rem .8rem; background: hsl(var(--muted) / .55); border-radius: .65rem; }

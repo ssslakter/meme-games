@@ -2,14 +2,17 @@ from collections import Counter
 
 import fasthtml.common as fh
 
-from meme_games.core import Button, ButtonT, Div, Form, H1, H2, Img, Input, P, Span, TextArea, UkIcon
+from meme_games.core import (Button, ButtonT, DI, Div, Form, H1, H2, Img, Input, Modal,
+                             ModalCloseButton, ModalTitle, P, Span, TextArea, UkIcon)
 from meme_games.domain import Lobby, is_host, is_player
 from ..shared.general import GameShell
 from ..shared.navigation import LobbyPage
 from ..shared.settings import LobbyTools
 from ..user import UserInfo
+from ..word_packs.domain import WordPackRepo
 from .actions import players
-from .domain import ANSWER_MAX, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, WRONGCHAT, Phase, WrongChatState
+from .domain import (ANSWER_MAX, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, WRONGCHAT,
+                     PackError, Phase, WrongChatState, pack_pairs)
 
 
 def Icon(name):
@@ -18,6 +21,60 @@ def Icon(name):
 
 def Art():
     return Img(src='/static/images/wrongchat.svg', alt='', width=300, height=216, cls='wc-art')
+
+
+def deck_size(pack):
+    count = len(pack_pairs(pack))
+    return f'{count} pair{"s" if count != 1 else ""}'
+
+
+def DeckChoices(state):
+    from .routes import select_pack
+    selected = state.pack
+    rows = []
+    for pack in DI.get(WordPackRepo).get_all(limit=-1):
+        current = selected and selected.id == pack.id
+        if not current and '|' not in pack.words_: continue
+        try:
+            detail = deck_size(pack)
+            action = Button('Selected' if current else 'Choose', disabled=bool(current),
+                            hx_post=select_pack.to(id=pack.id), hx_swap='none',
+                            cls=(ButtonT.default, 'uk-modal-close'))
+        except PackError as error:
+            detail, action = str(error), None
+        rows.append(Div(Div(fh.Strong(pack.name), P(detail, cls='wc-meta'),
+                            P(pack.get_author_name(), cls='wc-meta') if pack.author else None,
+                            cls='min-w-0'), action, cls='wc-heading wc-deck-choice'))
+    return Div(*rows, cls='max-h-[50vh] overflow-y-auto')
+
+
+def DeckPicker():
+    from ..word_packs.routes import index as word_packs
+    from .routes import packs
+    return Modal(ModalCloseButton(), ModalTitle('Question deck'),
+                 P('Add one pair per line in Word Packs. Use two questions that invite similar replies.'),
+                 P('First question? | Second question?', cls='font-mono text-sm my-3'),
+                 Div(id='wc-decks'),
+                 Div(fh.A('Manage Word Packs', Icon('external-link'), href=word_packs.to(),
+                          target='_blank', rel='noopener', hx_boost='false', cls='wc-row underline'),
+                     Button(Icon('refresh-cw'), 'Refresh', hx_get=packs, hx_target='#wc-decks',
+                            cls=(ButtonT.default, 'gap-2')), cls='wc-heading flex-wrap mt-4'),
+                 id='wc-deck-picker', hx_get=packs, hx_trigger='shown', hx_target='#wc-decks')
+
+
+def DeckSetting(receiver, state):
+    pack = state.pack
+    name = pack.name if pack else 'Deck unavailable'
+    if not is_host(receiver):
+        return Span(Icon('book-open'), name, cls='wc-row wc-meta')
+    try:
+        detail = deck_size(pack)
+    except PackError as error:
+        detail = str(error)
+    return Div(Button(Icon('book-open'), Span(name, cls='truncate'), Icon('chevron-down'),
+                      cls=(ButtonT.default, 'gap-2 max-w-full'), data_ui='wrongchat-deck',
+                      aria_label=f'Question deck, {name}', data_uk_toggle='target: #wc-deck-picker'),
+               Span(detail, cls='wc-meta'), cls='wc-row min-w-0 max-w-full')
 
 
 def Waiting(receiver, lobby, count):
@@ -49,8 +106,8 @@ def Waiting(receiver, lobby, count):
                 P('One player gets a different question. Read the replies, talk it out and spot the outsider.'),
                 cls='wc-copy'),
             Art(), cls='wc-intro'),
-        Div(Div(*controls, cls='wc-row') if controls else None,
-            Span(hint, cls='wc-meta', role='status'), cls='wc-actions'),
+        Div(DeckSetting(receiver, state), Span(hint, cls='wc-meta', role='status'), cls='wc-actions'),
+        Div(*controls, cls='wc-actions') if controls else None,
         cls='wc-panel wc-waiting')
 
 
@@ -213,6 +270,7 @@ def Game(receiver, lobby: Lobby[WrongChatState], **kwargs):
 
 def MainBlock(receiver, lobby):
     from .routes import ws_url
-    return LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby)),
-                     hx_ext='ws', ws_connect=ws_url, user=receiver, no_image=True,
-                     title=f'Wrong Chat lobby: {lobby.id}', page=WRONGCHAT)
+    return (*LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby)),
+                       hx_ext='ws', ws_connect=ws_url, user=receiver, no_image=True,
+                       title=f'Wrong Chat lobby: {lobby.id}', page=WRONGCHAT),
+            DeckPicker())

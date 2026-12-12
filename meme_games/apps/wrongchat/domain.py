@@ -4,13 +4,39 @@ from enum import StrEnum
 import random
 import secrets
 
+from meme_games.core import DI
 from meme_games.domain import register_game
-from .prompts import PAIRS
+from ..word_packs.domain import WRONGCHAT_PACK, WordPack, WordPackRepo
 
 WRONGCHAT = 'wrongchat'
 MIN_PLAYERS, MAX_PLAYERS = 3, 12
 DEFAULT_ROUNDS, MAX_ROUNDS = 5, 10
 ANSWER_MAX = 160
+
+
+class PackError(ValueError): pass
+
+
+def parse_pairs(text: str) -> list[tuple[str, str]]:
+    pairs, seen = [], set()
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip(): continue
+        parts = [part.strip() for part in line.split('|')]
+        if len(parts) != 2 or not all(parts):
+            raise PackError(f'Line {number} needs two questions separated by a single |')
+        # Either question can go to the outsider, so reversing a pair is a repeat.
+        key = frozenset(' '.join(part.casefold().split()) for part in parts)
+        if len(key) != 2: raise PackError(f'Line {number} needs two different questions')
+        if key in seen: raise PackError(f'Line {number} repeats a pair')
+        seen.add(key)
+        pairs.append((parts[0], parts[1]))
+    if not pairs: raise PackError('This deck is empty')
+    return pairs
+
+
+def pack_pairs(pack: WordPack | None) -> list[tuple[str, str]]:
+    if not pack: raise PackError('This deck is unavailable. Choose another deck.')
+    return parse_pairs(pack.words_)
 
 
 class Phase(StrEnum):
@@ -25,6 +51,7 @@ class WrongChatState:
     reset_on_switch = True
 
     phase: Phase = Phase.WAITING
+    pack_id: str = ''
     total_rounds: int = DEFAULT_ROUNDS
     round_number: int = 0
     round_id: str = ''
@@ -40,12 +67,29 @@ class WrongChatState:
     def from_dict(cls, data):
         return cls(**{**data, 'phase': Phase(data.get('phase', Phase.WAITING))})
 
+    @property
+    def pack(self) -> WordPack | None:
+        repo = DI.get(WordPackRepo)
+        return repo.get_by_id(self.pack_id) if self.pack_id else repo.find(WRONGCHAT_PACK)
+
+    def select_pack(self, pack_id: str) -> bool:
+        if self.phase != Phase.WAITING: return False
+        pack = DI.get(WordPackRepo).get_by_id(pack_id)
+        pack_pairs(pack)
+        self.pack_id = pack.id
+        return True
+
     def start(self, players: list[str], rounds: int = DEFAULT_ROUNDS) -> bool:
         if self.phase != Phase.WAITING or not 1 <= rounds <= MAX_ROUNDS: return False
         if not MIN_PLAYERS <= len(players) <= MAX_PLAYERS or len(set(players)) != len(players): return False
+        # Re-read edits at start, then keep the deal independent of the shared pack.
+        pairs = pack_pairs(self.pack)
+        if rounds > len(pairs):
+            unit = 'round' if len(pairs) == 1 else 'rounds'
+            raise PackError(f'Choose at most {len(pairs)} {unit} or a larger deck.')
         self.scores = dict.fromkeys(players, 0)
         self.total_rounds = rounds
-        self.deck = random.sample(PAIRS, rounds)
+        self.deck = random.sample(pairs, rounds)
         self._deal()
         return True
 

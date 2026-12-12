@@ -243,6 +243,13 @@ WRONGCHAT_RULES = '''# Wrong Chat
 One person gets a different question. Even that person has to figure out who
 it is. Play with 3–12 players. The host chooses 1–10 rounds, with 5 by default.
 
+## Choose a question deck
+
+The host can change decks before a match. To make your own, open **Word Packs**
+and write one pair per line, like `What would you say at a wedding? | What would you say at a funeral?`
+Use questions that invite similar replies. Either question can go to the
+outsider. Each round uses a different pair, so include at least one per round.
+
 ## Send a reply
 
 Read your question privately and write one short answer. Keep the question
