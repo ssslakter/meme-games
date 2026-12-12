@@ -49,59 +49,136 @@
   }
 }
 
-@media (min-width: 600px) {
-  [data-page="alias"] .mg-alias-chat { flex-shrink: 0; }
+.mg-player-layout {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 600px) and (max-width: 1279px) {
-  [data-page="alias"] .mg-game-alias {
-    grid-template-columns: minmax(12rem, .75fr) minmax(0, 1.25fr);
+@media (min-width: 700px) {
+  .mg-game.mg-player-layout {
+    grid-template-columns: min(20rem, 34%) minmax(0, 1fr);
   }
-}
 
-@media (min-width: 600px) {
-  /* Tailwind's lg:h / lg:overflow-hidden lose to the narrower-layout overrides,
-     and the JIT sheet is injected after this file, so the lock needs !important.
-     The column stays put; the team list scrolls inside it. */
-  [data-page="alias"] .mg-alias-teams {
-    height: calc(100vh - 7rem) !important;
-    max-height: calc(100vh - 7rem) !important;
+  .mg-player-layout .mg-player-rail {
+    height: max(28rem, calc(100dvh - 7rem));
     min-height: 0 !important;
-    overflow: hidden !important;
   }
-  [data-page="alias"] .mg-alias-team-content {
-    flex: 1 1 auto !important;
+
+  .mg-player-rail > :first-child {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .mg-player-rail .mg-chat,
+  .mg-player-rail .mg-chat > .uk-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 0;
+    min-height: 0;
+  }
+
+  .mg-player-rail .mg-chat { min-height: 14rem; }
+  .mg-player-rail .mg-chat-messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .mg-player-layout .mg-player-rail { display: contents; }
+  .mg-player-rail .mg-chat { order: 3; }
+  .mg-player-layout > :last-child { order: 2; }
+}
+
+.mg-lobby-tools .mg-lobby-settings .uk-btn,
+.mg-game .uk-btn.mg-pack-button,
+.mg-lobby-settings .mg-settings-popup .uk-btn {
+  height: auto;
+  min-height: 2.5rem;
+  padding: .6rem .9rem !important;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mg-game .mg-pack-button { margin-top: .5rem; max-width: 100%; }
+
+.mg-lobby-settings .mg-settings-popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: .75rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / .25);
+}
+
+.mg-lobby-settings .uk-checkbox:disabled:checked {
+  opacity: 1;
+  background-image: var(--uk-form-checkbox-image);
+}
+
+.mg-settings-popup::backdrop { background: rgb(0 0 0 / .25); }
+.mg-settings-popup > :first-child { margin-bottom: .75rem; }
+.mg-more-settings-body { padding: 0 !important; }
+
+@media (min-width: 1280px) {
+  .mg-page .mg-page-content:has(.mg-player-layout) { padding-bottom: .5rem; }
+  .mg-game-shell .mg-lobby-tools {
+    height: calc(100dvh - 7rem);
+    justify-content: flex-start;
     min-height: 0 !important;
-    overflow-y: auto !important;
+  }
+
+  .mg-lobby-tools .mg-lobby-tools-head {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+  }
+
+  .mg-lobby-tools-head > :not(.mg-settings-panel) { flex-shrink: 0; }
+  .mg-lobby-tools-head .mg-settings-panel { min-height: 0; overflow-y: auto; }
+  .mg-lobby-tools .mg-lobby-settings { gap: .65rem; }
+  .mg-lobby-settings [data-ui="host-game-controls"] .uk-btn,
+  .mg-lobby-settings [data-ui="codenames-host-controls"] .uk-btn { font-size: .95rem; }
+  .mg-lobby-settings [data-ui="host-game-controls"] .uk-btn { padding-inline: .5rem !important; }
+  .mg-lobby-tools .mg-lobby-talk { flex: 0 0 auto; }
+  .mg-game-shell .mg-lobby-tools-head { min-height: 9.5rem; }
+
+  .mg-lobby-tools .mg-settings-panel {
+    max-height: calc(100dvh - 12rem);
+    overscroll-behavior: contain;
   }
 }
 
-@media (max-width: 599px) {
-  [data-page="alias"] .mg-alias-teams { display: contents; }
-  [data-page="alias"] .mg-alias-team-content {
-    order: 1;
-    width: 100%;
-    max-width: 34rem;
-    margin-inline: auto;
-  }
-  [data-page="alias"] .mg-alias-stage { order: 2; }
-  [data-page="alias"] .mg-alias-chat {
-    order: 3;
-    width: 100%;
-    max-width: 34rem;
-    margin-inline: auto;
-  }
+.uk-modal-dialog .mg-dialog-close {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .5rem;
+  color: hsl(var(--muted-foreground));
 }
 
-[data-page="alias"] .mg-more-settings {
-  border-color: hsl(var(--foreground) / .25);
+.uk-modal-dialog .mg-dialog-close:is(:hover, :focus-visible) {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
 }
-
 
 .mg-pack-select-modal .uk-modal-dialog {
   width: min(72rem, calc(100vw - 2rem));
   max-width: none;
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
 }
@@ -110,17 +187,16 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100vh - 4rem);
-  overflow: hidden;
+  overflow: auto;
 }
 
 .mg-pack-select-layout {
   display: grid;
   grid-template-columns: minmax(16rem, .9fr) minmax(0, 1.1fr);
-  gap: 1rem;
+  gap: .75rem;
   flex: 1;
   min-height: 0;
-  height: calc(100vh - 9rem);
+  height: clamp(20rem, 100dvh - 8rem, 40rem);
 }
 
 .mg-pack-select-list {
@@ -128,7 +204,7 @@
   min-height: 0;
   overflow: auto;
   border-right: 1px solid hsl(var(--border));
-  padding-right: 1rem;
+  padding-right: .65rem;
 }
 
 .mg-pack-select-editor {
@@ -136,7 +212,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .mg-pack-select-editor form {
@@ -154,11 +230,12 @@
   flex: 1 1 auto;
   height: 0;
   min-height: 8rem;
+  line-height: 1.35;
   overflow: auto;
+  resize: none;
 }
 
 @media (max-width: 767px) {
-  .mg-pack-select-modal .uk-modal-body { overflow: auto; }
   .mg-pack-select-layout {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -195,15 +272,6 @@
 
   .mg-spectators, .mg-chat { padding: .75rem; }
   .mg-chat-messages { max-height: 10rem; }
-}
-
-/* `items-start` sizes a stacked child to its content, so the profile form kept its
-   two-column width and ran off the screen once the row turned into a column. */
-@media (max-width: 639px) {
-  [data-page="settings"] .mg-settings-section .items-start > * {
-    align-self: stretch;
-    min-width: 0;
-  }
 }
 
 /* Nothing in a lobby is wide enough to justify a sideways scrollbar; a single
@@ -278,19 +346,155 @@
 }
 
 @media (max-width: 599px) {
-  [data-page="alias"] .mg-alias-stage { order: 0; }
   .mg-lobby-tools-head { gap: .35rem; }
   .mg-lobby-tools-head .uk-btn { padding: .5rem !important; font-size: .75rem; }
-  .mg-lobby-tools-head .uk-btn uk-icon { display: none; }
+  .mg-lobby-tools-head > .uk-btn uk-icon,
+  .mg-lobby-tools-head > div > .uk-btn uk-icon { display: none; }
   .mg-lobby-tools-head .mg-settings-summary { font-size: .75rem; gap: .3rem; }
 }
 
 @media (max-width: 1023px) {
-  .mg-game-codenames > :last-child { order: -1; }
   [data-page="codenames"] .mg-codenames-log { height: 8rem; }
 }
 
 @media (max-height: 650px) and (min-width: 1280px) {
   [data-page="whoami"] .mg-lobby-talk .mg-chat { max-height: 40dvh; }
   [data-page="whoami"] .mg-lobby-talk .mg-chat-messages { min-height: 3rem; }
+}
+
+.mg-pack-library { max-width: 76rem; margin-inline: auto; }
+.mg-pack-header, .mg-pack-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.mg-pack-header { margin-bottom: 1.25rem; flex-wrap: wrap; }
+.mg-wordpack-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  min-height: 7rem;
+  margin-bottom: 1.25rem;
+  background: hsl(var(--primary) / .06);
+  border: 2px dashed hsl(var(--primary) / .55);
+  border-radius: .75rem;
+  overflow: hidden;
+}
+.mg-wordpack-upload:is(:hover, :focus-within) {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / .12);
+}
+.mg-wordpack-upload input[type=file] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.mg-wordpack-upload input::file-selector-button { cursor: pointer; }
+
+.mg-tag-field { position: relative; min-width: 0; font-size: .95rem; }
+.mg-tag-control {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: center;
+  padding: .5rem 2rem .5rem .7rem;
+  min-height: 2.8rem;
+  margin-top: .25rem;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: .5rem;
+  cursor: text;
+}
+.mg-tag-control > uk-icon { position: absolute; right: .6rem; top: .8rem; }
+.mg-tag-control:focus-within { outline: 2px solid hsl(var(--ring)); }
+.mg-tag-chips { display: contents; }
+.mg-tag-control input[role=combobox] {
+  flex: 1 1 7rem;
+  min-width: 4rem;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+.mg-tag-control button.mg-pack-tag { padding: .25rem .65rem; cursor: pointer; font-size: .875rem; }
+.mg-tag-control button.mg-pack-tag:hover { background: hsl(var(--muted)); }
+.mg-tag-menu {
+  position: absolute;
+  top: calc(100% + .4rem);
+  inset-inline: 0;
+  z-index: 20;
+  padding: .3rem;
+  max-height: 12rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 8px 24px rgb(0 0 0 / .15);
+  border-radius: .6rem;
+}
+.mg-tag-menu [role=option] { padding: .5rem .7rem; border-radius: .35rem; cursor: pointer; overflow-wrap: anywhere; }
+.mg-tag-menu [role=option]:is(:hover, [aria-selected=true]) { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.mg-pack-tag.mg-custom-tag { background: hsl(var(--primary) / .14); color: hsl(var(--foreground)); }
+.mg-pack-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.mg-pack-library #packs_list { max-height: max(14rem, calc(100dvh - 21rem)); overflow-y: auto; }
+.mg-pack-row-main {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: .35rem;
+  padding: .8rem .65rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.mg-pack-row + .mg-pack-row { border-top: 1px solid hsl(var(--border)); }
+.mg-pack-row-main:is(:hover, :focus-visible) { background: hsl(var(--muted)); }
+.mg-pack-tag {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: .15rem .5rem;
+  border-radius: 1rem;
+  font-size: .75rem;
+  font-weight: 500;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+.mg-picker-results .mg-picker-search { position: sticky; top: 0; z-index: 1; margin-bottom: .25rem; }
+.mg-picker-results .mg-pack-row-main {
+  grid-template-columns: minmax(0, 1fr) fit-content(40%);
+  border-radius: 0;
+  align-items: center;
+  gap: .2rem .65rem;
+  min-height: 2.5rem;
+  padding: .35rem .5rem;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.mg-picker-results .mg-pack-row-main > :nth-child(2) { text-align: right; max-width: 10rem; }
+.mg-picker-results .mg-pack-row-main > :nth-child(3) { grid-column: 1 / -1; }
+.mg-picker-results .mg-pack-row-main + .mg-pack-row-main { border-top: 1px solid hsl(var(--border)); }
+.mg-picker-results .mg-pack-tag { padding-block: .1rem; }
+@media (pointer: coarse) {
+  .mg-picker-results .mg-pack-row-main { min-height: 2.75rem; }
+}
+.mg-picker-results > [hidden],
+.mg-picker-results:has(> :is(button, .wc-deck-choice):not([hidden])) .mg-no-packs { display: none; }
+
+@media (max-width: 767px) {
+  .mg-pack-columns { grid-template-columns: minmax(0, 1fr); }
+  .mg-pack-library #packs_list { max-height: 15rem; }
 }

@@ -65,21 +65,23 @@ body {
   background-image:
     radial-gradient(ellipse at 12% 8%, #d2e8dd45, transparent 48%),
     radial-gradient(ellipse at 88% 40%, #b3414420, transparent 55%),
-    linear-gradient(160deg, transparent 55%, #3c795d18 55.1% 68%, transparent 68.1%) !important;
+    radial-gradient(ellipse at 50% 100%, #579ca355, transparent 60%) !important;
   filter: none !important;
 }
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
-.mg-background::after {
+[data-page="home"] .mg-background::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 40%;
-  opacity: .2;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 260'%3E%3Cg fill='%232d7458'%3E%3Cpath d='M0 260V180l40-70-20 1 36-67 36 67-20-1 40 70H77l48 80zm190 0V120l30-48-15 1 27-54 27 54-15-1 30 48h-25l39 140zm380 0V160l38-60-20 2 34-65 34 65-20-2 38 60h-31l43 100zm150 0V190l26-44-13 1 24-47 24 47-13-1 26 44h-22l32 70z'/%3E%3C/g%3E%3C/svg%3E") bottom / 800px 260px repeat-x;
+  height: max(min(13rem, 30vh), 21.25vw);
+  background: url("/static/images/themes/christmas-forest.svg") 58% bottom / cover no-repeat;
+  opacity: .68;
   pointer-events: none;
 }
+
+html.dark [data-page="home"] .mg-background::after { opacity: .58; }
 
 .mg-navbar {
   border: 0 !important;

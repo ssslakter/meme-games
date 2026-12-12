@@ -17,15 +17,18 @@ user_manager = DI.get(UserManager)
 
 
 @rt
-def index(req: Request):
+def index(req: Request) -> Any:
     return LobbyPage(
-        Container(
-            H1('User settings'),
-            IdentitySettings(req.state.user),
-            Card(H3('Color mode'), ThemeSwitcher(), cls='mg-settings-section', data_ui='theme-settings'),
-            CustomCssSettings(),
-            SettingsSaveBar(),
-            cls='max-w-4xl py-12 space-y-6'),
+        Div(
+            Div(H1('Settings'), SettingsSaveBar(), cls='mg-preferences-header'),
+            Div(
+                Div(IdentitySettings(req.state.user),
+                    Card(Div(H3('Appearance'), ThemeSwitcher(), cls='flex items-center justify-between gap-3'),
+                         ThemeEffectSettings(), cls='mg-settings-section', data_ui='theme-settings'),
+                    cls='mg-preferences-sidebar'),
+                CustomCssSettings(),
+                cls='mg-preferences-grid'),
+            cls='mg-preferences'),
         title='User settings',
         no_image=True,
         page='settings',

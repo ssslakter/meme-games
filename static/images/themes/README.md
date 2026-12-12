@@ -1,6 +1,15 @@
 # Theme artwork
 
-Both images were created for Meme Games using the built-in imagegen tool. The
+The Sakura and Christmas themes show three static SVG illustrations on the home page.
+The page selector in `theme-experience.css` also applies to locally saved themes.
+Both landscapes use a 1600 × 340 viewBox. Keep their aspect ratio in sync with
+the height of `.mg-background::after` in the corresponding theme CSS.
+
+- `sakura-branch.svg` draws the flowering branch at the top left.
+- `sakura-lake.svg` shows Mount Fuji and the lake.
+- `christmas-forest.svg` shows the snowy forest and cottage.
+
+Both WebP images were created for Meme Games using the built-in imagegen tool. The
 Christmas mascot is an original character. Images were exported as WebP for the
 website; the mascot preserves its transparent background.
 

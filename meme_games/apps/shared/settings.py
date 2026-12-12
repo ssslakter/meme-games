@@ -11,7 +11,7 @@ from .rules import game_rules
 
 
 __all__ = ['Settings', 'SettingsPanel', 'LobbyTools', 'Section', 'GameRules',
-           'lock_lobby', 'toggle_agents', 'switch_game', 'SwitchGame', 'GoTo']
+           'lock_lobby', 'toggle_agents', 'switch_game', 'SwitchGame', 'GoTo', 'SettingsPopup']
 
 
 rt = APIRouter()
@@ -80,12 +80,23 @@ def TransferHost(lobby: Lobby):
         cls='flex items-center gap-2', data_ui='transfer-host')
 
 
+def SettingsPopup(title: str, panel_id: str, *content: FT, **kwargs: Any) -> FT:
+    return Div(
+        Button(Span(title), UkIcon('chevron-right', width=16, height=16),
+               type='button', popovertarget=panel_id, cls=(ButtonT.default, 'w-full justify-between')),
+        Div(Div(H4(title), Button(UkIcon('x'), type='button', aria_label='Close',
+                                 popovertarget=panel_id, popovertargetaction='hide', cls=ButtonT.ghost),
+                cls='flex items-center justify-between'),
+            *content, id=panel_id, popover='auto', aria_label=title, cls='mg-settings-popup mg-panel'),
+        **kwargs)
+
+
 def SwitchGame(lobby: Lobby):
     '''Host-only: moves the whole lobby to another game, keeping everyone in it.'''
     others = [(game, name) for game, (name, _) in GAME_PAGES.items() if game != lobby.current_game]
     if not others: return None
-    return Section(
-        'Switch game',
+    return SettingsPopup(
+        'Switch game', 'switch-game-options',
         Div(*[Button(name, cls=(ButtonT.default, 'w-full'),
                      hx_post=switch_game.to(game=game), hx_swap='none')
               for game, name in others], cls='grid grid-cols-2 gap-2'),
@@ -124,7 +135,7 @@ def GameRules(lobby: Lobby):
 
 
 def LobbyTools(reciever: LobbyMember | User, lobby: Lobby, *lobby_settings: Any,
-               cls: Any = (), show_chat: bool = True) -> FT:
+               cls: Any = (), show_chat: bool = True, extra: FT | None = None) -> FT:
     from .spectators import Spectators
     from .chat import ChatPanel
     return GameRail(
@@ -137,7 +148,7 @@ def LobbyTools(reciever: LobbyMember | User, lobby: Lobby, *lobby_settings: Any,
                    cls=(ButtonT.destructive, 'inline-flex w-full items-center justify-center whitespace-nowrap px-4 py-2'),
                    hx_post=leave_lobby, hx_swap='none', data_ui='leave-lobby'),
             cls='mg-lobby-tools-head w-full min-h-0 space-y-3'),
-        Div(ChatPanel(reciever, lobby) if show_chat else None, Spectators(reciever, lobby),
+        Div(ChatPanel(reciever, lobby) if show_chat else extra, Spectators(reciever, lobby),
             cls='mg-lobby-talk flex w-full min-h-0 flex-1 flex-col gap-3'),
         cls=('mg-lobby-tools justify-between', cls),
         data_ui='lobby-tools')

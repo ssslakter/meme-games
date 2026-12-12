@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from ..shared import *
 from ..user import *
 from meme_games.domain import Lobby as _Lobby, is_host, is_player
-from ..word_packs.components import PacksSelect, WordPackEditor, wordpack_manager
+from ..word_packs.components import PackPickerModal, PacksSelect, WordPackEditor, wordpack_manager
 from .domain import *
 
 Lobby = _Lobby[HiveMindState]
@@ -181,7 +181,7 @@ def RevealBoard(reciever: LobbyMember | User, lobby: Lobby):
         words = _slots(played.answers.get(uid, []))
         rows.append(Div(
             Div(UserInfo(reciever, member.user, member.is_connected, member.is_host,
-                         avatar_cls='h-8 w-8'),
+                         avatar_cls='h-12 w-12'),
                 Span(points.get(uid, 0), id=f'hive-round-{uid}', cls='tabular-nums font-semibold'),
                 cls='flex items-center justify-between gap-2'),
             Div(*[cell(uid, index, word) for index, word in enumerate(words)],
@@ -208,35 +208,30 @@ def RoundControl(reciever: LobbyMember | User, lobby: Lobby):
     return None
 
 
-def Waiting(reciever: LobbyMember | User, lobby: Lobby):
-    from .routes import play, start_game
+def Waiting(reciever: LobbyMember | User, lobby: Lobby) -> FT | None:
+    from .routes import start_game
     if lobby.state.phase != HivePhase.WAITING: return None
     n = len(player_uids(lobby))
-    if not is_player(reciever) and not lobby.locked:
-        action = Button('Join', hx_post=play, hx_swap='none',
-                        cls=(ButtonT.primary, 'w-full max-w-xs'), data_ui='hivemind-join')
-    elif is_host(reciever):
-        action = Button('Start', hx_post=start_game, hx_swap='none', disabled=n < 2,
-                        cls=(ButtonT.primary, 'w-full max-w-xs'), data_ui='hivemind-start')
-    else:
-        action = P('Waiting for the host', cls=(TextT.muted, 'm-0'))
-    return Div(action, id='hivemind-waiting',
-               cls='flex min-h-48 items-center justify-center', data_ui='hivemind-waiting')
+    status = 'Waiting for at least 2 players' if n < 2 else f'Players · {n}'
+    return WaitingCard(HIVEMIND, 'Hive Mind', status, start_game if is_host(reciever) else None,
+                       ready=n >= 2, id='hivemind-waiting', data_ui='hivemind-waiting')
 
 
 def Stage(reciever: LobbyMember | User, lobby: Lobby):
     return Div(Result(lobby), Question(lobby), Waiting(reciever, lobby), AnswerArea(reciever, lobby),
                Status(lobby), RevealBoard(reciever, lobby), RoundControl(reciever, lobby),
-               cls='mg-hive-stage mx-auto flex w-full max-w-3xl flex-col gap-4')
+               cls='mg-hive-stage min-w-0 flex w-full flex-col gap-4')
 
 
-def Scoreboard(reciever: LobbyMember | User, lobby: Lobby):
+def Scoreboard(reciever: LobbyMember | User, lobby: Lobby) -> FT:
+    from .routes import play
+
     state: HiveMindState = lobby.state
     totals = state.totals()
     seated = _ranked(lobby)
     winners = {member.uid for member in _winners(lobby)}
     rows = [Div(UserInfo(reciever, member.user, member.is_connected, member.is_host,
-                         avatar_cls='h-8 w-8'),
+                         avatar_cls='h-12 w-12'),
                 Span(totals.get(member.uid, 0), id=f'hive-total-{member.uid}',
                      cls='tabular-nums font-semibold', data_ui='hive-total'),
                 cls='flex items-center justify-between gap-2',
@@ -244,12 +239,12 @@ def Scoreboard(reciever: LobbyMember | User, lobby: Lobby):
                 data_points=str(totals.get(member.uid, 0)),
                 data_winner='true' if member.uid in winners else None)
             for member in seated]
-    return Card(Div(H5('Score', cls='m-0'),
-                    Span(f'{len(state.revealed)}/{state.total_rounds}',
-                         cls='tabular-nums text-sm opacity-60')),
-                Div(*rows or [P('No players', cls=(TextT.muted, 'm-0 text-sm'))], cls='space-y-2'),
-                id='hivemind-scoreboard', cls='mg-panel mg-hive-score shrink-0',
-                body_cls='space-y-3 p-4', data_ui='hivemind-scoreboard')
+    waiting = state.phase == HivePhase.WAITING
+    join = Button('Join', hx_post=play, hx_swap='none', cls=(ButtonT.default, 'w-full'),
+                  data_ui='hivemind-join') if waiting and not is_player(reciever) and not lobby.locked else None
+
+    return RosterCard('Players' if waiting else 'Scores', rows, join,
+                      id='hivemind-scoreboard', data_ui='hivemind-scoreboard')
 
 
 def _modal_id(slot: str) -> str: return 'pack-select' if slot == 'prompts' else 'topic-select'
@@ -264,7 +259,7 @@ def SelectEditor(member: LobbyMember | User, pack, state: HiveMindState, slot: s
     return WordPackEditor(pack, readonly=True,
                           form_kwargs=dict(hx_post=select_pack.to(slot=slot), hx_swap='none'),
                           submit_button=Button(label, disabled=not allowed),
-                          cls='mg-pack-select-editor',
+                          cls='mg-pack-select-editor', id=f'{_modal_id(slot)}-editor',
                           hx_on__after_request=f"UIkit.modal('#{_modal_id(slot)}').hide()")
 
 
@@ -272,11 +267,10 @@ def PackSelectContents(member: LobbyMember | User, state: HiveMindState, slot: s
     from .routes import editor_readonly
     pack = state.wordpack if slot == 'prompts' else state.topicpack
     route = SimpleNamespace(to=lambda **kw: editor_readonly.to(slot=slot, **kw))
-    return Div(Div(PacksSelect(wordpack_manager.get_all(), route,
-                               hx_target=f'#{_modal_id(slot)} #editor', hx_swap='outerHTML'),
+    return Div(Div(PacksSelect(wordpack_manager.get_all(game=HIVEMIND, metadata_only=True), route,
+                               list_id=f'{_modal_id(slot)}-list', hx_target=f'#{_modal_id(slot)}-editor', hx_swap='outerHTML'),
                    cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, pack, state, slot),
-               ModalCloseButton(), cls='mg-pack-select-layout')
+               SelectEditor(member, pack, state, slot), cls='mg-pack-select-layout')
 
 
 def PackSelectButton(state: HiveMindState, slot: str = 'prompts', **kwargs):
@@ -295,10 +289,7 @@ def PackSelectModal(slot: str = 'prompts') -> FT:
     from .routes import pack_select
     modal_id = _modal_id(slot)
     title = 'Question deck' if slot == 'prompts' else 'Topic deck'
-    return Modal(ModalTitle(title),
-                 Div(P('Loading wordpacks…', cls=TextT.muted), id=f'{modal_id}-content'),
-                 id=modal_id, hx_get=pack_select.to(slot=slot), hx_trigger='shown',
-                 hx_target=f'#{modal_id}-content', hx_swap='innerHTML', cls='mg-pack-select-modal')
+    return PackPickerModal(pack_select.to(slot=slot), title, modal_id)
 
 
 def HiveMindSettings(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
@@ -309,37 +300,39 @@ def HiveMindSettings(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
     host = is_host(reciever)
     editable = host and open
     post = dict(hx_post=update_settings, hx_trigger='change, submit', hx_swap='none') if host else {}
+    kinds = ', '.join(kind.title() for kind in _KIND_LABEL if getattr(state, kind))
+    clock = f'{state.seconds}s' if state.seconds else 'Untimed'
     return Div(
         Button('New game', hx_post=restart_game, hx_swap='none',
                hx_confirm='Clear the scores?', cls=(ButtonT.destructive, 'w-full'))
             if host and not waiting and not state.finished else None,
         PackSelectButton(state, 'prompts'),
         PackSelectButton(state, 'topics'),
-        Form(LabelInput('Rounds', name='total_rounds', type='number', min=1, max=ROUNDS_MAX,
-                        value=str(state.total_rounds), disabled=not editable),
-             LabelInput('Seconds (0 = no clock)', name='seconds', type='number',
-                        min=0, max=SECONDS_MAX, value=str(state.seconds), disabled=not editable),
-             *[Div(CheckboxX(id=f'hive-{kind}', name=kind, value='1',
-                             checked=getattr(state, kind), disabled=not editable),
-                   # disabled omits the box from a submit, so the stored tick rides along
-                   Input(type='hidden', name=kind, value='1') if not editable and getattr(state, kind) else None,
-                   FormLabel(_KIND_LABEL[kind], fr=f'hive-{kind}', cls='m-0'),
-                   cls='flex items-center gap-2')
-               for kind in ('same', 'different', 'topics')],
-             Button('Save', type='submit', disabled=not editable, cls=(ButtonT.default, 'w-full')),
-             cls='space-y-2', **post),
+        SettingsPopup('Round settings', 'hivemind-round-options',
+            Form(LabelInput('Rounds', name='total_rounds', type='number', min=1, max=ROUNDS_MAX,
+                            value=str(state.total_rounds), disabled=not editable),
+                 LabelInput('Seconds (0 = no clock)', name='seconds', type='number',
+                            min=0, max=SECONDS_MAX, value=str(state.seconds), disabled=not editable),
+                 *[Div(CheckboxX(id=f'hive-{kind}', name=kind, value='1',
+                                 checked=getattr(state, kind), disabled=not editable),
+                       # disabled omits the box from a submit, so the stored tick rides along
+                       Input(type='hidden', name=kind, value='1') if not editable and getattr(state, kind) else None,
+                       FormLabel(_KIND_LABEL[kind], fr=f'hive-{kind}', cls='m-0'),
+                       cls='flex items-center gap-2')
+                   for kind in ('same', 'different', 'topics')],
+                 Button('Save', type='submit', disabled=not editable, cls=(ButtonT.default, 'w-full')),
+                 cls='space-y-3', **post)),
+        P(f'Rounds · {state.total_rounds} · {clock} · {kinds}', cls=(TextT.muted, 'text-sm')),
         id='hivemind-settings', cls='space-y-3', data_ui='hivemind-settings', **kwargs)
 
 
 def Game(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
     state: HiveMindState = lobby.state
     return Div(
-        GameRail(Scoreboard(reciever, lobby),
-                 ChatPanel(reciever, lobby, cls='mg-hive-chat'),
-                 cls='mg-hive-rail'),
+        PlayerRail(reciever, lobby, Scoreboard(reciever, lobby), cls='mg-hive-rail'),
         Stage(reciever, lobby),
         id='game',
-        cls=classes('mg-game mg-game-hivemind grid min-w-0 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]',
+        cls=classes('mg-game mg-player-layout mg-game-hivemind grid min-w-0 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]',
                     kwargs.pop('cls', '')),
         data_ui='game', data_game=HIVEMIND, data_phase=state.phase.value, **kwargs)
 

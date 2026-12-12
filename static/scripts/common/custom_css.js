@@ -32,6 +32,11 @@
 
   function syncThemeChoices() {
     const scene = getComputedStyle(document.documentElement).getPropertyValue('--mg-theme-scene').trim().replace(/["']/g, '');
+    const select = document.getElementById('custom-css-template');
+    if (select) {
+      const match = [...select.options].find(option => option.value === '/static/styles/themes/' + scene + '.css');
+      select.value = match?.value || '';
+    }
     document.querySelectorAll('[data-theme-choice]').forEach(button => {
       button.setAttribute('aria-pressed', String(scene === button.dataset.themeChoice));
     });
@@ -51,7 +56,8 @@
   function loadEditor() {
     const editor = document.getElementById('custom-css-editor');
     const checkbox = document.getElementById('custom-css-enabled');
-    if (!editor || !checkbox) return;
+    if (!editor || !checkbox || editor.dataset.loaded) return;
+    editor.dataset.loaded = 'true';
     editor.value = localStorage.getItem(CSS_KEY) || '';
     checkbox.checked = enabled();
     syncThemeChoices();
@@ -101,6 +107,7 @@
       status.textContent = `Previewing ${name}. Press Save changes to keep it.`;
     } catch (reason) {
       if (request !== templateRequest) return;
+      syncThemeChoices();
       status.textContent = '';
       error.textContent = `Could not load ${name}: ${reason.message}`;
     }

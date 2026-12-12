@@ -121,7 +121,7 @@ async def update_settings(req: Request, total_rounds: int = DEFAULT_ROUNDS,
 @rt
 def editor_readonly(req: Request, id: str, slot: str = 'prompts'):
     _, state, member = pre_init(req)
-    return SelectEditor(member, wordpack_manager.get_by_id(id), state, slot)
+    return SelectEditor(member, wordpack_manager.get_by_id(id, HIVEMIND), state, slot)
 
 
 @rt

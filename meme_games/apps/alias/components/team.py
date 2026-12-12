@@ -34,7 +34,7 @@ def TeamCard(r: User | LobbyMember, team: gm.Team, game: gm.GameState):
         (
             Form(
                 Input(type="hidden", name="team_id", value=team.id),
-                Button("Join"),
+                Button("Join", cls=(ButtonT.default, "w-full")),
                 hx_post=join_team,
                 hx_swap="none",
             )

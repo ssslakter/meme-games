@@ -1,4 +1,10 @@
-This file provides guidance to Agents when working with code in this repository. Always test in `dev` environment as it has all needed dependencies.
+This file provides guidance to Agents when working with code in this repository. Always test in `dev` environment as it has all needed dependencies. This project is a website for different social games that also allows for customizable themes and games with agents (only for certain games).
+
+## Organizational
+
+This `AGENTS.md` file should be in sync with the codebase, after you apply changes, go and check that concents of this file reflect the actual state of the project and update it if neccessary.
+All games on the site should be consistent with each other, reuse shared ui elements, classes and interfaces.
+
 
 ## Commands
 
@@ -31,6 +37,20 @@ wire a game in, and a new game touches all of them:
 
 `main.py` sorts each router so `/{lobby_id}` is matched last — otherwise
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
+
+Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
+when necessary and chat fills the remaining height. Who Am I keeps its draggable
+board. Use `SettingsPopup` for additional options and render the current values
+for guests with editing disabled.
+
+Word-based games are listed in `PACK_GAMES` in `apps/word_packs/domain.py`.
+An empty or null `WordPack.games` means all games. Pass the game ID to both
+`get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
+listings that do not need the word list. Wrong Chat also validates question pairs.
+User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
+Use `GameArt(game)` for the home card and lobby, with `static/images/<game>.svg`.
+Use `WaitingCard` for lobbies with a single start button. Pass the start route
+for the host and `None` for guests.
 
 **Rendering is per-receiver.** `notify_all(lobby, fn)` calls `fn(member, lobby)`
 for every connected member, so the same update renders differently per person —
@@ -91,6 +111,9 @@ Tailwind's JIT `uk-theme-yellow` block is injected later still, so a theme's
   never fires. Open with hyperscript `init ... call UIkit.modal(me).show()`.
 - A modal rendered inside `.mg-page` is trapped by its `isolate` stacking
   context and paints under the navbar; `LobbyPage` returns it as a sibling.
+- Use `DialogClose()` for the close icon. Themes can reposition regular
+  `.uk-btn` elements. `PackPickerModal` keeps the icon outside the content
+  that htmx replaces.
 
 **HTML responses are `no-store`** (`core/middleware/no_store.py`). These pages are
 per-user and live, and a cached one replayed on Back resurrects state the server

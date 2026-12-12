@@ -62,7 +62,7 @@ class CodenamesActions(GameActions):
             rejected='Choose a team first, or use its available spymaster seat')
 
     async def select_pack(self, lobby: Lobby, member: LobbyMember, pack_id: str):
-        pack = self.wordpacks.get_by_id(pack_id)
+        pack = self.wordpacks.get_by_id(pack_id, CODENAMES)
         def mutate():
             if not is_host(member) or lobby.state.phase != GamePhase.WAITING or not pack: return False
             lobby.state.wordpack = pack

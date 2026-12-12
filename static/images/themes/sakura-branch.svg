@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 325">
+  <defs>
+    <linearGradient id="bark" x2="0.8" y2="0.4">
+      <stop stop-color="#633948"/>
+      <stop offset="1" stop-color="#aa6573"/>
+    </linearGradient>
+    <linearGradient id="petal" x2="0" y2="1">
+      <stop stop-color="#fff5ee"/>
+      <stop offset=".6" stop-color="#ffced5"/>
+      <stop offset="1" stop-color="#ee819e"/>
+    </linearGradient>
+    <g id="petal-pair">
+      <path d="M0 1C-11-6-14-23-4-25L0-21L3-26C14-25 12-6 0 1Z" stroke="#ed90a8" stroke-width=".8"/>
+      <path d="M0 0L-2-12M1-1L5-9" fill="none" stroke="#c4476b" stroke-width=".9"/>
+      <g fill="#e38b53">
+        <circle cx="-2" cy="-12" r="1.5"/>
+        <circle cx="5" cy="-9" r="1.3"/>
+      </g>
+    </g>
+    <g id="flower">
+      <use href="#petal-pair"/>
+      <use href="#petal-pair" transform="rotate(72)"/>
+      <use href="#petal-pair" transform="rotate(144)"/>
+      <use href="#petal-pair" transform="rotate(216)"/>
+      <use href="#petal-pair" transform="rotate(288)"/>
+      <circle r="3" fill="#c74a6a"/>
+    </g>
+    <g id="bud">
+      <path d="M0 0Q-5-9 4-16Q14-7 0 0" fill="#e97392"/>
+      <path d="M0 0L-5-7L1-4L7-6Z" fill="#a94164"/>
+    </g>
+    <g id="spray">
+      <path d="M-4 3Q13-6 38 1M-6 4Q6-15 0-28M0 0L-24-20" fill="none" stroke="#92485d" stroke-width="1.8"/>
+      <use href="#bud" transform="translate(38 1) rotate(72)"/>
+      <use href="#bud" transform="translate(-24 -20) rotate(-52)"/>
+      <use href="#flower" transform="translate(6 -23) rotate(20) scale(.73)" fill="#f697af"/>
+      <use href="#flower" transform="translate(13 7) rotate(50) scale(.84)" fill="#ffb5c5"/>
+      <use href="#flower" transform="translate(-15 0) rotate(-8)" fill="url(#petal)"/>
+    </g>
+  </defs>
+
+  <g fill="url(#bark)">
+    <path d="M-10 118Q44 82 90 81L162 60Q220 66 267 44Q298 32 342 37Q393 44 439 24L494 13L442 29Q398 51 346 47Q311 41 270 57Q215 77 165 76L106 101Q39 112-10 161Z"/>
+    <path d="M27 109Q101 106 155 140L204 148Q257 178 322 162L372 166L322 166Q255 186 203 155L153 152Q72 122 27 130Z"/>
+    <path d="M289 44L329 71L399 87Q440 116 510 99L590 106L510 102Q443 123 396 94L329 81L279 50Z"/>
+    <path d="M71 121Q89 163 75 195L86 234L102 256L91 233L84 197Q100 163 87 125Z"/>
+  </g>
+  <g fill="none" stroke="#9e5469" stroke-width="3" stroke-linecap="round">
+    <path d="M86 96L142 41L185 24M144 43L151 19M170 68L226 99L273 99M225 99L234 124M397 91L433 74L461 52M467 107L497 134L523 139M546 103L559 85"/>
+    <path d="M79 180L114 201L156 206M83 218L63 246M155 145L189 198L191 236M188 196L214 207M270 170L304 197L351 214M306 196L328 227M330 164L356 150"/>
+  </g>
+  <use href="#bud" transform="translate(234 124) rotate(151)"/>
+  <use href="#bud" transform="translate(461 52) rotate(42)"/>
+  <use href="#spray" transform="translate(76 95) rotate(-40) scale(1.25)"/>
+  <use href="#spray" transform="translate(162 33) rotate(9) scale(.84)"/>
+  <use href="#spray" transform="translate(189 72) rotate(-19)"/>
+  <use href="#spray" transform="translate(255 104) rotate(38) scale(.8)"/>
+  <use href="#spray" transform="translate(314 53) rotate(5) scale(1.2)"/>
+  <use href="#spray" transform="translate(372 47) rotate(22) scale(.82)"/>
+  <use href="#spray" transform="translate(465 27) rotate(-10) scale(.76)"/>
+  <use href="#spray" transform="translate(422 88) rotate(-30) scale(.96)"/>
+  <use href="#spray" transform="translate(492 127) rotate(32) scale(.73)"/>
+  <use href="#spray" transform="translate(565 99) rotate(15) scale(.7)"/>
+  <use href="#spray" transform="translate(36 149) rotate(25) scale(1.3)"/>
+  <use href="#spray" transform="translate(134 151) rotate(6)"/>
+  <use href="#spray" transform="translate(125 201) rotate(8) scale(.74)"/>
+  <use href="#spray" transform="translate(85 247) rotate(95) scale(.87)"/>
+  <use href="#spray" transform="translate(201 214) rotate(75) scale(.82)"/>
+  <use href="#spray" transform="translate(259 169) rotate(-28)"/>
+  <use href="#spray" transform="translate(339 162) rotate(8) scale(.84)"/>
+  <use href="#spray" transform="translate(331 218) rotate(50) scale(.74)"/>
+</svg>

@@ -56,40 +56,33 @@ def AvatarBig(u: User, cls="w-full h-full bg-cover bg-center bg-no-repeat dark:b
 
 AVATAR_PICKED_JS = (
     "const f = this.files[0];"
-    "document.getElementById('avatar-file-name').textContent = f ? f.name : 'No file chosen';"
+    "document.getElementById('avatar-file-name').textContent = f ? f.name : '';"
     # inline handlers run inside `with (document)`, where a bare `URL` is the document's own URL string
     "if (f) document.getElementById('avatar-preview').src = window.URL.createObjectURL(f);"
 )
 
 
-def IdentitySettings(u: User):
+def IdentitySettings(u: User) -> FT:
     from ..routes import reset_avatar, save_profile
 
     return Card(
         H3('Profile'),
-        Div(
-            Div(
-                Avatar(u, id='avatar-preview', cls='h-28 w-28 rounded-full object-cover'),
-                Button('Remove avatar', cls=(ButtonT.destructive, 'whitespace-nowrap'), hx_delete=reset_avatar,
-                       hx_confirm='Remove your avatar?', hx_target='#identity-settings', hx_swap='outerHTML'),
-                cls='w-48 shrink-0 flex flex-col items-center gap-3'),
-            Form(
-                LabelInput('Nickname', name='name', value=u.name, required=True),
+        Form(
+            Div(Avatar(u, id='avatar-preview', cls='h-20 w-20 shrink-0 rounded-full object-cover'),
                 Div(
-                    FormLabel('Avatar', cls='block'),
-                    Div(
-                        Div(fh.Input(type='file', name='file', accept='image/*', id='avatar-file',
-                                     onchange=AVATAR_PICKED_JS),
-                            Button('Choose image', cls=(ButtonT.default, 'w-full justify-start'),
-                                   submit=False, tabindex='-1'),
-                            cls='w-full js-upload min-w-0 sm:max-w-xs', uk_form_custom=True),
-                        Span('No file chosen', id='avatar-file-name', cls=(TextT.muted, 'min-w-0 truncate')),
-                        cls='flex flex-col sm:flex-row sm:items-center gap-3'),
-                    cls='space-y-2'),
-                id='profile-form', hx_post=save_profile, hx_encoding='multipart/form-data',
-                hx_target='#identity-settings', hx_swap='outerHTML',
-                cls='min-w-0 flex-1 space-y-5'),
-            cls='flex flex-col sm:flex-row gap-6 items-start'),
+                    fh.Label(UkIcon('upload', width=16, height=16), 'Choose image',
+                             fh.Input(type='file', name='file', accept='image/*', id='avatar-file',
+                                      onchange=AVATAR_PICKED_JS),
+                             cls='mg-avatar-upload uk-btn uk-btn-default'),
+                    Button('Remove avatar', type='button', cls=(ButtonT.ghost, 'text-sm'),
+                           hx_delete=reset_avatar, hx_confirm='Remove your avatar?',
+                           hx_target='#identity-settings', hx_swap='outerHTML'),
+                    cls='grid min-w-0 gap-1'),
+                cls='flex items-center gap-4'),
+            Span(id='avatar-file-name', cls=(TextT.muted, 'block truncate text-sm')),
+            LabelInput('Nickname', name='name', value=u.name, required=True),
+            id='profile-form', hx_post=save_profile, hx_encoding='multipart/form-data',
+            hx_target='#identity-settings', hx_swap='outerHTML', cls='space-y-3'),
         id='identity-settings', cls='mg-settings-section', data_ui='identity-settings')
 
 
@@ -104,9 +97,14 @@ def CustomCssSettings() -> FT:
     )
 
     return Card(
-        H3('Themes & atmosphere'),
-        P('Pick a world for your next game night. Each theme has its own scenery, details, and timer. '
-          'Your choices stay in this browser.', cls=TextT.muted),
+        Div(H3('Themes'),
+            fh.Select(
+                fh.Option('Choose a template…', value='', selected=True, disabled=True),
+                *[fh.Option(name, value=f'/static/styles/themes/{slug}.css') for slug, name, _ in themes],
+                id='custom-css-template', aria_label='Theme template', cls='uk-select',
+                onchange='loadCustomCssTemplate(this.value, this.options[this.selectedIndex].text)'),
+            cls='mg-template-heading'),
+        P('Select a theme to preview it. Save changes to keep it in this browser.', cls=TextT.muted),
         Div(
             Div(*[
                 fh.Button(
@@ -118,30 +116,19 @@ def CustomCssSettings() -> FT:
                 for slug, name, description in themes
             ], cls='mg-theme-gallery'),
             Div(
-                FormLabel('Template', fr='custom-css-template', cls='block'),
-                fh.Select(
-                    fh.Option('Choose a template…', value='', selected=True),
-                    *[fh.Option(name, value=f'/static/styles/themes/{slug}.css') for slug, name, _ in themes],
-                    id='custom-css-template', cls='uk-select w-full sm:max-w-sm',
-                    onchange="if (this.value) { loadCustomCssTemplate(this.value, this.options[this.selectedIndex].text); this.value = ''; }"),
-                P('Choose a theme to preview it here, then press Save changes to keep it. '
-                  'You can edit its CSS below.',
-                  cls=TextT.muted),
-                cls='space-y-2'),
-            Div(
                 CheckboxX(id='custom-css-enabled', cls='shrink-0'),
                 FormLabel('Enable custom CSS', fr='custom-css-enabled', cls='m-0 cursor-pointer'),
                 cls='flex items-center gap-2'),
-            ThemeEffectSettings(),
-            Details(
-                Summary('Customize theme CSS', cls='cursor-pointer font-semibold'),
-                P('Start with a theme, then change its colors, textures, and timer styles.',
-                  cls=TextT.muted),
-                TextArea(id='custom-css-editor', rows=20, spellcheck='false',
-                         placeholder='html:not(.dark) {\n  --primary: 350 70% 35%;\n}\n\nhtml.dark {\n  --primary: 350 70% 75%;\n}',
-                         cls='w-full resize-y font-mono whitespace-pre'),
-                Button('Clear CSS', type='button', onclick='clearCustomCss()'),
-                cls='mg-theme-editor space-y-3'),
+            fh.Details(
+                fh.Summary(UkIcon('code', width=18, height=18), 'Customize theme CSS',
+                           UkIcon('chevron-down', width=18, height=18, cls='mg-editor-caret')),
+                Div(
+                    TextArea(id='custom-css-editor', rows=14, spellcheck='false', wrap='off',
+                             aria_label='Custom CSS', placeholder=':root {\n  --radius: .75rem;\n}',
+                             cls='w-full resize-y font-mono'),
+                    Button('Clear CSS', type='button', onclick='clearCustomCss()', cls=ButtonT.default),
+                    cls='mg-editor-body'),
+                cls='mg-theme-editor'),
             P(id='custom-css-error', cls='text-destructive', role='alert'),
             P(id='custom-css-status', cls=TextT.muted, role='status'),
             cls='space-y-4'),
@@ -157,7 +144,6 @@ def ThemeEffectSettings() -> FT:
     )
 
     return Div(
-        H4('Make it yours'),
         Div(*[
             fh.Label(
                 CheckboxX(id=f'theme-{key}', data_theme_preference=key, cls='shrink-0',
@@ -173,15 +159,15 @@ def ThemeEffectSettings() -> FT:
                 fh.Option('Animate', value='full'),
                 fh.Option('Still', value='reduced'),
                 id='theme-motion', cls='uk-select', onchange='saveThemePreferences()'),
-            fh.Label('Amount of decoration', fr='theme-density'),
+            fh.Label('Density', fr='theme-density'),
             fh.Input(type='range', min=10, max=100, step=10, value=60, id='theme-density',
                      cls='uk-range', oninput='saveThemePreferences()'),
             cls='mg-theme-adjustments'),
-        P('These controls apply immediately. “Still” also disables animated theme decorations.', cls=TextT.muted),
+        P('Effects apply immediately.', cls=(TextT.muted, 'text-sm')),
         cls='mg-theme-preferences space-y-4')
 
 
-def SettingsSaveBar():
+def SettingsSaveBar() -> FT:
     return Div(
         Button('Save changes', cls=(ButtonT.primary, 'whitespace-nowrap'), type='submit', form='profile-form',
                onclick='if (!saveCustomCss()) event.preventDefault()',
@@ -189,4 +175,4 @@ def SettingsSaveBar():
                     if event.detail.successful put 'Saved.' into #settings-status
                     else put 'Could not save. Try again.' into #settings-status"""),
         P(id='settings-status', cls=TextT.muted, role='status'),
-        cls='mg-settings-save flex items-center gap-3', data_ui='settings-save')
+        cls='mg-settings-save flex flex-row-reverse items-center gap-3', data_ui='settings-save')

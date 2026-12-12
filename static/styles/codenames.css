@@ -80,6 +80,14 @@ html.dark {
 [data-page="codenames"] .mg-codenames-team[data-team="red"] { --mg-cn-team: var(--mg-cn-red); }
 [data-page="codenames"] .mg-codenames-team[data-team="blue"] { --mg-cn-team: var(--mg-cn-blue); }
 
+[data-page="codenames"] .mg-codenames-team[data-team] .mg-avatar {
+  width: 100%;
+  height: 100%;
+  border: 3px solid hsl(var(--mg-cn-team)) !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+}
+
 [data-page="codenames"] .mg-codenames-team[data-team] .mg-codenames-team-name,
 [data-page="codenames"] .mg-codenames-team[data-team] .mg-codenames-team-count {
   color: hsl(var(--mg-cn-team)) !important;
@@ -139,8 +147,7 @@ html.dark {
   display: flex;
   flex-direction: column;
   gap: .3rem;
-  height: 18rem;
-  max-height: 18rem;
+  height: min(14rem, 24dvh);
   min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -151,42 +158,7 @@ html.dark {
 
 html:has([data-page="codenames"]) { scrollbar-gutter: stable; }
 
-/* The tools rail used to grow past the viewport, so the chat slid off the
-   bottom and the page scrolled out from under it. It stays on screen; the
-   settings above it scroll if they do not fit. */
-@media (min-width: 1280px) {
-  [data-page="codenames"] .mg-lobby-tools {
-    position: sticky;
-    top: 4.75rem;
-    height: calc(100vh - 6rem) !important;
-    max-height: calc(100vh - 6rem) !important;
-    min-height: 0 !important;
-    overflow: hidden;
-  }
-
-  [data-page="codenames"] .mg-lobby-tools-head {
-    flex: 0 1 auto;
-    overflow-y: auto;
-  }
-
-  [data-page="codenames"] .mg-lobby-talk {
-    flex: 1 1 24rem;
-    min-height: 24rem;
-    overflow: hidden;
-  }
-
-  [data-page="codenames"] .mg-lobby-talk .mg-chat,
-  [data-page="codenames"] .mg-lobby-talk .mg-chat > .uk-card-body {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  [data-page="codenames"] .mg-lobby-talk .mg-chat-messages {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none;
-  }
-}
+.mg-codenames-log-panel[hidden] { display: none; }
 
 .mg-log-line {
   margin: 0;

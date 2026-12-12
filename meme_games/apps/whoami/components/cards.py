@@ -66,10 +66,10 @@ def PlayerCard(reciever: LobbyMember | User, p: LobbyMember, lobby: Lobby):
     )
 
 
-def NewPlayerCard():
+def NewPlayerCard() -> FT:
     from ..routes import play
     return PlayerCardBase(
-        Div('+', cls='mg-new-player-icon'),
+        Div(GameArt(WHOAMI), cls='mg-new-player-icon'),
         Div('Join the game', cls='mg-card-name'),
         style=f'width:{CARD_W}px; height:{CARD_H}px;',
         cls='mg-new-player cursor-pointer',

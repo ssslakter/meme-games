@@ -1,14 +1,16 @@
 from collections import Counter
+from typing import Any
 
 import fasthtml.common as fh
 
-from meme_games.core import (Button, ButtonT, DI, Div, Form, H1, H2, Img, Input, Modal,
-                             ModalCloseButton, ModalTitle, P, Span, TextArea, UkIcon)
-from meme_games.domain import Lobby, is_host, is_player
-from ..shared.general import GameShell
+from meme_games.core import (FT, Button, ButtonT, DI, Div, Form, H1, H2, Input, Modal,
+                             ModalTitle, P, Span, TextArea, UkIcon)
+from meme_games.domain import Lobby, LobbyMember, User, is_host, is_player
+from ..shared.general import DialogClose, GameArt, GameShell, PlayerRail, RosterCard, WaitingCard
 from ..shared.navigation import LobbyPage
 from ..shared.settings import LobbyTools
 from ..user import UserInfo
+from ..word_packs.components import CustomTags, PickerSearch
 from ..word_packs.domain import WordPackRepo
 from .actions import players
 from .domain import (ANSWER_MAX, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, WRONGCHAT,
@@ -17,10 +19,6 @@ from .domain import (ANSWER_MAX, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, WRONGCHAT
 
 def Icon(name):
     return UkIcon(name, width=17, height=17, cls='shrink-0')
-
-
-def Art():
-    return Img(src='/static/images/wrongchat.svg', alt='', width=300, height=216, cls='wc-art')
 
 
 def deck_size(pack):
@@ -32,7 +30,7 @@ def DeckChoices(state):
     from .routes import select_pack
     selected = state.pack
     rows = []
-    for pack in DI.get(WordPackRepo).get_all(limit=-1):
+    for pack in DI.get(WordPackRepo).get_all(game=WRONGCHAT):
         current = selected and selected.id == pack.id
         if not current and '|' not in pack.words_: continue
         try:
@@ -42,16 +40,16 @@ def DeckChoices(state):
                             cls=(ButtonT.default, 'uk-modal-close'))
         except PackError as error:
             detail, action = str(error), None
-        rows.append(Div(Div(fh.Strong(pack.name), P(detail, cls='wc-meta'),
-                            P(pack.get_author_name(), cls='wc-meta') if pack.author else None,
+        rows.append(Div(Div(fh.Strong(pack.name), CustomTags(pack),
+                            P(f'{detail} · {pack.get_author_name()}' if pack.author else detail, cls='wc-meta'),
                             cls='min-w-0'), action, cls='wc-heading wc-deck-choice'))
-    return Div(*rows, cls='max-h-[50vh] overflow-y-auto')
+    return Div(PickerSearch(*rows), cls='max-h-[50vh] overflow-y-auto')
 
 
 def DeckPicker():
     from ..word_packs.routes import index as word_packs
     from .routes import packs
-    return Modal(ModalCloseButton(), ModalTitle('Question deck'),
+    return Modal(Div(ModalTitle('Question deck'), DialogClose(), cls='pr-10'),
                  P('Add one pair per line in Word Packs. Use two questions that invite similar replies.'),
                  P('First question? | Second question?', cls='font-mono text-sm my-3'),
                  Div(id='wc-decks'),
@@ -62,10 +60,10 @@ def DeckPicker():
                  id='wc-deck-picker', hx_get=packs, hx_trigger='shown', hx_target='#wc-decks')
 
 
-def DeckSetting(receiver, state):
+def DeckSetting(receiver: LobbyMember | User, state: WrongChatState) -> FT:
     pack = state.pack
     name = pack.name if pack else 'Deck unavailable'
-    if not is_host(receiver):
+    if not is_host(receiver) or state.phase != Phase.WAITING:
         return Span(Icon('book-open'), name, cls='wc-row wc-meta')
     try:
         detail = deck_size(pack)
@@ -77,38 +75,25 @@ def DeckSetting(receiver, state):
                Span(detail, cls='wc-meta'), cls='wc-row min-w-0 max-w-full')
 
 
-def Waiting(receiver, lobby, count):
-    from .routes import play, start_game
-    state = lobby.state
-    can_join = not is_player(receiver) and count < MAX_PLAYERS and not lobby.locked
-    needed = max(MIN_PLAYERS - count, 0)
-    if needed:
-        hint = f'Waiting for {needed} more player{"s" if needed != 1 else ""}'
-    elif is_host(receiver):
-        hint = 'Ready when you are'
-    else:
-        hint = 'Waiting for the host to start'
-    controls = []
-    if can_join:
-        controls.append(Button(Icon('plus'), 'Join game', hx_post=play, hx_swap='none',
-                               cls=(ButtonT.primary, 'gap-2'), data_ui='wrongchat-join'))
-    if is_host(receiver) and (not can_join or not needed):
-        controls.append(Form(
-            fh.Label('Rounds', Input(type='number', name='rounds', value=str(state.total_rounds),
-                                     min=1, max=MAX_ROUNDS, required=True, id='wc-rounds',
-                                     hx_preserve='true', cls='w-20'), cls='wc-row text-sm'),
-            Button('Start game', Icon('arrow-right'), disabled=bool(needed),
-                   cls=(ButtonT.primary, 'gap-2'), data_ui='wrongchat-start'),
-            hx_post=start_game, hx_swap='none', cls='wc-row'))
+def MatchSettings(receiver: LobbyMember | User, state: WrongChatState, **kwargs: Any) -> FT:
+    from .routes import rounds
+    editable = is_host(receiver) and state.phase == Phase.WAITING
     return Div(
-        Div(Div(Span(Icon('users'), f'{MIN_PLAYERS}–{MAX_PLAYERS} players', cls='wc-row wc-meta'),
-                H1('Wrong Chat'),
-                P('One player gets a different question. Read the replies, talk it out and spot the outsider.'),
-                cls='wc-copy'),
-            Art(), cls='wc-intro'),
-        Div(DeckSetting(receiver, state), Span(hint, cls='wc-meta', role='status'), cls='wc-actions'),
-        Div(*controls, cls='wc-actions') if controls else None,
-        cls='wc-panel wc-waiting')
+        DeckSetting(receiver, state),
+        fh.Label('Rounds', Input(type='number', name='rounds', value=str(state.total_rounds),
+                                 min=1, max=MAX_ROUNDS, required=True, id='wc-rounds',
+                                 disabled=not editable, cls='w-20',
+                                 hx_post=rounds if editable else None,
+                                 hx_trigger='change', hx_swap='none'), cls='wc-row text-sm'),
+        id='wc-settings', cls='space-y-3', **kwargs)
+
+
+def Waiting(receiver: LobbyMember | User, count: int) -> FT:
+    from .routes import start_game
+    needed = max(MIN_PLAYERS - count, 0)
+    status = f'Waiting for {needed} more player{"s" if needed != 1 else ""}' if needed else f'Players · {count}'
+    return WaitingCard(WRONGCHAT, 'Wrong Chat', status, start_game if is_host(receiver) else None,
+                       ready=not needed, include='#wc-rounds')
 
 
 def Progress(state, **kwargs):
@@ -121,7 +106,7 @@ def Progress(state, **kwargs):
 def RoundHeader(receiver, state):
     from .routes import restart_game
     return Div(
-        Div(Art(), H1('Wrong Chat'), cls='wc-row'),
+        Div(GameArt(WRONGCHAT, 'wc-art'), H1('Wrong Chat'), cls='wc-row'),
         Div(Span(f'Round {state.round_number} of {state.total_rounds}', cls='wc-round'),
             Button('End game', hx_post=restart_game.to(round_id=state.round_id), hx_swap='none',
                    hx_confirm='End the match and clear all scores?', cls=(ButtonT.default, 'text-sm'))
@@ -153,7 +138,7 @@ def Writing(receiver, state):
                 Button('Send reply', Icon('send'), cls=(ButtonT.primary, 'gap-2')), cls='wc-heading'),
             hx_post=answer, hx_swap='none')
     return Div(Div(H2('Private reply'), Progress(state), cls='wc-heading'),
-               PrivateQuestion(receiver, state), contents, cls='wc-panel wc-stage')
+               PrivateQuestion(receiver, state), contents, cls='mg-panel wc-stage')
 
 
 def Replies(receiver, lobby, seated, voting=False):
@@ -199,7 +184,7 @@ def Voting(receiver, lobby, seated):
         body = replies
         hint = 'Vote locked. Waiting for the others…' if is_player(receiver) else 'Watch the discussion while players vote.'
     return Div(Div(H2('Who’s in the wrong chat?'), Progress(state), cls='wc-heading'),
-               PrivateQuestion(receiver, state), P(hint, cls='wc-meta'), body, cls='wc-panel wc-stage')
+               PrivateQuestion(receiver, state), P(hint, cls='wc-meta'), body, cls='mg-panel wc-stage')
 
 
 def Reveal(receiver, lobby, seated):
@@ -224,10 +209,12 @@ def Reveal(receiver, lobby, seated):
                Div(Div(Span('The group', cls='wc-kicker'), P(state.question)),
                    Div(Span('The outsider', cls='wc-kicker'), P(state.other_question)),
                    cls='wc-pair'),
-               Replies(receiver, lobby, seated), cls='wc-panel wc-stage')
+               Replies(receiver, lobby, seated), cls='mg-panel wc-stage')
 
 
-def Scoreboard(receiver, state, seated):
+def Scoreboard(receiver: LobbyMember | User, lobby: Lobby[WrongChatState], seated: list[LobbyMember]) -> FT:
+    from .routes import play
+    state = lobby.state
     waiting = state.phase == Phase.WAITING
     points = state.points()
     rows = []
@@ -236,41 +223,36 @@ def Scoreboard(receiver, state, seated):
         score = None if waiting else Div(
             Span(f'+{points[uid]}', cls='wc-gain') if points.get(uid) else None,
             fh.Strong(str(state.scores[uid])), cls='wc-row')
-        rows.append(Div(UserInfo(receiver, member.user, member.is_connected, member.is_host, avatar_cls='h-8 w-8'),
-                        score, cls='wc-seat'))
-    return Div(
-        Div(H2('Players' if waiting else 'Scores', Span(str(len(seated)), cls='wc-count') if waiting else None),
-            Button(Icon('link'), Span('Copy invite link'), cls=(ButtonT.default, 'gap-2 text-sm'),
-                   onclick="""const url = location.href, label = this.querySelector('span:last-child');
-                    if (!navigator.clipboard) window.prompt('Copy this link', url);
-                    else navigator.clipboard.writeText(url).then(() => {
-                      label.textContent = 'Copied!';
-                      setTimeout(() => label.textContent = 'Copy invite link', 1800);
-                    }).catch(() => window.prompt('Copy this link', url));""") if waiting else None,
-            cls='wc-heading'),
-        Div(*rows, cls='wc-seats') if rows else P('Join the game and send the link to your friends.', cls='wc-meta'),
-        cls='wc-panel wc-score')
+        rows.append(Div(UserInfo(receiver, member.user, member.is_connected, member.is_host, avatar_cls='h-12 w-12'),
+                        score, cls='flex items-center justify-between gap-2'))
+    can_join = waiting and not is_player(receiver) and len(seated) < MAX_PLAYERS and not lobby.locked
+    join = Button('Join', hx_post=play, hx_swap='none', cls=(ButtonT.default, 'w-full'),
+                  data_ui='wrongchat-join') if can_join else None
+    return RosterCard('Players' if waiting else 'Scores', rows, join,
+                      data_ui='wrongchat-scoreboard')
 
 
-def Game(receiver, lobby: Lobby[WrongChatState], **kwargs):
+def Game(receiver: LobbyMember | User, lobby: Lobby[WrongChatState], **kwargs: Any) -> FT:
     state = lobby.state
     seated = players(lobby)
     if state.phase == Phase.WAITING:
-        stage = Waiting(receiver, lobby, len(seated))
+        stage = Waiting(receiver, len(seated))
     elif state.phase == Phase.WRITING:
         stage = Writing(receiver, state)
     elif state.phase == Phase.VOTING:
         stage = Voting(receiver, lobby, seated)
     else:
         stage = Reveal(receiver, lobby, seated)
-    return Div(RoundHeader(receiver, state) if state.phase != Phase.WAITING else None,
-               stage, Scoreboard(receiver, state, seated), id='game', cls='mg-game mg-game-wrongchat',
+    return Div(PlayerRail(receiver, lobby, Scoreboard(receiver, lobby, seated)),
+               Div(RoundHeader(receiver, state) if state.phase != Phase.WAITING else None,
+                   stage, cls='min-w-0 space-y-4'),
+               id='game', cls='mg-game mg-player-layout mg-game-wrongchat grid min-w-0 items-start gap-6',
                data_ui='game', data_game=WRONGCHAT, data_phase=state.phase.value, **kwargs)
 
 
-def MainBlock(receiver, lobby):
+def MainBlock(receiver: LobbyMember | User, lobby: Lobby[WrongChatState]) -> tuple:
     from .routes import ws_url
-    return (*LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby)),
+    return (*LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby, MatchSettings(receiver, lobby.state), show_chat=False)),
                        hx_ext='ws', ws_connect=ws_url, user=receiver, no_image=True,
                        title=f'Wrong Chat lobby: {lobby.id}', page=WRONGCHAT),
             DeckPicker())

@@ -1,6 +1,6 @@
 from meme_games.core import DI
 from meme_games.domain import Lobby, LobbyMember, LobbyService, is_host, is_player
-from ..shared.actions import GameActions
+from ..shared.actions import ActionResult, GameActions
 from .domain import MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, Phase, WrongChatState
 
 
@@ -25,6 +25,15 @@ class WrongChatActions(GameActions):
         return await self._change(lobby,
             lambda: is_host(member) and lobby.state.select_pack(pack_id),
             'Deck selected', rejected='Only the host can choose a deck before the match')
+
+    async def set_rounds(self, lobby: Lobby[WrongChatState], member: LobbyMember, rounds: int) -> ActionResult:
+        def mutate() -> bool:
+            if not is_host(member) or lobby.state.phase != Phase.WAITING or not 1 <= rounds <= MAX_ROUNDS:
+                return False
+            lobby.state.total_rounds = rounds
+            return True
+
+        return await self._change(lobby, mutate, 'Rounds updated', 'rounds')
 
     async def start(self, lobby: Lobby[WrongChatState], member: LobbyMember, rounds: int):
         self.require_free(member, lobby)

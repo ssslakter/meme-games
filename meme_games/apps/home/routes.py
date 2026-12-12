@@ -16,16 +16,14 @@ GAME_BLURBS = {
 }
 
 
-def GameCard(title, desc, href):
+def GameCard(game: str, title: str, desc: str, href: str) -> FT:
     return A(
-        Span(UkIcon(GAME_ICONS.get(title, 'gamepad-2'), width=26, height=26),
-             cls="mg-game-card-icon mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl"),
+        GameArt(game),
         H2(title, cls="text-xl font-semibold mb-2 text-[color:hsl(var(--card-foreground))]"),
         P(desc, cls="text-sm text-[color:hsl(var(--muted-foreground))]"),
-        Img(src='/static/images/wrongchat.svg', alt='', cls='wc-home-art') if title == 'Wrong Chat' else None,
         href=href,
         cls=(
-            "mg-game-card mg-game-link flex flex-col p-6 rounded-xl shadow hover:shadow-lg transition "
+            "mg-game-card mg-game-link flex flex-col items-center text-center p-6 rounded-xl shadow hover:shadow-lg transition "
             "bg-[color:hsl(var(--card))] "
             "border border-[color:hsl(var(--border))]"
         ), data_ui='game-card'
@@ -35,6 +33,7 @@ def GameCard(title, desc, href):
 
 @rt
 def index() -> Any:
+    games = {name: (game, url) for game, (name, url) in GAME_PAGES.items()}
     footer = Footer(Div(
                 P("© 2025 Meme games. All rights reserved.",
                   cls="text-[color:hsl(var(--muted-foreground))]"),
@@ -63,9 +62,9 @@ def index() -> Any:
                     cls="text-lg mb-12 text-center text-[color:hsl(var(--muted-foreground))]"
                 ),
                 Div(
-                    *[GameCard(name, desc, page_url(PAGES_REGISTRY[name]))
-                      for name, desc in GAME_BLURBS.items() if name in PAGES_REGISTRY],
-                    cls="mg-game-cards grid gap-6 sm:grid-cols-2"
+                    *[GameCard(games[name][0], name, desc, page_url(games[name][1]))
+                      for name, desc in GAME_BLURBS.items() if name in games],
+                    cls="mg-game-cards flex flex-wrap justify-center gap-6"
                 ),
                 cls=(
                     "max-w-5xl mx-auto px-4 py-12"

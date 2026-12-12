@@ -70,11 +70,11 @@ class WrongChatState:
     @property
     def pack(self) -> WordPack | None:
         repo = DI.get(WordPackRepo)
-        return repo.get_by_id(self.pack_id) if self.pack_id else repo.find(WRONGCHAT_PACK)
+        return repo.get_by_id(self.pack_id, WRONGCHAT) if self.pack_id else repo.find(WRONGCHAT_PACK)
 
     def select_pack(self, pack_id: str) -> bool:
         if self.phase != Phase.WAITING: return False
-        pack = DI.get(WordPackRepo).get_by_id(pack_id)
+        pack = DI.get(WordPackRepo).get_by_id(pack_id, WRONGCHAT)
         pack_pairs(pack)
         self.pack_id = pack.id
         return True

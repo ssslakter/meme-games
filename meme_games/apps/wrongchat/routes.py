@@ -1,12 +1,14 @@
+from typing import Any
+
 from meme_games.core import APIRouter, DI, Redirect, Request, add_toast, random_id
-from meme_games.domain import LobbyChanged, LobbyService, is_host, lobby_events, notify_all
+from meme_games.domain import Lobby, LobbyMember, User, LobbyChanged, LobbyService, is_host, lobby_events, notify_all
 from ..shared.actions import ActionRejected
 from ..shared.spectators import register_game_view
 from ..shared.utils import (fresh_lobby_redirect, lobby_state, new_lobby_options,
                             register_game_page, register_route)
 from ..shared.ws_route import lobby_ws
 from .actions import wrongchat_actions
-from .components import DeckChoices, Game, MainBlock, Progress
+from .components import DeckChoices, Game, MainBlock, MatchSettings, Progress
 from .domain import DEFAULT_ROUNDS, WRONGCHAT, PackError, Phase
 
 rt = APIRouter('/wrongchat')
@@ -46,6 +48,11 @@ async def select_pack(req: Request, id: str):
     return await _act(req, wrongchat_actions.select_pack, id)
 
 
+@rt.post('/actions/rounds')
+async def rounds(req: Request, rounds: int) -> Any:
+    return await _act(req, wrongchat_actions.set_rounds, rounds)
+
+
 @rt.post('/actions/start_game')
 async def start_game(req: Request, rounds: int = DEFAULT_ROUNDS):
     return await _act(req, wrongchat_actions.start, rounds)
@@ -71,20 +78,28 @@ async def restart_game(req: Request, round_id: str):
     return await _act(req, wrongchat_actions.restart, round_id)
 
 
-def _render(event: LobbyChanged, lobby):
-    if event.game != WRONGCHAT or not event.topics & {'answer', 'vote', 'game'}: return
+def wrongchat_view(receiver: LobbyMember | User, lobby: Lobby, **kwargs: Any) -> tuple:
+    return Game(receiver, lobby, **kwargs), MatchSettings(receiver, lobby.state, hx_swap_oob='true')
 
-    def update(receiver, lobby):
+
+def _render(event: LobbyChanged, lobby: Lobby) -> Any:
+    if event.game != WRONGCHAT or 'roster' in event.topics: return
+    if 'rounds' in event.topics:
+        return notify_all(lobby, lambda r, l: MatchSettings(r, l.state, hx_swap_oob='true'),
+                          filter_fn=lambda m: not m.is_host)
+    if not event.topics & {'answer', 'vote', 'game'}: return
+
+    def update(receiver: LobbyMember, lobby: Lobby) -> Any:
         # Never replace someone else's unfinished reply or selected radio button.
         state = lobby.state
         if ('answer' in event.topics and state.phase == Phase.WRITING and receiver.uid not in state.answers
                 or 'vote' in event.topics and state.phase == Phase.VOTING and receiver.uid not in state.votes):
             return Progress(state, hx_swap_oob='true')
-        return Game(receiver, lobby, hx_swap_oob='true')
+        return wrongchat_view(receiver, lobby, hx_swap_oob='true')
 
     return notify_all(lobby, update)
 
 
 lobby_events.subscribe(_render)
-register_game_view(WRONGCHAT, Game)
+register_game_view(WRONGCHAT, wrongchat_view)
 register_game_page(WRONGCHAT, 'Wrong Chat', lambda lobby_id: index.to(lobby_id=lobby_id))

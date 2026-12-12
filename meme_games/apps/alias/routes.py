@@ -45,7 +45,7 @@ def still_running(lobby: Lobby, game_state: GameState, state: gm.StateMachine) -
 @rt
 def editor_readonly(req: Request, id:str):
     _, game, p = pre_init(req)
-    return SelectEditor(p, wordpack_manager.get_by_id(id), game)
+    return SelectEditor(p, wordpack_manager.get_by_id(id, ALIAS), game)
 
 @rt
 def pack_select(req: Request) -> FT:
@@ -57,7 +57,7 @@ async def select_pack(req: Request, id: str):
     lobby, game, p = pre_init(req)
     if not is_host(p) or not game.can_change_wordpack():
         return add_toast(req.session, 'Cannot select a wordpack now', 'error')
-    pack = wordpack_manager.get_by_id(id)
+    pack = wordpack_manager.get_by_id(id, ALIAS)
     if not pack: return add_toast(req.session, "Wordpack not found", "error")
     lobby.state.config.wordpack = pack
     await broadcast(lobby)
@@ -164,7 +164,7 @@ async def random_wordpack(req: Request):
     lobby, game, p = pre_init(req)
     if not is_host(p) or not game.can_change_wordpack():
         return add_toast(req.session, 'Cannot change the wordpack now', 'error')
-    packs = wordpack_manager.get_all()
+    packs = wordpack_manager.get_all(game=ALIAS)
     if not packs: return add_toast(req.session, 'No wordpacks available', 'error')
     game.config.wordpack = random.choice(packs)
     await broadcast(lobby)

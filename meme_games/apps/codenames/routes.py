@@ -26,6 +26,8 @@ def pre_init(req: Request): return lobby_state(req, CODENAMES)
 def game_update(reciever: LobbyMember, lobby: Lobby):
     return (Spectators(reciever, lobby, hx_swap_oob='true'),
             Game(reciever, lobby, hx_swap_oob='true'),
+            EventLog(lobby.state, hx_swap_oob='true'),
+            PackSelectButton(lobby.state, hx_swap_oob='true'),
             HostSettings(reciever, lobby, oob=True))
 
 
@@ -83,7 +85,7 @@ async def toggle_spymaster(req: Request):
 @rt
 def editor_readonly(req: Request, id: str):
     _, state, member = pre_init(req)
-    return SelectEditor(member, wordpack_manager.get_by_id(id), state)
+    return SelectEditor(member, wordpack_manager.get_by_id(id, CODENAMES), state)
 
 
 @rt

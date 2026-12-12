@@ -28,8 +28,8 @@ html:not(.dark) {
   --popover-foreground: 330 46% 14% !important;
   --primary: 343 64% 38% !important;
   --primary-foreground: 0 0% 100% !important;
-  --secondary: 100 18% 84% !important;
-  --secondary-foreground: 132 24% 18% !important;
+  --secondary: 345 55% 90% !important;
+  --secondary-foreground: 333 48% 20% !important;
   --muted: 348 32% 88% !important;
   --muted-foreground: 333 28% 30% !important;
   --accent: 343 62% 84% !important;
@@ -50,8 +50,8 @@ html.dark {
   --popover-foreground: 350 65% 91% !important;
   --primary: 343 72% 70% !important;
   --primary-foreground: 330 25% 9% !important;
-  --secondary: 132 14% 24% !important;
-  --secondary-foreground: 100 30% 87% !important;
+  --secondary: 334 32% 24% !important;
+  --secondary-foreground: 350 65% 91% !important;
   --muted: 331 18% 21% !important;
   --muted-foreground: 347 33% 72% !important;
   --accent: 337 39% 28% !important;
@@ -75,35 +75,41 @@ body {
   background-color: hsl(var(--background)) !important;
   background-image:
     radial-gradient(ellipse at 12% 0, #edb4c355, transparent 55%),
-    radial-gradient(ellipse at 95% 85%, #97aa8d30, transparent 50%),
+    radial-gradient(ellipse at 58% 100%, #f9b37a40, transparent 55%),
     repeating-linear-gradient(90deg, transparent 0 5px, #b37f8b05 5px 6px) !important;
 }
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
-.mg-background::before {
+[data-page="home"] .mg-background::before {
   content: "";
   position: absolute;
   inset: 3rem auto auto 0;
-  width: min(45vw, 550px);
-  height: 420px;
-  opacity: .48;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 420'%3E%3Cdefs%3E%3Cg id='f' fill='%23e4a0b4'%3E%3Cpath d='M0 0C-19-9-12-29 0-19 12-29 19-9 0 0M0 0C3-21 25-22 19-7 32 1 11 15 0 0M0 0C20-4 29 16 13 16 9 32-9 18 0 0M0 0C10 17-6 33-11 17-29 19-22-3 0 0M0 0C-12 17-32 10-19-1-26-16-5-21 0 0'/%3E%3Ccircle r='3' fill='%23bb6986'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%237f5961' stroke-linecap='round'%3E%3Cpath d='M-10 310Q95 160 185 144T370 45M93 190Q93 117 154 44M186 145Q261 177 325 131M260 106Q289 56 283 16' stroke-width='5'/%3E%3Cpath d='M116 170l46-39M147 147l-8-43M201 139l23-53M311 76l33 12M286 150l12 28' stroke-width='2'/%3E%3C/g%3E%3Cuse href='%23f' x='151' y='47'/%3E%3Cuse href='%23f' x='125' y='94' transform='rotate(18 125 94)'/%3E%3Cuse href='%23f' x='165' y='121'/%3E%3Cuse href='%23f' x='215' y='94' transform='rotate(27 215 94)'/%3E%3Cuse href='%23f' x='248' y='133'/%3E%3Cuse href='%23f' x='293' y='168'/%3E%3Cuse href='%23f' x='324' y='127' transform='rotate(17 324 127)'/%3E%3Cuse href='%23f' x='285' y='25'/%3E%3Cuse href='%23f' x='337' y='86'/%3E%3Cuse href='%23f' x='365' y='48' transform='rotate(17 365 48)'/%3E%3Cuse href='%23f' x='92' y='174'/%3E%3C/svg%3E") left top / contain no-repeat;
+  width: clamp(13rem, 50vw - 12rem, 40rem);
+  aspect-ratio: 640 / 325;
+  opacity: .8;
+  background: url("/static/images/themes/sakura-branch.svg") left top / contain no-repeat;
+  mask-image: radial-gradient(ellipse 9rem 5rem at 4rem 3.5rem, #0003 20%, #000);
   pointer-events: none;
 }
 
-.mg-background::after {
+html.dark [data-page="home"] .mg-background::before { opacity: .56; }
+
+@media (max-width: 50rem) {
+  [data-page="home"] .mg-background::before { mask-image: linear-gradient(#000 30%, transparent 85%); }
+}
+
+[data-page="home"] .mg-background::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 12rem;
-  opacity: .16;
-  background:
-    radial-gradient(ellipse at 50% 100%, transparent 65%, #a8848e 66% 68%, transparent 69%) 0 0 / 80px 38px,
-    radial-gradient(ellipse at 50% 100%, transparent 65%, #a8848e 66% 68%, transparent 69%) 40px 19px / 80px 38px;
-  mask-image: linear-gradient(transparent, #000);
+  height: max(min(13rem, 30vh), 21.25vw);
+  background: url("/static/images/themes/sakura-lake.svg") center bottom / cover no-repeat;
+  opacity: .68;
   pointer-events: none;
 }
+
+html.dark [data-page="home"] .mg-background::after { opacity: .46; }
 
 .mg-navbar {
   border: 0 !important;
@@ -160,7 +166,10 @@ h1, h2, h3, h4, h5 { color: hsl(var(--foreground)); }
   box-shadow: inset 0 1px 0 #ffffff35, 0 4px 12px #be476825 !important;
 }
 
-.uk-btn.uk-btn-destructive { color: hsl(var(--destructive)) !important; background: hsl(var(--destructive) / .07) !important; }
+.uk-btn.uk-btn-destructive {
+  color: hsl(var(--destructive)) !important;
+  background: color-mix(in srgb, hsl(var(--destructive)) 7%, hsl(var(--card))) !important;
+}
 .uk-btn:not(.mg-theme-toggle):hover { border-color: hsl(var(--primary)) !important; box-shadow: 0 4px 14px #be476830 !important; }
 .uk-btn:not(.mg-theme-toggle):active { transform: translateY(1px); }
 .uk-btn:disabled { opacity: .45; cursor: not-allowed; }

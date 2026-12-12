@@ -58,11 +58,34 @@
     };
   }
 
+  let snowflake;
+
+  function makeSnowflake() {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 32;
+    const pen = sprite.getContext('2d');
+    pen.translate(16, 16);
+    pen.strokeStyle = color || '#d4efff';
+    pen.lineWidth = 2;
+    pen.lineCap = 'round';
+
+    for (let arm = 0; arm < 6; arm++) {
+      pen.rotate(Math.PI / 3);
+      pen.moveTo(0, 0);
+      pen.lineTo(0, 14);
+      pen.moveTo(-4, 6);
+      pen.lineTo(0, 10);
+      pen.lineTo(4, 6);
+    }
+    pen.stroke();
+    return sprite;
+  }
+
   function resize() {
     if (!canvas) return;
     width = innerWidth;
     height = innerHeight;
-    const scale = Math.min(devicePixelRatio || 1, 2);
+    const scale = Math.min(devicePixelRatio || 1, scene === 'christmas' ? 1 : 2);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -137,19 +160,8 @@
     context.fillStyle = color || ({ christmas: '#e5f7ff', sakura: '#df8ba4', 'autumn-grove': ['#bb5824', '#d99932', '#b63e32'][p.alternate], 'deep-sea': '#61cacc', retro: '#e6c574' }[scene]);
 
     if (scene === 'christmas' || burst) {
-      context.strokeStyle = color || '#d4efff';
-      context.lineWidth = 1;
-
-      for (let arm = 0; arm < 6; arm++) {
-        context.rotate(Math.PI / 3);
-        context.beginPath();
-        context.moveTo(0, 0);
-        context.lineTo(0, p.size);
-        context.moveTo(-p.size * .3, p.size * .45);
-        context.lineTo(0, p.size * .7);
-        context.lineTo(p.size * .3, p.size * .45);
-        context.stroke();
-      }
+      const radius = p.size + 1;
+      context.drawImage(snowflake, -radius, -radius, 2 * radius, 2 * radius);
     } else if (scene === 'sakura') {
       const size = p.size;
       context.beginPath();
@@ -283,7 +295,11 @@
     scene = nextScene;
     reduced = preferences.motion === 'reduced' || (preferences.motion !== 'full' && motionQuery.matches);
     density = Math.max(10, Math.min(100, Number(preferences.density) || 60));
-    color = style.getPropertyValue('--mg-scene-color').trim();
+    const nextColor = style.getPropertyValue('--mg-scene-color').trim();
+    if (changed || color !== nextColor) {
+      color = nextColor;
+      snowflake = scene === 'christmas' ? makeSnowflake() : null;
+    }
     speed = Math.max(.1, Math.min(3, parseFloat(style.getPropertyValue('--mg-scene-speed')) || 1));
     const configuredOpacity = parseFloat(style.getPropertyValue('--mg-scene-opacity'));
     opacity = Number.isFinite(configuredOpacity) ? Math.max(0, Math.min(1, configuredOpacity)) : .8;
@@ -348,7 +364,10 @@
 
   document.addEventListener('theme:changed', refresh);
   document.addEventListener('DOMContentLoaded', () => { refresh(); loadControls(); });
-  document.addEventListener('htmx:afterSettle', () => { refresh(); loadControls(); });
+  document.addEventListener('htmx:afterSettle', () => {
+    if (canvas && !canvas.isConnected || mascot && !mascot.isConnected) refresh();
+    if (document.getElementById('theme-effects')) loadControls();
+  });
   document.addEventListener('visibilitychange', start);
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pagehide', () => cancelAnimationFrame(frame));

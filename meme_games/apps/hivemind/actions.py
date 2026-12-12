@@ -117,7 +117,7 @@ class HiveMindActions(GameActions):
     async def select_pack(self, lobby: Lobby, member: LobbyMember, pack_id: str,
                           slot: str = 'prompts'):
         """Host-only, before the match and between rounds. `topics` is the deck a topics round deals from."""
-        pack = self.wordpacks.get_by_id(pack_id)
+        pack = self.wordpacks.get_by_id(pack_id, HIVEMIND)
         def mutate():
             state: HiveMindState = lobby.state
             if not is_host(member) or state.phase == HivePhase.WRITING or not pack: return False
