@@ -1,7 +1,7 @@
 from meme_games.core import DI
 from meme_games.domain import Lobby, LobbyMember, LobbyService, is_host, is_player
 from ..shared.actions import GameActions
-from .domain import MAX_PLAYERS, Phase, WrongChatState
+from .domain import MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, Phase, WrongChatState
 
 
 def players(lobby: Lobby) -> list[LobbyMember]:
@@ -31,7 +31,8 @@ class WrongChatActions(GameActions):
             return True
 
         return await self._change(lobby, mutate, 'Game started',
-                                  rejected='The host needs 4–12 players and 1–10 rounds to start')
+                                  rejected=f'The host needs {MIN_PLAYERS}–{MAX_PLAYERS} players '
+                                           f'and 1–{MAX_ROUNDS} rounds to start')
 
     async def answer(self, lobby, member, text, round_id):
         return await self._change(lobby,

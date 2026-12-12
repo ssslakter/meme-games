@@ -22,7 +22,7 @@ def new_game():
 
 def test_deal_has_one_outsider_and_only_seated_players_receive_questions():
     game = new_game()
-    assert not game.start(PLAYERS[:3])
+    assert not game.start(PLAYERS[:2])
     assert not game.start(PLAYERS + ['lee'])
     assert not game.start([str(i) for i in range(13)])
     assert game.start(PLAYERS)
@@ -166,6 +166,28 @@ def room():
             yield lobby, clients, url
         finally:
             service.delete_lobby(lobby.id)
+
+
+@pytest.mark.parametrize('caught', [True, False])
+def test_three_player_match_with_a_majority_or_three_way_tie(room, caught):
+    lobby, clients, url = room
+    host = clients[0]
+    clients[3].post('/lobby/spectate')
+    page = BeautifulSoup(host.get(url).text, 'html.parser')
+    assert not page.select_one('[data-ui="wrongchat-start"]').has_attr('disabled')
+    host.post('/wrongchat/actions/start_game', data={'rounds': 1})
+    game = lobby.state
+    assert len(game.scores) == 3
+    odd = game.outsider
+    a, b = [uid for uid in game.scores if uid != odd]
+    assert game.question_for(a) == game.question_for(b) != game.question_for(odd)
+    seats = {m.uid: client for m, client in zip(lobby.sorted_members(), clients) if m.is_player}
+    for client in seats.values():
+        client.post('/wrongchat/actions/answer', data={'round_id': game.round_id, 'text': 'What a surprise!'})
+    for voter, target in [(odd, a), (b, odd), (a, odd if caught else b)]:
+        seats[voter].post('/wrongchat/actions/vote', data={'round_id': game.round_id, 'target': target})
+    assert game.finished and game.caught == caught and not lobby.locked
+    assert game.scores == ({a: 1, b: 1, odd: 0} if caught else {a: 0, b: 1, odd: 2})
 
 
 def test_seats_host_controls_and_switching_out_of_a_private_round(room):

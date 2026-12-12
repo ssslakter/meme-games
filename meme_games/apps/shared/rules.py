@@ -241,7 +241,7 @@ game starts.'''
 WRONGCHAT_RULES = '''# Wrong Chat
 
 One person gets a different question. Even that person has to figure out who
-it is. Play with 4–12 friends. The host chooses 1–10 rounds, with 5 by default.
+it is. Play with 3–12 players. The host chooses 1–10 rounds, with 5 by default.
 
 ## Send a reply
 

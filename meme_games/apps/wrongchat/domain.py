@@ -8,7 +8,7 @@ from meme_games.domain import register_game
 from .prompts import PAIRS
 
 WRONGCHAT = 'wrongchat'
-MIN_PLAYERS, MAX_PLAYERS = 4, 12
+MIN_PLAYERS, MAX_PLAYERS = 3, 12
 DEFAULT_ROUNDS, MAX_ROUNDS = 5, 10
 ANSWER_MAX = 160
 
