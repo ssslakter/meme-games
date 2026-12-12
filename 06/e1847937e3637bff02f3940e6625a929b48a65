@@ -1,0 +1,145 @@
+static/styles/codenames.css
+  s_62bf90d2272267::t_01b9d65dc9d17b 83-86,88-90,150,161
+  s_62bf90d2272267::t_585a36113afd10 87
+static/images/whoami.svg
+  s_62bf90d2272267::t_5205512787d6cf 1-25
+static/images/themes/sakura-lake.svg
+  s_62bf90d2272267::t_bb3ae127d82663 1-54
+static/images/alias.svg
+  s_62bf90d2272267::t_71121d3a9252de 1-26
+static/styles/theme-experience.css
+  s_62bf90d2272267::t_355c41e8c2db7e 1-5
+  s_62bf90d2272267::t_585a36113afd10 73-74,80-185
+meme_games/apps/wrongchat/components.py
+  s_62bf90d2272267::t_111ad02f1716db 8,78,80,83-85,87-93,141,187,212,215-217,226-230,232,239,246-249,255
+  s_62bf90d2272267::t_fcd1f10410ef32 7,9,52
+  s_62bf90d2272267::t_34bb47fe40a573 2,6,13,33,43-44,46,63,66,79,82,86,94-96,109,231,235,253
+  s_62bf90d2272267::t_df0ecb1e5d31ab 233-234
+meme_games/apps/hivemind/components.py
+  s_62bf90d2272267::t_fcd1f10410ef32 7,273,292
+  s_62bf90d2272267::t_34bb47fe40a573 184,211-212,215-217,223-224,226-227,234,242-247,262,270-271,303-304,311-325,332,335
+static/images/themes/christmas-forest.svg
+  s_62bf90d2272267::t_b269b0adb50ae5 17,40,61,64-65
+  s_62bf90d2272267::t_c0ed6cc09f0aa1 1-16,18-39,41-60,62-63,66-107
+meme_games/apps/word_packs/domain.py
+  s_62bf90d2272267::t_59972dd7cb9561 1,9-10,22-25,28-35,53,58,62-65,71-92,100,104-106
+  s_62bf90d2272267::t_7d23e4c44a8752 107-109,113-115
+meme_games/apps/wrongchat/routes.py
+  s_62bf90d2272267::t_8227cc910337a9 1-2,11,51-53,87-89
+  s_62bf90d2272267::t_979adacf8ec019 4,81-86,90,92,98,104
+  s_62bf90d2272267::t_dca5fc4e30cf20 54-55
+static/styles/app.css
+  s_62bf90d2272267::t_c5438bb065dd60 751-761,831
+  s_62bf90d2272267::t_1e045c5f490a92 740-741,743-750,763-768,772-773,775-785,787-813,816-827,829-830,832-833,836-839
+  s_62bf90d2272267::t_f297f34e1fc961 712-739
+  s_62bf90d2272267::t_4f5682757c7d9f 742,762,769-771,774,786,814-815,828,834-835,840
+static/images/themes/sakura-branch.svg
+  s_62bf90d2272267::t_b56c230b0b7c3a 1-51,54-72
+  s_62bf90d2272267::t_b269b0adb50ae5 52-53
+static/images/hivemind.svg
+  s_62bf90d2272267::t_5205512787d6cf 1-29
+meme_games/apps/codenames/components/game.py
+  s_62bf90d2272267::t_fcd1f10410ef32 6,189,205
+  s_62bf90d2272267::t_34bb47fe40a573 39,69,76-77,80-86,125-127,186,192,200,215-217,219-234,257,266-267
+meme_games/apps/alias/components/settings.py
+  s_62bf90d2272267::t_fcd1f10410ef32 35,38-39,53,80,95-96,98,130,182,191
+static/images/codenames.svg
+  s_62bf90d2272267::t_71121d3a9252de 1-27
+AGENTS.md
+  s_62bf90d2272267::t_fa124c1d05123a 114-116
+  s_62bf90d2272267::t_9d81e676ca2aaa 41-49,54
+  s_62bf90d2272267::t_355c41e8c2db7e 50-53
+  s_62bf90d2272267::t_3f0aa6a99e93a6 1-7
+meme_games/apps/shared/general.py
+  s_62bf90d2272267::t_5389cd8d823d66 29-31,49-50
+  s_62bf90d2272267::t_fcd1f10410ef32 3-4,32-36
+  s_62bf90d2272267::t_34bb47fe40a573 1-2,37-48
+  s_62bf90d2272267::t_1cd47b3fc4892a 60-63,65-66,68-74
+  s_62bf90d2272267::t_aa84ab4c855b5f 64
+  s_62bf90d2272267::t_560f35067e97cb 67
+meme_games/apps/shared/settings.py
+  s_62bf90d2272267::t_b362bfefb7c8b1 14,83-93,98-99
+  s_62bf90d2272267::t_2eb0f85bf3d7a4 138,151
+static/styles/themes/christmas.css
+  s_62bf90d2272267::t_b269b0adb50ae5 68,78-80
+  s_62bf90d2272267::t_3ee4102455ed10 74,84
+  s_62bf90d2272267::t_ab455286aeeb83 85
+static/scripts/common/word_packs.js
+  s_62bf90d2272267::t_75fcdf7cbe6f00 1-159
+  s_62bf90d2272267::t_7b9142f81c7f9f 160-161
+static/styles/themes/sakura.css
+  s_62bf90d2272267::t_b269b0adb50ae5 78,89-91,101,106-108,113,169-172
+  s_62bf90d2272267::t_3ee4102455ed10 84,96,99,102,112
+  s_62bf90d2272267::t_ff68c53937ac18 88,92,97-98,100
+  s_62bf90d2272267::t_d0135e623d2940 31-32,53-54
+static/images/themes/README.md
+  s_62bf90d2272267::t_355c41e8c2db7e 3-4
+  s_62bf90d2272267::t_382e2feb694d18 5-12
+meme_games/apps/word_packs/components.py
+  s_62bf90d2272267::t_fcd1f10410ef32 1,16-17,29-30,32-40,43-48,51-52,64,74,76-88,91-96,103,109,113,118,121-128,131-134,137,141-142
+  s_62bf90d2272267::t_29d04d834086b4 2-3,5,11-15,18-27,31,41-42,49-50,53-58,60-63,65-73,75,89-90,97-100,102,105-108,110-112,114-117,119-120,129-130,135-136,138-140
+  s_62bf90d2272267::t_f2851452eb5f8e 28
+meme_games/apps/word_packs/routes.py
+  s_62bf90d2272267::t_8227cc910337a9 29-46,48-49,54-57,60-61,65,67-81,84-86,89-92,94-96
+  s_62bf90d2272267::t_568ecbacad0441 20,97-104,107,109-110,114-115
+static/styles/responsive.css
+  s_62bf90d2272267::t_3a81a0f7a9fbf0 366,373-402,404-407,409-415,417-445,467-468
+  s_62bf90d2272267::t_baf8b65214f1e0 123-127,133-137,139-156,351-352
+  s_62bf90d2272267::t_998c97036bd918 403,408,416,478-479
+  s_62bf90d2272267::t_0701fc659f6c51 196,207,475-477,480-492
+  s_62bf90d2272267::t_577d5a5e02d4de 161-170,173-176,181,190,199,215,235
+  s_62bf90d2272267::t_7ee33950633e7a 52-53,56-58,61-62,65-84,88-122,128-132,157,364-365,367-372,446-466,469-474,493-500
+  s_62bf90d2272267::t_fa124c1d05123a 233
+static/scripts/common/theme_effects.js
+  s_62bf90d2272267::t_69e2fa31f60add 61-83,88,163-164,298-302,367-370
+meme_games/apps/user/components/general.py
+  s_62bf90d2272267::t_2a660af414265b 59,65,70-71,73-85,100-107,122-131,162,166,170,178
+static/scripts/common/lobby_layout.js
+  s_62bf90d2272267::t_2c85f486212741 12-26,31
+meme_games/apps/alias/components/game.py
+  s_62bf90d2272267::t_755462dbe2e6ba 14,21,26,38
+meme_games/apps/alias/components/team.py
+  s_62bf90d2272267::t_096a958a0abfe5 37
+meme_games/apps/alias/routes.py
+  s_62bf90d2272267::t_292073b6b4fe57 48,60,167
+meme_games/apps/codenames/actions.py
+  s_62bf90d2272267::t_384cac2291c694 65
+meme_games/apps/codenames/routes.py
+  s_62bf90d2272267::t_fdb437a4908b5b 29-30,88
+meme_games/apps/hivemind/actions.py
+  s_62bf90d2272267::t_09b5a013cef76f 120
+meme_games/apps/hivemind/routes.py
+  s_62bf90d2272267::t_b8a655aa4318c5 124
+meme_games/apps/home/routes.py
+  s_62bf90d2272267::t_f3f0e61fd8c303 19,21,26,36,65-67
+meme_games/apps/shared/chat.py
+  s_62bf90d2272267::t_e656b4a907c106 31,33
+meme_games/apps/user/routes.py
+  s_62bf90d2272267::t_7a53248ecb7afa 20,22-31
+meme_games/apps/whoami/components/cards.py
+  s_62bf90d2272267::t_dd3b0e8e8a01b3 69,72
+meme_games/apps/wrongchat/actions.py
+  s_62bf90d2272267::t_b7ed212ed6d0bb 3,29-37
+meme_games/apps/wrongchat/domain.py
+  s_62bf90d2272267::t_a6640a355b91d3 73,77
+static/scripts/common/custom_css.js
+  s_62bf90d2272267::t_9928eeff4dbbdf 35-39,59-60,110
+static/styles/wrongchat.css
+  s_62bf90d2272267::t_e9591b2abe5afe 6,9,18,23-25,31-32,34-36,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "06e1847937e3637bff02f3940e6625a929b48a65",
+  "prompts": {},
+  "sessions": {
+    "s_62bf90d2272267": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26b62-768d-7e11-9fca-00a22e9632cd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
