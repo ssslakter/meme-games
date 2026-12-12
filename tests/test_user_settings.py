@@ -28,7 +28,7 @@ def test_user_settings_page_and_nickname_update():
         assert 'id="identity-settings"' in page.text
         assert 'id="custom-css-editor"' in page.text
         assert 'id="custom-css-enabled"' in page.text
-        assert 'Cyberpunk 2077' in page.text
+        assert 'Retro Web' in page.text
         assert 'Sakura' in page.text
         assert 'id="custom-css-template"' in page.text
         assert 'onsubmit=' not in page.text
