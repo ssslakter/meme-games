@@ -46,6 +46,7 @@ GAME_ICONS = {
     'Alias': 'megaphone',
     'Codenames': 'fingerprint',
     'Who Am I': 'venetian-mask',
+    'Wrong Chat': 'messages-square',
     'Hive Mind': 'brain-circuit',
 }
 # game key -> (display name, url builder), for switching the game of an existing lobby

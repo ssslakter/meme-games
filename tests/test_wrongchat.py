@@ -1,0 +1,257 @@
+"""Wrong Chat is played on private screens. Check both reloads and live updates."""
+from collections import Counter
+from contextlib import ExitStack
+
+from bs4 import BeautifulSoup
+import pytest
+from starlette.testclient import TestClient
+
+from meme_games.core import DI
+from meme_games.domain import GAME_REGISTRY, LobbyService
+from meme_games.main import app
+
+service = DI.get(LobbyService)
+BROWSER = {'user-agent': 'Mozilla/5.0 Firefox'}
+PLAYERS = ['lee', 'max', 'zoe', 'sam']
+
+
+def new_game():
+    assert 'wrongchat' in GAME_REGISTRY
+    return GAME_REGISTRY['wrongchat'].new_state()
+
+
+def test_deal_has_one_outsider_and_only_seated_players_receive_questions():
+    game = new_game()
+    assert not game.start(PLAYERS[:3])
+    assert not game.start(PLAYERS + ['lee'])
+    assert not game.start([str(i) for i in range(13)])
+    assert game.start(PLAYERS)
+    assert not game.start(PLAYERS)
+    questions = Counter(game.question_for(uid) for uid in PLAYERS)
+    assert sorted(questions.values()) == [1, 3]
+    assert all(questions) and questions[game.question_for(game.outsider)] == 1
+    assert game.question_for('watcher') is None
+
+
+def answer_all(game):
+    for uid in PLAYERS:
+        assert game.answer(uid, f'from {uid}', game.round_id)
+    return [uid for uid in PLAYERS if uid != game.outsider]
+
+
+def test_only_one_valid_answer_and_one_secret_ballot_per_player_per_round():
+    game = new_game()
+    assert game.start(PLAYERS)
+    token = game.round_id
+    assert not game.answer('watcher', 'hello', token)
+    assert not game.answer('lee', '   ', token)
+    assert not game.answer('lee', 'x' * 161, token)
+    assert not game.vote('lee', 'sam', token)
+    assert game.answer('lee', '  a  reply ', token)
+    assert not game.answer('lee', 'overwrite', token)
+    assert game.answers == {'lee': 'a reply'}
+    assert not game.next_round(token)
+    for uid in PLAYERS[1:]:
+        assert game.answer(uid, 'same reply', token)
+    assert not game.answer('max', 'change after seeing replies', token)
+    assert not game.vote('watcher', 'lee', token)
+    assert not game.vote('lee', 'watcher', token)
+    assert not game.vote('lee', 'lee', token)
+    assert game.vote('lee', 'sam', token)
+    assert not game.vote('lee', 'max', token)
+    assert game.votes == {'lee': 'sam'}
+    assert not game.next_round(token)
+
+
+def test_correct_guesses_score_once_and_a_tied_outsider_escapes():
+    game = new_game()
+    assert game.start(PLAYERS, 2)
+    a, b, c = answer_all(game)
+    odd, token = game.outsider, game.round_id
+    for uid, target in [(a, odd), (b, odd), (odd, a)]:
+        assert game.vote(uid, target, token)
+    assert not any(game.scores.values())
+    assert not game.caught and not game.points()
+    assert game.vote(c, a, token)  # two votes each
+    assert game.scores == {a: 1, b: 1, c: 0, odd: 2}
+    assert not game.caught and not game.finished
+    assert not game.vote(c, odd, token)
+    assert game.next_round(token)
+    assert not game.answers and not game.votes
+    assert not game.answer(a, 'last round', token)
+    x, y, z = answer_all(game)
+    assert not game.vote(x, y, token)
+    for uid in (x, y, z):
+        assert game.vote(uid, game.outsider, game.round_id)
+    assert game.vote(game.outsider, x, game.round_id)
+    assert game.caught and game.finished
+    assert game.points() == {x: 1, y: 1, z: 1, game.outsider: 0}
+    assert sum(game.scores.values()) == 7
+    assert not game.next_round(game.round_id)
+    game.restart()
+    assert not game.scores and not game.answers and not game.votes
+    assert game.question_for(a) is None
+    assert game.start(PLAYERS)
+    assert not game.answer(a, 'previous match', token)
+
+
+def test_unique_lead_catches_outsider_even_without_absolute_majority():
+    game = new_game()
+    assert game.start(PLAYERS, 1)
+    a, b, c = answer_all(game)
+    odd = game.outsider
+    for uid, target in [(a, odd), (b, odd), (c, a), (odd, b)]:
+        assert game.vote(uid, target, game.round_id)
+    assert game.caught and game.scores == {a: 1, b: 1, c: 0, odd: 0}
+    assert set(game.winners()) == {a, b}
+
+
+def test_deck_has_no_repeats_and_rejects_bad_match_lengths():
+    game = new_game()
+    assert not game.start(PLAYERS, 0)
+    assert not game.start(PLAYERS, 11)
+    assert game.start(PLAYERS, 10)
+    seen = set()
+    for i in range(10):
+        prompts = {game.question_for(uid) for uid in PLAYERS}
+        assert seen.isdisjoint(prompts)
+        seen.update(prompts)
+        answer_all(game)
+        for voter, target in zip(PLAYERS, PLAYERS[1:] + PLAYERS[:1]):
+            assert game.vote(voter, target, game.round_id)
+        assert game.next_round(game.round_id) == (i < 9)
+    assert game.finished
+
+
+def test_saved_lobby_keeps_its_private_deal_until_a_player_leaves():
+    from meme_games.domain import Lobby
+    lobby = Lobby()
+    game = lobby.play_game('wrongchat')
+    assert game.start(PLAYERS)
+    assert game.answer('lee', 'quiet', game.round_id)
+    copy = Lobby(current_game='wrongchat', states_json=lobby.dump_states())
+    copy.load_states()
+    assert copy.state.answers == {'lee': 'quiet'}
+    assert copy.state.question_for('lee') == game.question_for('lee')
+    assert not copy.state.answer('lee', 'again', game.round_id)
+    copy.remove_member('max')
+    assert not copy.state.scores and not copy.state.answers
+
+
+def test_wrongchat_can_be_found_started_and_shared_without_creating_bot_lobbies():
+    with TestClient(app, headers=BROWSER) as client:
+        home = BeautifulSoup(client.get('/').text, 'html.parser')
+        card = home.select_one('[data-ui="game-card"][href="/wrongchat/"]')
+        assert card and 'Wrong Chat' in card.text
+        assert 'og:title' in client.get('/wrongchat/botroom', headers={'user-agent': 'Discordbot'}).text
+        assert 'botroom' not in service.lobbies
+        page = client.get('/wrongchat/?allow_agents=1')
+        assert page.status_code == 200 and 'data-page="wrongchat"' in page.text
+        assert 'id="game-rules"' in page.text
+        assert service.lobbies[page.url.path.split('/')[-1]].allow_agents
+
+
+@pytest.fixture
+def room():
+    with ExitStack() as stack:
+        clients = [stack.enter_context(TestClient(app, headers=BROWSER, client=(f'10.8.1.{i}', 1)))
+                   for i in range(5)]
+        url = '/wrongchat/checkchat'
+        for i, client in enumerate(clients):
+            assert client.get(url).status_code == 200
+            client.put('/me/name', data={'name': f'player{i}'})
+            if i < 4: client.post('/wrongchat/actions/play')
+        lobby = service.lobbies['checkchat']
+        try:
+            yield lobby, clients, url
+        finally:
+            service.delete_lobby(lobby.id)
+
+
+def test_seats_host_controls_and_switching_out_of_a_private_round(room):
+    lobby, (host, guest, _, _, watcher), url = room
+    assert sum(m.is_player for m in lobby.members.values()) == 4
+    guest.post('/wrongchat/actions/start_game')
+    assert not lobby.locked
+    host.post('/wrongchat/actions/start_game', data={'rounds': 2})
+    assert lobby.locked and lobby.state.total_rounds == 2
+    token = lobby.state.round_id
+    watcher.post('/wrongchat/actions/play')
+    watcher.post('/wrongchat/actions/answer', data={'round_id': token, 'text': 'leak'})
+    guest.post('/wrongchat/actions/restart_game', data={'round_id': token})
+    assert not lobby.state.answers and lobby.locked
+    assert sum(m.is_player for m in lobby.members.values()) == 4
+    host.post('/switch_game?game=alias')
+    assert guest.post('/wrongchat/actions/answer', data={'round_id': token, 'text': 'late'}).status_code == 409
+    response = host.post('/switch_game?game=wrongchat')
+    assert response.url.path == url and not lobby.locked and not lobby.state.scores
+    assert 'data-phase="waiting"' in response.text
+
+
+def test_private_replies_voting_and_results_across_sessions_and_websockets(room):
+    lobby, clients, url = room
+    host, guest, third, fourth, watcher = clients
+    players = list(lobby.sorted_members())[:4]
+    state = lobby.state
+    with watcher.websocket_connect('/ws/wrongchat') as socket:
+        socket.receive_text()
+        host.post('/wrongchat/actions/start_game', data={'rounds': 1})
+        deal = socket.receive_text()
+        assert 'data-phase="writing"' in deal
+        assert state.question not in deal and state.other_question not in deal
+        token = state.round_id
+        for client, player in zip(clients, players):
+            page = BeautifulSoup(client.get(url).text, 'html.parser')
+            question = state.question_for(player.uid)
+            hidden = state.question if question == state.other_question else state.other_question
+            assert question in page.text and hidden not in page.text
+            assert page.select_one('input[name=round_id]')['value'] == token
+            assert not page.select('[data-outsider]')
+        host.post('/wrongchat/actions/answer', data={'round_id': token, 'text': 'hush <script>bad()</script>'})
+        update = socket.receive_text()
+        assert 'id="wrongchat-progress"' in update and 'id="game"' not in update and 'hush' not in update
+        assert 'hush' not in guest.get(url).text
+        assert 'hush' in host.get(url).text
+        for client in (guest, third, fourth):
+            client.post('/wrongchat/actions/answer', data={'round_id': token, 'text': 'also funny'})
+            update = socket.receive_text()
+        assert 'data-phase="voting"' in update and 'hush' in update
+        assert '<script>bad()' not in update
+        assert state.question not in update and state.other_question not in update
+        assert 'name="target"' not in update
+        for i, (client, player) in enumerate(zip(clients, players)):
+            page = BeautifulSoup(client.get(url).text, 'html.parser')
+            assert {el['value'] for el in page.select('input[name=target]')} == set(state.scores) - {player.uid}
+            assert not page.select('[data-outsider], [data-vote-count]')
+            target = players[(i + 1) % 4].uid
+            client.post('/wrongchat/actions/vote', data={'round_id': token, 'target': target})
+            update = socket.receive_text()
+            if i < 3:
+                assert 'id="game"' not in update
+                assert 'name="target"' not in client.get(url).text
+        assert state.finished and not lobby.locked
+        reveal = BeautifulSoup(update, 'html.parser')
+        assert state.question in reveal.text and state.other_question in reveal.text
+        assert len(reveal.select('[data-outsider="true"]')) == 1
+        assert len(reveal.select('[data-vote-count="1"]')) == 4
+        assert lobby.members[state.outsider].name in reveal.select_one('[data-ui="wrongchat-result"]').text
+        host.post('/wrongchat/actions/restart_game', data={'round_id': token})
+        assert 'data-phase="waiting"' in socket.receive_text()
+        assert not state.scores and not lobby.locked
+
+
+def test_host_can_start_over_without_waiting_for_a_disconnected_player(room):
+    lobby, (host, guest, _, _, _), _ = room
+    seated = list(lobby.sorted_members())
+    with guest.websocket_connect('/ws/wrongchat') as socket:
+        socket.receive_text()
+        host.post('/wrongchat/actions/start_game')
+        socket.receive_text()
+        token = lobby.state.round_id
+        host.post('/wrongchat/actions/restart_game', data={'round_id': 'old-round'})
+        assert lobby.locked and lobby.state.round_id == token
+        host.post('/wrongchat/actions/restart_game', data={'round_id': token})
+        assert 'id="spectators-panel"' in socket.receive_text()
+        assert not lobby.locked
+        assert seated[0].is_player and seated[1].is_player
+        assert not seated[2].is_player and not seated[3].is_player

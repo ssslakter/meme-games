@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="216" viewBox="0 0 300 216" fill="none">
+  <g stroke="#29263b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-9 115 92)">
+      <path d="M92 32h58a55 55 0 0 1 0 110h-49l-36 20 4-25a55 55 0 0 1 23-105Z" fill="#29263b" stroke="#fff" stroke-width="11"/>
+      <path d="M92 32h58a55 55 0 0 1 0 110h-49l-36 20 4-25a55 55 0 0 1 23-105Z" fill="#29263b"/>
+      <path d="M89 25h58a55 55 0 0 1 0 110H98l-36 20 4-25A55 55 0 0 1 89 25Z" fill="#ffda50"/>
+      <path d="M50 72q6-31 41-34" stroke="#fff3bc" stroke-width="7"/>
+      <path d="M75 77q9-17 19-1m28-1q10-16 19 1" stroke-width="6"/>
+      <path d="M91 91q17 4 35-1c-1 27-32 31-35 1Z" fill="#29263b"/>
+      <path d="M99 104q8-5 19 0-8 9-19 0Z" fill="#ff8381" stroke="none"/>
+      <path d="m68 92 8-2m64-2 8-2" stroke="#ff9170" stroke-width="8"/>
+    </g>
+    <g transform="rotate(10 201 143)">
+      <path d="M182 103h39a45 45 0 0 1 17 87l3 18-31-15h-28a45 45 0 0 1 0-90Z" fill="#29263b" stroke="white" stroke-width="10"/>
+      <path d="M182 103h39a45 45 0 0 1 17 87l3 18-31-15h-28a45 45 0 0 1 0-90Z" fill="#29263b"/>
+      <path d="M179 97h39a45 45 0 0 1 17 87l3 18-31-15h-28a45 45 0 0 1 0-90Z" fill="#b9acff"/>
+      <path d="M147 133q7-22 30-24" stroke="#ded8ff" stroke-width="6"/>
+      <path d="m174 123 10-3m23 2 11 5"/>
+      <path d="M178 135v7m33-6v8" stroke-width="8"/>
+      <path d="M184 164q9-13 20-3"/>
+      <path d="M231 121q-15 19-1 20 11 0 1-20Z" fill="#fff" stroke-width="3"/>
+    </g>
+    <path d="M223 44q1-17 17-17c15 0 21 18 7 28-6 4-10 6-10 12" stroke="white" stroke-width="16"/>
+    <path d="M223 44q1-17 17-17c15 0 21 18 7 28-6 4-10 6-10 12" stroke-width="9"/>
+    <circle cx="236" cy="82" r="6" fill="#29263b" stroke="white" stroke-width="2"/>
+    <path d="M35 48 19 40m29-7-8-17m222 81 14-13m-4 26 16-2" stroke="#f58763" stroke-width="6"/>
+    <path d="M101 162q2 15 15 16-13 1-15 16-2-15-15-16 13-1 15-16Zm178-12q1 10 10 11-9 1-10 11-2-10-10-11 8-1 10-11Z" fill="#ffda50" stroke-width="3"/>
+  </g>
+</svg>

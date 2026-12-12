@@ -154,6 +154,8 @@ async def switch_game(req: Request, game: str):
     url = game_url(game, lobby.id)
     if not url: return add_toast(req.session, "Unknown game", "error")
     if timer := getattr(lobby.state, 'timer', None): timer.stop()
+    # A private deal is invalid once switching games unseats its players.
+    if getattr(lobby.state, 'reset_on_switch', False): lobby.state.restart()
     for member in lobby.members.values(): member.spectate()
     lobby.unlock()
     lobby.play_game(game)

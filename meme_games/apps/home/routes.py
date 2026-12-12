@@ -12,6 +12,7 @@ GAME_BLURBS = {
     "Codenames": "Give clever clues to find your team's words.",
     "Who Am I": "Ask yes/no questions to guess your identity.",
     "Hive Mind": "Write the obvious answer. Matching the room is the whole point.",
+    "Wrong Chat": "One player got a different question. Can you spot them by their reply?",
 }
 
 
@@ -21,6 +22,7 @@ def GameCard(title, desc, href):
              cls="mg-game-card-icon mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl"),
         H2(title, cls="text-xl font-semibold mb-2 text-[color:hsl(var(--card-foreground))]"),
         P(desc, cls="text-sm text-[color:hsl(var(--muted-foreground))]"),
+        Img(src='/static/images/wrongchat.svg', alt='', cls='wc-home-art') if title == 'Wrong Chat' else None,
         href=href,
         cls=(
             "mg-game-card mg-game-link flex flex-col p-6 rounded-xl shadow hover:shadow-lg transition "

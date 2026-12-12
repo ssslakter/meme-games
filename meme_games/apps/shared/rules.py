@@ -238,11 +238,46 @@ and it is often not what people in general would say. Scores reset when a new
 game starts.'''
 
 
+WRONGCHAT_RULES = '''# Wrong Chat
+
+One person gets a different question. Even that person has to figure out who
+it is. Play with 4–12 friends. The host chooses 1–10 rounds, with 5 by default.
+
+## Send a reply
+
+Read your question privately and write one short answer. Keep the question
+to yourself. Once you send your reply, it is locked. Spectators can follow
+the discussion, but they never get a question or a vote.
+
+## Find the outsider
+
+Everyone's replies appear together with their names. Read them, talk it over
+out loud or in the lobby chat, and defend your own answer. Avoid quoting the
+question. If you think you got the odd question, try to blend in.
+
+Choose another player and lock in your vote. Everyone votes, even the outsider.
+Ballots stay private. The last vote reveals both questions, the outsider and
+the number of votes each player received.
+
+## Score
+
+- Earn **1 point** for guessing the outsider.
+- The outsider is caught only if they get more votes than anyone else.
+  Otherwise they escape and earn **2 points**. A tie lets them escape.
+
+The host deals the next round. The highest total wins, and players who tie
+share the win. If someone loses their connection they can reopen the same
+link on the same browser. The host can also end a match and clear the scores.
+When the host resets the match, disconnected players return to the spectator
+list and can join again.'''
+
+
 RULES: dict[str, str] = {
     'codenames': CODENAMES_RULES,
     'alias': ALIAS_RULES,
     'whoami': WHOAMI_RULES,
     'hivemind': HIVEMIND_RULES,
+    'wrongchat': WRONGCHAT_RULES,
 }
 
 GAMES_WITH_RULES: list[str] = list(RULES)
