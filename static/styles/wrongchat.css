@@ -1,0 +1,140 @@
+.wc-home-art { display: none; }
+@media (min-width: 640px) {
+  .mg-game-card:nth-child(odd):last-child:has(.wc-home-art) {
+    grid-column: 1 / -1;
+    position: relative;
+    padding-right: 13rem;
+  }
+  .mg-game-card:nth-child(odd):last-child .wc-home-art {
+    display: block;
+    position: absolute;
+    width: 10rem;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+[data-page="wrongchat"] .mg-game-shell {
+  max-width: 84rem;
+  margin-inline: auto;
+}
+
+.mg-game-wrongchat {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  overflow-wrap: anywhere;
+  --wc-tint: color-mix(in srgb, hsl(var(--primary)) 11%, hsl(var(--card)));
+}
+
+.mg-game-wrongchat :is(h1, h2, p) { margin: 0; }
+.mg-game-wrongchat h1 { font-size: 1.35rem; letter-spacing: -.035em; font-weight: 750; }
+.mg-game-wrongchat h2 { font-size: 1.13rem; font-weight: 650; }
+.mg-game-wrongchat .wc-panel {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px hsl(var(--foreground) / .04);
+  min-width: 0;
+}
+
+.wc-heading, .wc-row, .wc-actions, .wc-seat, .wc-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.wc-heading, .wc-row, .wc-actions { flex-wrap: wrap; }
+.wc-heading, .wc-actions, .wc-seat, .wc-option { justify-content: space-between; }
+.wc-meta, .wc-count {
+  color: hsl(var(--muted-foreground));
+  font-size: .875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.wc-actions, .wc-intro, .wc-stage, .wc-score { padding: clamp(1.1rem, 3vw, 2rem); }
+.wc-stage, .wc-score { display: grid; gap: 1.2rem; }
+.wc-intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(110deg, transparent 26%, var(--wc-tint));
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  gap: .5rem;
+  overflow: hidden;
+}
+.wc-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(hsl(var(--foreground) / .12) 1px, transparent 1.5px) 0 0 / 15px 15px;
+  mask-image: linear-gradient(105deg, transparent 45%, black);
+}
+.wc-intro .wc-art { width: 36%; max-width: 20rem; height: auto; position: relative; }
+.wc-intro .wc-copy { max-width: 27rem; position: relative; }
+.wc-intro h1 {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  margin-block: .7rem;
+}
+.wc-copy p { line-height: 1.6; text-wrap: pretty; }
+.wc-actions { border-top: 1px solid hsl(var(--border)); padding-block: 1.15rem; }
+.wc-actions .uk-btn { min-width: 9rem; }
+.wc-deck-choice { padding-block: .8rem; border-top: 1px solid hsl(var(--border)); overflow-wrap: anywhere; }
+.wc-deck-choice button { flex-shrink: 0; }
+.wc-count { margin-left: .65rem; }
+.wc-seats, .wc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.wc-seat { min-width: 0; padding: .6rem .8rem; background: hsl(var(--muted) / .55); border-radius: .65rem; }
+.wc-seat strong { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.wc-gain { color: hsl(var(--muted-foreground)); font-size: .82rem; }
+.wc-header .wc-art { width: 3.6rem; height: auto; }
+.wc-round, .wc-result {
+  background: var(--wc-tint);
+  border-radius: .5rem;
+  padding: .35rem .7rem;
+  font-weight: 600;
+  font-size: .85rem;
+}
+.wc-private, .wc-pair > div, .wc-bubble {
+  padding: 1rem 1.2rem;
+  border-radius: .8rem .8rem .8rem .15rem;
+  background: var(--wc-tint);
+}
+.wc-kicker { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.wc-private .wc-question, .wc-pair p { margin-top: .5rem; font-weight: 550; line-height: 1.45; }
+[data-phase="writing"] .wc-question { font-size: 1.35rem; }
+.wc-bubble { background: hsl(var(--muted)); margin: 0 0 .85rem auto !important; width: fit-content; border-radius: .8rem .8rem .15rem; }
+.wc-list { display: grid; gap: .6rem; }
+.wc-option { padding: .75rem 1rem; border: 1px solid hsl(var(--border)); border-radius: .8rem; }
+.wc-option > :last-child { flex-shrink: 0; }
+.wc-option .wc-reply { margin: .25rem 0 0 2.5rem; line-height: 1.45; }
+label.wc-option { cursor: pointer; }
+.wc-option input { width: 1.1rem; height: 1.1rem; accent-color: hsl(var(--foreground)); }
+label.wc-option:is(:hover, :focus-within), .wc-option:has(:checked), .wc-option[data-outsider] { border-color: hsl(var(--primary)); }
+.wc-option:has(:checked), .wc-option[data-outsider] { background: var(--wc-tint); }
+.wc-pair > div:first-child { background: hsl(var(--muted)); }
+.wc-result { justify-content: center; padding: .85rem; font-size: 1.125rem; }
+
+@media (max-width: 640px) {
+  .mg-game-wrongchat { gap: .85rem; }
+  .wc-intro { display: block; }
+  .wc-intro .wc-copy { max-width: none; }
+  .wc-intro .wc-art { position: absolute; top: .7rem; right: .6rem; width: 28%; max-width: 7rem; }
+  .wc-intro h1 { font-size: clamp(1.6rem, 7.5vw, 2rem); }
+  .wc-copy p { font-size: .95rem; }
+  .wc-pair, .wc-seats { grid-template-columns: minmax(0, 1fr); }
+  .wc-actions { flex-direction: column; align-items: stretch; text-align: center; }
+  .wc-actions :is(.uk-btn, form) { flex: 1; }
+  .wc-header .wc-art { display: none; }
+  .wc-header h1 { font-size: 1.1rem; }
+  .wc-header .uk-btn { padding-inline: .5rem; }
+  .wc-option { padding: .7rem; }
+  .wc-option .wc-reply { margin-left: 0; }
+  .wc-option > .wc-meta { max-width: 5rem; }
+}

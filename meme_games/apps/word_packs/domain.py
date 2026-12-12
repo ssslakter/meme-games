@@ -1,9 +1,11 @@
-__all__ = ['WordPack', 'WordPackRepo']
+__all__ = ['WordPack', 'WordPackRepo', 'WRONGCHAT_PACK']
 
 from importlib.resources import files
 
 from ...core import *
 from ...domain import *
+
+WRONGCHAT_PACK = 'Wrong Chat'
 
 @dataclass
 class WordPack(Model):
@@ -68,11 +70,11 @@ class WordPackRepo(DataRepository[WordPack]):
     
 
     def init_defaults(self):
-        '''The packs the app ships with: a word list, and a Hive Mind deck of prompts.
+        '''Seed the built-in word list and game decks.
         A pack the user has edited (it has an author) is left alone.'''
         data = files('meme_games.apps.word_packs').joinpath('data')
         for name, fname in (('Default', 'default.txt'), ('Prompts', 'prompts.txt'),
-                             ('Topics', 'topics.txt')):
+                             ('Topics', 'topics.txt'), (WRONGCHAT_PACK, 'wrongchat.txt')):
             words = data.joinpath(fname).read_text(encoding='utf-8')
             pack = self.find(name)
             if not pack:

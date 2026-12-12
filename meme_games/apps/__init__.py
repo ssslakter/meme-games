@@ -4,6 +4,7 @@ from .hivemind import *
 from .shared import *
 from .word_packs import *
 from .whoami import *
+from .wrongchat import *
 from .agent_api import *
 from .user import *
 from .alias import *

@@ -9,6 +9,7 @@ __all__ = ['BotFilterMiddleware', 'BOT_UA_PATTERN', 'LOBBY_PATTERNS']
 LOBBY_PATTERNS = [
     r"^/alias/[a-z0-9]+$",
     r"^/whoami/[a-z0-9]+$",
+    r"^/wrongchat/[^/]+$",
     r"^/codenames/[a-z0-9]+$",
 ]
 
