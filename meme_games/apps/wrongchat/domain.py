@@ -10,7 +10,7 @@ from ..word_packs.domain import WRONGCHAT_PACK, WordPack, WordPackRepo
 
 WRONGCHAT = 'wrongchat'
 MIN_PLAYERS, MAX_PLAYERS = 3, 12
-DEFAULT_ROUNDS, MAX_ROUNDS = 5, 10
+DEFAULT_ROUNDS = 5
 ANSWER_MAX = 160
 
 
@@ -75,18 +75,23 @@ class WrongChatState:
     def select_pack(self, pack_id: str) -> bool:
         if self.phase != Phase.WAITING: return False
         pack = DI.get(WordPackRepo).get_by_id(pack_id, WRONGCHAT)
-        pack_pairs(pack)
+        pairs = pack_pairs(pack)
         self.pack_id = pack.id
+        self.total_rounds = min(self.total_rounds, len(pairs))
         return True
 
-    def start(self, players: list[str], rounds: int = DEFAULT_ROUNDS) -> bool:
-        if self.phase != Phase.WAITING or not 1 <= rounds <= MAX_ROUNDS: return False
-        if not MIN_PLAYERS <= len(players) <= MAX_PLAYERS or len(set(players)) != len(players): return False
-        # Re-read edits at start, then keep the deal independent of the shared pack.
+    def pairs_for_rounds(self, rounds: int) -> list[tuple[str, str]]:
         pairs = pack_pairs(self.pack)
         if rounds > len(pairs):
             unit = 'round' if len(pairs) == 1 else 'rounds'
             raise PackError(f'Choose at most {len(pairs)} {unit} or a larger deck.')
+        return pairs
+
+    def start(self, players: list[str], rounds: int = DEFAULT_ROUNDS) -> bool:
+        if self.phase != Phase.WAITING or rounds < 1: return False
+        if not MIN_PLAYERS <= len(players) <= MAX_PLAYERS or len(set(players)) != len(players): return False
+        # Re-read edits at start, then keep the deal independent of the shared pack.
+        pairs = self.pairs_for_rounds(rounds)
         self.scores = dict.fromkeys(players, 0)
         self.total_rounds = rounds
         self.deck = random.sample(pairs, rounds)

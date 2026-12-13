@@ -107,19 +107,24 @@ def test_unique_lead_catches_outsider_even_without_absolute_majority():
 
 
 def test_deck_has_no_repeats_and_rejects_bad_match_lengths():
+    from meme_games.apps.wrongchat.domain import PackError, pack_pairs
+
     game = new_game()
     assert not game.start(PLAYERS, 0)
-    assert not game.start(PLAYERS, 11)
-    assert game.start(PLAYERS, 10)
+    limit = len(pack_pairs(game.pack))
+    assert limit > 10
+    with pytest.raises(PackError, match=f'at most {limit}'):
+        game.start(PLAYERS, limit + 1)
+    assert game.start(PLAYERS, limit)
     seen = set()
-    for i in range(10):
+    for i in range(limit):
         prompts = {game.question_for(uid) for uid in PLAYERS}
         assert seen.isdisjoint(prompts)
         seen.update(prompts)
         answer_all(game)
         for voter, target in zip(PLAYERS, PLAYERS[1:] + PLAYERS[:1]):
             assert game.vote(voter, target, game.round_id)
-        assert game.next_round(game.round_id) == (i < 9)
+        assert game.next_round(game.round_id) == (i + 1 < limit)
     assert game.finished
 
 
@@ -188,6 +193,28 @@ def test_three_player_match_with_a_majority_or_three_way_tie(room, caught):
         seats[voter].post('/wrongchat/actions/vote', data={'round_id': game.round_id, 'target': target})
     assert game.finished and game.caught == caught and not lobby.locked
     assert game.scores == ({a: 1, b: 1, odd: 0} if caught else {a: 0, b: 1, odd: 2})
+
+
+def test_host_can_start_more_than_ten_rounds_up_to_deck_size(room):
+    from meme_games.apps.wrongchat.domain import pack_pairs
+
+    lobby, (host, guest, *_), url = room
+    limit = len(pack_pairs(lobby.state.pack))
+
+    def rounds_input(client):
+        return BeautifulSoup(client.get(url).text, 'html.parser').select_one('#wc-rounds')
+
+    assert rounds_input(host)['max'] == str(limit)
+    host.post('/wrongchat/actions/rounds', data={'rounds': limit})
+    assert lobby.state.total_rounds == limit
+    assert rounds_input(guest)['value'] == str(limit)
+    host.post('/wrongchat/actions/rounds', data={'rounds': limit + 1})
+    assert lobby.state.total_rounds == limit
+    host.post('/wrongchat/actions/start_game', data={'rounds': limit + 1})
+    assert not lobby.locked
+    host.post('/wrongchat/actions/start_game', data={'rounds': limit})
+    assert lobby.locked
+    assert f'Round 1 of {limit}' in host.get(url).text
 
 
 def test_seats_host_controls_and_switching_out_of_a_private_round(room):
@@ -342,6 +369,8 @@ def test_host_selects_a_shared_pack_and_the_deal_survives_edits(room):
         assert not lobby.state.pack_id
         host.post(select, data={'id': key})
         assert lobby.state.pack_id == key
+        field = BeautifulSoup(host.get(url).text, 'html.parser').select_one('#wc-rounds')
+        assert field['max'] == field['value'] == '2'
         assert 'Viajes' in guest.get(url).text
         host.post(start, data={'rounds': 3})
         assert not lobby.locked and not lobby.state.scores

@@ -13,7 +13,7 @@ from ..user import UserInfo
 from ..word_packs.components import CustomTags, PickerSearch
 from ..word_packs.domain import WordPackRepo
 from .actions import players
-from .domain import (ANSWER_MAX, MAX_PLAYERS, MAX_ROUNDS, MIN_PLAYERS, WRONGCHAT,
+from .domain import (ANSWER_MAX, MAX_PLAYERS, MIN_PLAYERS, WRONGCHAT,
                      PackError, Phase, WrongChatState, pack_pairs)
 
 
@@ -21,8 +21,7 @@ def Icon(name):
     return UkIcon(name, width=17, height=17, cls='shrink-0')
 
 
-def deck_size(pack):
-    count = len(pack_pairs(pack))
+def deck_size(count):
     return f'{count} pair{"s" if count != 1 else ""}'
 
 
@@ -34,7 +33,7 @@ def DeckChoices(state):
         current = selected and selected.id == pack.id
         if not current and '|' not in pack.words_: continue
         try:
-            detail = deck_size(pack)
+            detail = deck_size(len(pack_pairs(pack)))
             action = Button('Selected' if current else 'Choose', disabled=bool(current),
                             hx_post=select_pack.to(id=pack.id), hx_swap='none',
                             cls=(ButtonT.default, 'uk-modal-close'))
@@ -60,15 +59,9 @@ def DeckPicker():
                  id='wc-deck-picker', hx_get=packs, hx_trigger='shown', hx_target='#wc-decks')
 
 
-def DeckSetting(receiver: LobbyMember | User, state: WrongChatState) -> FT:
-    pack = state.pack
-    name = pack.name if pack else 'Deck unavailable'
-    if not is_host(receiver) or state.phase != Phase.WAITING:
+def DeckSetting(name: str, detail: str | None) -> FT:
+    if detail is None:
         return Span(Icon('book-open'), name, cls='wc-row wc-meta')
-    try:
-        detail = deck_size(pack)
-    except PackError as error:
-        detail = str(error)
     return Div(Button(Icon('book-open'), Span(name, cls='truncate'), Icon('chevron-down'),
                       cls=(ButtonT.default, 'gap-2 max-w-full'), data_ui='wrongchat-deck',
                       aria_label=f'Question deck, {name}', data_uk_toggle='target: #wc-deck-picker'),
@@ -78,10 +71,18 @@ def DeckSetting(receiver: LobbyMember | User, state: WrongChatState) -> FT:
 def MatchSettings(receiver: LobbyMember | User, state: WrongChatState, **kwargs: Any) -> FT:
     from .routes import rounds
     editable = is_host(receiver) and state.phase == Phase.WAITING
+    pack = state.pack
+    limit = detail = None
+    if editable:
+        try:
+            limit = len(pack_pairs(pack))
+            detail = deck_size(limit)
+        except PackError as error:
+            detail = str(error)
     return Div(
-        DeckSetting(receiver, state),
+        DeckSetting(pack.name if pack else 'Deck unavailable', detail),
         fh.Label('Rounds', Input(type='number', name='rounds', value=str(state.total_rounds),
-                                 min=1, max=MAX_ROUNDS, required=True, id='wc-rounds',
+                                 min=1, max=limit, required=True, id='wc-rounds',
                                  disabled=not editable, cls='w-20',
                                  hx_post=rounds if editable else None,
                                  hx_trigger='change', hx_swap='none'), cls='wc-row text-sm'),
