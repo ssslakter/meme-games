@@ -71,13 +71,13 @@ async def lifespan(app):
 
 
 app = FastHTML(before=bwares, hdrs=hdrs,
-                   lifespan=lifespan,
                    default_hdrs=False,
                    sess_cls=middlware_cls,
                    key_fname=str(data_dir/'.sesskey'),
                    exception_handlers=exception_handlers,
                    htmlkw={'class': 'uk-custom-theme'},
                    bodykw={'hx-boost': 'true'})
+app.router.lifespan_context = lifespan
 
 app.add_middleware(NoStoreHTMLMiddleware)
 app.add_middleware(PrometheusMiddleware, filter_unhandled_paths=True)

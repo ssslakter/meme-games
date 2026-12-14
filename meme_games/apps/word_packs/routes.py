@@ -45,7 +45,7 @@ def listing(sess: dict, title: str, game: str, source: str) -> FT:
 
 
 @rt("/delete", methods=["post"])
-def delete(sess: dict, id: str, title: str = '', game: str = '', source: str = '',
+def delete(sess, id: str, title: str = '', game: str = '', source: str = '',
            editing: str = '') -> Any:
     pack = wordpack_manager.get_by_id(id)
     if not pack or pack.author_id != sess.get('uid'):
@@ -57,7 +57,7 @@ def delete(sess: dict, id: str, title: str = '', game: str = '', source: str = '
 
 
 @rt
-def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = None, tags: list[str] = None,
+def save(sess, name: str, words: str, id: str = '', games: list[str] = None, tags: list[str] = None,
          title: str = '', game: str = '', source: str = '') -> Any:
     id = id or random_id()
     author = user_manager.get(sess.get('uid'))
@@ -86,7 +86,7 @@ def new_creation() -> FT:
 
 
 @rt
-def index(sess: dict, pack_id: str = None) -> Any:
+def index(sess, pack_id: str = None) -> Any:
     pack = wordpack_manager.get_by_id(pack_id)
     readonly = bool(pack and pack.author_id != sess.get('uid'))
 
@@ -104,12 +104,12 @@ def index(sess: dict, pack_id: str = None) -> Any:
 
 
 @rt
-def editor(sess: dict, id: str) -> FT:
+def editor(sess, id: str) -> FT:
     pack = wordpack_manager.get_by_id(id)
     readonly = bool(pack and pack.author_id != sess.get('uid'))
     return WordPackEditor(pack, readonly=readonly, disable_submit=readonly, hx_swap_oob='true')
 
 
 @rt
-def search(sess: dict, title: str = '', my_only: bool = False, game: str = '', source: str = '') -> FT:
+def search(sess, title: str = '', my_only: bool = False, game: str = '', source: str = '') -> FT:
     return listing(sess, title, game, 'mine' if my_only else source)

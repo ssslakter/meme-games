@@ -4,14 +4,6 @@ let
 
   python = pkgs.python3.override {
     packageOverrides = final: prev: {
-      python-fasthtml = prev.python-fasthtml.overridePythonAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace fasthtml/core.py \
-            --replace-warn "async for state in self.ls(app): yield state" "async with self.ls(app) as state: yield state" \
-            --replace-warn "if anno is dict: return data" "if anno is dict: return conn.scope.get('session', {}) if 'session'.startswith(arg.lower()) else data"
-        '';
-      });
-
       starlette-prometheus =
         if prev ? starlette-prometheus && prev.starlette-prometheus != null then
           prev.starlette-prometheus
