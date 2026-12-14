@@ -1,5 +1,6 @@
 __all__ = ['User', 'UserManager', 'user_beforeware', 'DEFAULT_NAME']
 
+import os
 import time
 from dataclasses import dataclass
 import fastlite as fl
@@ -20,8 +21,9 @@ class User(Model):
         '''Rows written before the flag existed count as named if they carry a custom name.'''
         return not self.named and self.name == DEFAULT_NAME
 
-    async def set_picture(self, file: UploadFile, content_path='./user-content'):
+    async def set_picture(self, file: UploadFile, content_path=None):
         """Sets the user's profile picture."""
+        if content_path is None: content_path = os.environ.get('USER_CONTENT_DIR', './user-content')
         self.reset_picture(content_path)
         fname = f"{self.uid}_{time.time()}.{file.filename.split('.')[-1]}"
         dir = Path(content_path)
@@ -29,9 +31,10 @@ class User(Model):
         with open(dir/fname, 'wb') as f: f.write(await file.read())
         self.avatar = str(fname)
 
-    def reset_picture(self, content_path='./user-content'):
+    def reset_picture(self, content_path=None):
         """Removes the user's profile picture."""
         if not self.avatar: return
+        if content_path is None: content_path = os.environ.get('USER_CONTENT_DIR', './user-content')
         path = Path(content_path)/self.avatar
         path.unlink(missing_ok=True)
         self.avatar = None

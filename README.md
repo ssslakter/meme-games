@@ -15,6 +15,45 @@ pixi run app --host 127.0.0.1 --port 9000
 ```sh
 docker compose up -d
 ```
+3. Build or run with Nix
+```sh
+nix build --no-link .#meme-games
+nix build --no-link .#meme-games-mcp
+nix develop --command meme-games --host 127.0.0.1 --port 8000
+```
+
+## Nix / NixOS (deploy-rs)
+
+The flake exports `packages.<system>.default` (`meme-games`), `packages.<system>.meme-games-mcp`, `overlays.default`, `nixosModules.default` (`nixosModules.meme-games`), and `devShells.<system>.default`.
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    meme-games.url = "github:ssslakter/meme-games";
+    meme-games.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = { nixpkgs, meme-games, ... }: {
+    nixosConfigurations.host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        meme-games.nixosModules.default
+        {
+          services.meme-games = {
+            enable = true;
+            host = "127.0.0.1";
+            port = 8000;
+            forwardedAllowIps = "127.0.0.1";
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+`services.meme-games` stores `data.db` and `.sesskey` under `dataDir` (`/var/lib/meme-games` by default) and uploaded avatars under `userContentDir` (`${dataDir}/user-content` by default). Set `services.meme-games.mcp.enable = true` and provide `MCP_GATEWAY_SECRET` / `MCP_AUTH_TOKEN` via `environmentFile` to run `meme-games-mcp` alongside the web app.
 
 ## Contributing
 

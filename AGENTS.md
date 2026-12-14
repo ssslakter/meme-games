@@ -15,6 +15,12 @@ pixi run test                         # full suite (the task lives in the dev fe
 pixi run -e dev pytest tests/test_whoami.py::test_name -q   # one test
 DEV=TRUE pixi run app                 # autoreload on meme_games/**
 DB_PATH=/tmp/x.db pixi run app        # defaults to data/data.db; data_dir is its parent
+ASSETS_DIR=. USER_CONTENT_DIR=./user-content pixi run app
+nix build --no-link .#meme-games
+nix build --no-link .#meme-games-mcp
+nix flake check
+nix develop --command python -m pytest -p no:cacheprovider tests/ -q
+nix develop --command bash -c 'PYTHONPATH=mcp_gateway/src python -m pytest -p no:cacheprovider mcp_gateway/tests/ -q'
 ```
 
 Startup takes ~10s before the port answers. Never run two servers against one
@@ -133,3 +139,10 @@ hidden but absent).
 To exercise multiplayer by hand, drive a second player over curl with its own
 cookie jar and a browser UA while watching the first in a browser: hit the lobby
 URL once to get a session, `PUT /me/name`, then the game's join route.
+
+## Nix packaging
+
+- `flake.nix` / `flake.lock`: exports `packages.<system>.{default, meme-games, meme-games-mcp}`, `overlays.default`, `nixosModules.{default, meme-games}`, and `devShells.<system>.default`.
+- `nix/packages.nix`: packages `meme-games` (wrapping the CLI with `ASSETS_DIR` pointing at `$out/share/meme-games` containing `static/` and `media/`, plus `uvicorn.optional-dependencies.standard`) and `meme-games-mcp` (with `pythonRelaxDeps = [ "starlette" ]`). Patches `python-fasthtml` (`0.13.3`) so `@contextlib.asynccontextmanager` lifespans and `sess: dict` route parameter injection work, and fetches `monsterui` (`1.0.36`) and `starlette-prometheus` (`0.10.0`) wheels when absent from `nixpkgs`.
+- `nix/module.nix`: provides `services.meme-games` and `services.meme-games.mcp` systemd units with `DB_PATH`, `USER_CONTENT_DIR`, `FORWARDED_ALLOW_IPS`, `StateDirectory` / `ReadWritePaths` management, and systemd hardening for NixOS / `deploy-rs`.
+- Static/media assets resolve relative to `ASSETS_DIR` (default `.`), and uploaded avatars are stored under `USER_CONTENT_DIR` (default `./user-content`) rather than the read-only Nix store.
