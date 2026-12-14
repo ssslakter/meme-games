@@ -3,6 +3,7 @@ import os
 from meme_games.core import *
 from meme_games.services import db, data_dir
 from meme_games.domain import *
+from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.routing import compile_path
 from starlette_prometheus import PrometheusMiddleware
@@ -100,10 +101,13 @@ async def file_resp(fname:str, ext:str):
     cache_age = 60*60*24*7 if 'media' in fname else 10*60
     rel = f'{fname}.{ext}'
     if fname.startswith('user-content/'):
-        user_content_dir = Path(os.environ.get('USER_CONTENT_DIR', './user-content'))
-        path = user_content_dir / rel.removeprefix('user-content/')
+        root = Path(os.environ.get('USER_CONTENT_DIR', './user-content'))
+        rel = rel.removeprefix('user-content/')
     else:
-        path = assets_dir / rel
+        root = assets_dir
+    root = root.resolve()
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root): raise HTTPException(404)
     return FileResponse(str(path), headers={'Cache-Control': f'public, max-age={cache_age}'})
 
 app.route("/{fname:path}.{ext:static}")(file_resp)
