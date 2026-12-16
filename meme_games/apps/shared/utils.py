@@ -69,14 +69,13 @@ def page_url(url: str | Callable[[str], str], lobby_id: str = None) -> str:
 
 def new_lobby_options(req: Request) -> dict:
     """Preferences attached by the creating browser; ignored for existing lobbies."""
-    value = req.query_params.get('allow_agents')
-    return {'allow_agents': value in ('1', 'true')} if value is not None else {}
+    return {key: req.query_params[key] in ('1', 'true')
+            for key in ('allow_agents', 'hidden_from_monitor') if key in req.query_params}
 
 
 def fresh_lobby_redirect(url: str, req: Request):
-    value = req.query_params.get('allow_agents')
-    if value is None: return Redirect(url)
-    return Redirect(f"{url}?allow_agents={'1' if value in ('1', 'true') else '0'}")
+    query = '&'.join(f'{key}={int(value)}' for key, value in new_lobby_options(req).items())
+    return Redirect(f'{url}?{query}' if query else url)
 
 
 def game_url(game: str, lobby_id: str) -> Optional[str]:

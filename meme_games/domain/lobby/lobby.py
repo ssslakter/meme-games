@@ -75,9 +75,12 @@ class Lobby(Model, Generic[StateT]):
     persistent: bool = False # whether the lobby should be saved in the database
     revision: int = 0
     allow_agents: bool = False
+    hidden_from_monitor: bool = False
     chat: list[ChatMessage] = field(default_factory=list)
 
     def __post_init__(self):
+        # Existing rows have NULL when the visibility column is first added.
+        self.hidden_from_monitor = bool(self.hidden_from_monitor)
         if isinstance(self.last_active, str):
             self.last_active = dt.datetime.fromisoformat(self.last_active)
         if isinstance(self.game_started_at, str):

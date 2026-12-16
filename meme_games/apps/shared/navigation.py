@@ -26,7 +26,7 @@ def Navbar(*args: Any, **kwargs: Any) -> FT:
         DropDownNavContainer(
             *[
                 Li(A(UkIcon(GAME_ICONS.get(name, 'gamepad-2'), width=18, height=18, cls='shrink-0'),
-                     Span(name), href=page_url(url), data_new_lobby='true',
+                     Span(name), href=page_url(url), hx_boost='false', data_new_lobby='true',
                      cls='inline-flex items-center gap-2',
                      _="on click call hideDropdowns()"))
                 for name, url in PAGES_REGISTRY.items()

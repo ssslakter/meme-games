@@ -34,10 +34,11 @@ def pre_init(req: Request) -> tuple[Lobby, HiveMindState, LobbyMember]:
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     u: User = req.state.user
-    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, **new_lobby_options(req))
+    options = new_lobby_options(req)
+    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, **options)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     m = lobby.get_member(u.uid)
     req.session['lobby_id'] = lobby.id
     return (Title(f'Hive Mind lobby: {lobby.id}'),

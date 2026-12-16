@@ -20,8 +20,9 @@ ws_url = lobby_ws('/wrongchat')
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     user = req.state.user
-    lobby, created = DI.get(LobbyService).get_or_create(user, lobby_id, WRONGCHAT, **new_lobby_options(req))
-    if created and 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+    options = new_lobby_options(req)
+    lobby, created = DI.get(LobbyService).get_or_create(user, lobby_id, WRONGCHAT, **options)
+    if created and options: return Redirect(index.to(lobby_id=lobby.id))
     req.session['lobby_id'] = lobby.id
     return MainBlock(lobby.get_member(user.uid), lobby)
 
