@@ -21,7 +21,7 @@ def GameCard(game: str, title: str, desc: str, href: str) -> FT:
         GameArt(game),
         H2(title, cls="text-xl font-semibold mb-2 text-[color:hsl(var(--card-foreground))]"),
         P(desc, cls="text-sm text-[color:hsl(var(--muted-foreground))]"),
-        href=href,
+        href=href, hx_boost='false', data_new_lobby='true',
         cls=(
             "mg-game-card mg-game-link flex flex-col items-center text-center p-6 rounded-xl shadow hover:shadow-lg transition "
             "bg-[color:hsl(var(--card))] "
@@ -59,7 +59,12 @@ def index() -> Any:
                 ),
                 P(
                     "Play fun party games with friends — all in one place.",
-                    cls="text-lg mb-12 text-center text-[color:hsl(var(--muted-foreground))]"
+                    cls="text-lg mb-6 text-center text-[color:hsl(var(--muted-foreground))]"
+                ),
+                Div(
+                    CheckboxX(id='hide-new-lobby', cls='shrink-0'),
+                    FormLabel('Hide new lobby from Monitor', fr='hide-new-lobby', cls='m-0 cursor-pointer'),
+                    cls='mg-settings-check flex items-center justify-center gap-2 mb-6'
                 ),
                 Div(
                     *[GameCard(games[name][0], name, desc, page_url(games[name][1]))

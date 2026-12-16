@@ -1,6 +1,12 @@
 # meme-games
 Random social games to have fun with friends
 
+## Private games
+
+Check **Hide new lobby from Monitor** on the home page before choosing a game.
+Anyone with the lobby link can still join. The host can change visibility in
+**Game settings** at any time. Switching games keeps the same visibility.
+
 ## How to run
 1. Run locally
 ```sh

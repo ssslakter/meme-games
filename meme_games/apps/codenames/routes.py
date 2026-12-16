@@ -50,8 +50,9 @@ def rejected(req, error): return add_toast(req.session, str(error), 'error')
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     user: User = req.state.user
+    options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        user, lobby_id, CODENAMES, **new_lobby_options(req))
+        user, lobby_id, CODENAMES, **options)
     # Switching games deliberately returns everyone to spectator mode. Drop any
     # Codenames seat left in the in-memory state when a lobby comes back later.
     for uid in list(lobby.state.players):
@@ -59,7 +60,7 @@ def index(req: Request, lobby_id: str = None):
             lobby.state.remove_player(uid)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     req.session['lobby_id'] = lobby.id
     return Page(lobby.get_member(user.uid) or user, lobby)
 

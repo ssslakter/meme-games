@@ -36,6 +36,17 @@ def LockLobby(l: Lobby, cls=('uk-btn cursor-pointer', ButtonT.default, 'w-full j
     return Setting(*args, hx_post=lock_lobby, cls=cls)(hx_swap_oob='outerHTML', id='lock-lobby')
 
 
+def MonitorVisibility(lobby: Lobby):
+    return Div(
+        CheckboxX(id='hide-from-monitor', name='hidden_from_monitor', value='1',
+                  checked=lobby.hidden_from_monitor, cls='shrink-0',
+                  hx_post=set_monitor_visibility.to(lobby_id=lobby.id), hx_trigger='change',
+                  hx_target='#monitor-visibility', hx_swap='outerHTML', hx_disabled_elt='this',
+                  _='on htmx:afterRequest if not event.detail.successful set my checked to my defaultChecked'),
+        FormLabel('Hide lobby from Monitor', fr='hide-from-monitor', cls='m-0 cursor-pointer'),
+        id='monitor-visibility', cls='mg-settings-check flex items-center gap-2')
+
+
 def AllowAgents(lobby: Lobby, save_preference=False):
     # MonsterUI's Input also carries `uk-input`, which sizes it like a text field and
     # squashes the box into a pill; CheckboxX is the plain `uk-checkbox` input.
@@ -106,7 +117,7 @@ def SwitchGame(lobby: Lobby):
 def Settings(*lobby_settings, lobby: Lobby = None, member: LobbyMember = None):
     lobby_settings = tuple(lobby_settings or ())
     if lobby and is_host(member):
-        lobby_settings += (AllowAgents(lobby), TransferHost(lobby), SwitchGame(lobby))
+        lobby_settings += (MonitorVisibility(lobby), AllowAgents(lobby), TransferHost(lobby), SwitchGame(lobby))
     if not any(lobby_settings): return None
     return Div(*lobby_settings, cls='mg-lobby-settings', data_ui='lobby-settings')
 
@@ -199,6 +210,16 @@ async def transfer_host(req: Request, uid: str = ''):
     if not url: return add_toast(req.session, 'Cannot open this lobby', 'error')
     await notify_all(lobby, lambda *_: GoTo(url), but=member)
     return Redirect(url)
+
+
+@rt('/lobby/visibility', methods=['post'])
+async def set_monitor_visibility(req: Request, lobby_id: str, hidden_from_monitor: bool = False):
+    lobby, _, member = lobby_state(req)
+    if lobby.id != lobby_id: raise HTTPException(409, 'Refresh the lobby before changing visibility.')
+    if not is_host(member): raise HTTPException(403, 'Only the host can change lobby visibility.')
+    lobby.hidden_from_monitor = hidden_from_monitor
+    lobby_service.update(lobby)
+    return MonitorVisibility(lobby)
 
 
 @rt('/agents', methods=['post'])

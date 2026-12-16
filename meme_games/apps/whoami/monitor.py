@@ -41,14 +41,14 @@ def LobbyInfo(lobby: Lobby) -> FT:
 
 @settings_rt
 def monitor() -> FT:
-    lobbies = sorted(lobby_service.lobbies.values(),
+    lobbies = sorted((lobby for lobby in lobby_service.lobbies.values() if not lobby.hidden_from_monitor),
                      key=lambda lobby: lobby.game_started_at or dt.datetime.min, reverse=True)
     return LobbyPage(
         Main(
             H1('Lobby monitor', cls='mg-monitor-title'),
-            P('All active lobbies and the games currently in progress.', cls='mg-monitor-description'),
+            P('Public lobbies and the games currently in progress.', cls='mg-monitor-description'),
             Div(*[LobbyInfo(lobby) for lobby in lobbies], cls='mg-monitor-list') if lobbies
-            else P('No active lobbies.', cls='mg-monitor-empty'),
+            else P('No public lobbies.', cls='mg-monitor-empty'),
             _='init renderElapsedTimers()',
             cls='mg-monitor'),
         no_image=True,
