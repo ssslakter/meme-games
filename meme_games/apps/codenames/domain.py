@@ -2,7 +2,7 @@ from enum import Enum
 
 from meme_games.core import *
 from meme_games.domain import *
-from meme_games.apps.word_packs.domain import WordPack, WordPackRepo
+from meme_games.apps.word_packs.domain import RoundViews, WordPack, WordPackRepo
 
 __all__ = ['CODENAMES', 'CardColor', 'TeamColor', 'GamePhase', 'WordCard', 'CodenamesState',
            'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX']
@@ -83,6 +83,9 @@ class CodenamesState:
     votes_version: int = 0
     timer: Timer = field(default_factory=Timer)
     timer_token: int = 0
+    skip_seen: bool = False
+    views: RoundViews = field(default_factory=RoundViews)
+    board_words: list[str] = field(default_factory=list)
 
     def _log(self, kind: str, **facts):
         self.log.append(LogEntry(kind, **facts))
@@ -140,6 +143,8 @@ class CodenamesState:
                 all(any(uid in self.spymasters for uid in self.team_uids(team)) for team in TeamColor))
 
     def _words(self):
+        if self.skip_seen:
+            return DI.get(WordPackRepo).unseen(self.wordpack, self.players) if self.wordpack else []
         pack_words = self.wordpack.words if self.wordpack else []
         def unique(words):
             result, seen = [], set()
@@ -154,7 +159,13 @@ class CodenamesState:
 
     def start(self):
         if not self.can_start(): return False
-        words = random.sample(self._words(), 25)
+        available = self._words()
+        if len(available) < 25: return False
+        words = random.sample(available, 25)
+        self.views = RoundViews(self.wordpack.id if self.wordpack else '')
+        # A small pack may be padded with cards that do not belong to it.
+        source = set(self.wordpack.words) if self.wordpack else set()
+        self.board_words = [word for word in words if word in source]
         self.turn = random.choice(list(TeamColor))
         other = self.turn.other
         colors = [self.turn.card_color] * 9 + [other.card_color] * 8 + [CardColor.NEUTRAL] * 7 + [CardColor.BOMB]
@@ -270,6 +281,7 @@ class CodenamesState:
     def restart(self):
         self.phase = GamePhase.WAITING
         self.board.clear()
+        self.board_words.clear()
         self.turn = self.winner = self.last_revealed = self.last_revealed_by = None
         self.clue = ''
         self.clue_number = self.guesses_left = 0

@@ -44,6 +44,23 @@ def listing(sess: dict, title: str, game: str, source: str) -> FT:
     return Packs(packs, uid)
 
 
+@rt.get('/history')
+def history(sess: dict, id: str):
+    return PackHistory(id, wordpack_manager.seen_words(id, sess['uid']))
+
+
+@rt.post('/forget_word')
+def forget_word(sess: dict, id: str, word: str):
+    wordpack_manager.forget(id, sess['uid'], word)
+    return history(sess, id)
+
+
+@rt.post('/clear_history')
+def clear_history(sess: dict, id: str):
+    wordpack_manager.forget(id, sess['uid'])
+    return history(sess, id)
+
+
 @rt("/delete", methods=["post"])
 def delete(sess: dict, id: str, title: str = '', game: str = '', source: str = '',
            editing: str = '') -> Any:

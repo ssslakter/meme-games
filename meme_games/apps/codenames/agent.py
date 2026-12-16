@@ -95,6 +95,7 @@ class CodenamesAgentGame(AgentGame):
 
     def snapshot(self, lobby: Lobby, member: LobbyMember):
         state = lobby.state
+        state.views.record(member, state.board_words)
         knows_key = member.uid in state.spymasters
 
         def card_data(card):

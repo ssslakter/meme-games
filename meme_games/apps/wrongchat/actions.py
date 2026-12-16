@@ -8,6 +8,10 @@ def players(lobby: Lobby) -> list[LobbyMember]:
     return [member for member in lobby.sorted_members() if member.is_player]
 
 
+def player_ids(lobby: Lobby) -> list[str]:
+    return [p.uid for p in players(lobby)]
+
+
 class WrongChatActions(GameActions):
     async def join(self, lobby: Lobby, member: LobbyMember):
         self.require_free(member, lobby)
@@ -23,14 +27,24 @@ class WrongChatActions(GameActions):
 
     async def select_pack(self, lobby, member, pack_id):
         return await self._change(lobby,
-            lambda: is_host(member) and lobby.state.select_pack(pack_id),
+            lambda: is_host(member) and lobby.state.select_pack(pack_id, player_ids(lobby)),
             'Deck selected', rejected='Only the host can choose a deck before the match')
+
+    async def set_skip_seen(self, lobby, member, skip_seen: bool):
+        def mutate():
+            state = lobby.state
+            if not is_host(member) or state.phase != Phase.WAITING: return False
+            state.skip_seen = skip_seen
+            return True
+
+        return await self._change(lobby, mutate, 'Settings updated',
+                                  rejected='Only the host can change this before the match')
 
     async def set_rounds(self, lobby: Lobby[WrongChatState], member: LobbyMember, rounds: int) -> ActionResult:
         def mutate() -> bool:
             if not is_host(member) or lobby.state.phase != Phase.WAITING or rounds < 1:
                 return False
-            lobby.state.pairs_for_rounds(rounds)
+            lobby.state.pairs_for_rounds(rounds, player_ids(lobby))
             lobby.state.total_rounds = rounds
             return True
 
@@ -40,7 +54,7 @@ class WrongChatActions(GameActions):
         self.require_free(member, lobby)
 
         def mutate():
-            if not is_host(member) or not lobby.state.start([p.uid for p in players(lobby)], rounds):
+            if not is_host(member) or not lobby.state.start(player_ids(lobby), rounds):
                 return False
             lobby.lock()
             return True

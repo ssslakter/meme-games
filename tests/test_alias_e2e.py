@@ -345,3 +345,32 @@ def test_disabled_skip_is_enforced_for_the_explainer(server):
     assert table.game.active_word == word and table.game.guess_log == []
     table.pump()
     table.assert_in_sync()
+
+
+def test_alias_filters_players_and_remembers_only_visible_words(server):
+    from meme_games.apps.word_packs.domain import WordPack, WordPackRepo
+    repo = DI.get(WordPackRepo)
+    table = server.table('alias-history', ['Alice', 'Bob', 'Carol'])
+    table.one_team('Alice', 'Bob')
+    host, guest, spectator = table.tabs
+    pack = table.game.config.wordpack = WordPack(words_=['Old', 'One', 'Two', 'TWO'])
+    repo.remember(pack.id, guest.member.uid, ['OLD'])
+    repo.remember(pack.id, spectator.member.uid, ['One'])
+    host.post('/alias/update_settings', **host.form(skip_seen=True, hide_skipped_words=True))
+    host.post('/alias/start_game')
+    assert set(table.game.word_pool) == {'One', 'Two'}
+    explainer = table.ready_and_start()
+    skipped = table.game.active_word
+    explainer.post('/alias/guess', correct='False')
+    guessed = table.game.active_word
+    explainer.post('/alias/guess', correct='True')
+    table.pump()
+    assert table.game.state == StateMachine.REVIEWING
+    assert set(repo.seen_words(pack.id, host.member.uid)) == {guessed, skipped}
+    assert set(repo.seen_words(pack.id, guest.member.uid)) == {'OLD', guessed}
+    assert repo.seen_words(pack.id, spectator.member.uid) == ['One']
+    for tab in [host, guest]: tab.post('/alias/vote', voted='true')
+    assert table.game.state == StateMachine.FINISHED
+    host.post('/alias/restart_game')
+    host.post('/alias/start_game')
+    assert table.game.state == StateMachine.WAITING_FOR_PLAYERS and not host.lobby.locked

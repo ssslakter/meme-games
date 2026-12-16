@@ -1,5 +1,6 @@
-__all__ = ['WordPack', 'WordPackRepo', 'WRONGCHAT_PACK', 'PACK_GAMES']
+__all__ = ['WordPack', 'WordPackRepo', 'RoundViews', 'word_key', 'WRONGCHAT_PACK', 'PACK_GAMES']
 
+from collections.abc import Iterable
 from importlib.resources import files
 
 from ...core import *
@@ -7,6 +8,29 @@ from ...domain import *
 
 WRONGCHAT_PACK = 'Wrong Chat'
 PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK}
+
+
+def word_key(word: str) -> str:
+    return ' '.join(word.casefold().split())
+
+
+class RoundViews:
+    """Remember only new disclosures on each receiver's board, including reconnects.
+
+    A redraw of the same round must not undo a player's manual history cleanup.
+    Keep the source ID even if the host selects another pack during review.
+    """
+    def __init__(self, pack_id: str = ''):
+        self.pack_id = pack_id
+        self.shown: dict[str, set[str]] = {}
+
+    def record(self, member: LobbyMember | User | None, words: Iterable[str]) -> None:
+        if not self.pack_id or not is_player(member): return
+        shown = self.shown.setdefault(member.uid, set())
+        new = set(words) - shown
+        if new:
+            DI.get(WordPackRepo).remember(self.pack_id, member.uid, new)
+            shown.update(new)
 
 
 @dataclass
@@ -52,6 +76,9 @@ class WordPack(Model):
 class WordPackRepo(DataRepository[WordPack]):
     def _set_tables(self) -> Any:
         self.wordpacks = self.db.t.wordpacks.create(WordPack.columns(), pk='id', transform=True)
+        self.history = self.db.t.seen_words.create(
+            dict(uid=str, pack_id=str, word_key=str, word=str),
+            pk=('uid', 'pack_id', 'word_key'), if_not_exists=True)
         self.users = self.db.t.user
 
         self.qry_template = f"""
@@ -67,6 +94,48 @@ class WordPackRepo(DataRepository[WordPack]):
     
     def __post_init__(self):
         self.init_defaults()
+
+    def remember(self, pack_id: str, uid: str, words: Iterable[str]) -> None:
+        rows = [dict(uid=uid, pack_id=pack_id, word_key=word_key(word), word=word)
+                for word in words if word.strip()]
+        if rows: self.history.insert_all(rows, ignore=True)
+
+    def seen_keys(self, pack_id: str, uids: Iterable[str]) -> set[str]:
+        players = list(uids)
+        if not players: return set()
+        slots = ','.join('?' for _ in players)
+        rows = self.db.q(f'select distinct word_key from seen_words where pack_id = ? and uid in ({slots})',
+                         [pack_id, *players])
+        return {row['word_key'] for row in rows}
+
+    def unseen(self, pack: WordPack, uids: Iterable[str], exclude: Iterable[str] = ()) -> list[str]:
+        seen = self.seen_keys(pack.id, uids)
+        seen.update(map(word_key, exclude))
+        result = []
+        for word in pack.words:
+            key = word_key(word)
+            if key not in seen:
+                result.append(word)
+                seen.add(key)
+        return result
+
+    def seen_words(self, pack_id: str, uid: str) -> list[str]:
+        return [row['word'] for row in self.db.q(
+            'select word from seen_words where uid = ? and pack_id = ? order by word_key', [uid, pack_id])]
+
+    def seen_counts(self, uid: str) -> dict[str, int]:
+        return {row['pack_id']: row['n'] for row in self.db.q(
+            'select pack_id, count(*) as n from seen_words where uid = ? group by pack_id', [uid])}
+
+    def forget(self, pack_id: str, uid: str, word: str | None = None) -> None:
+        if word is None:
+            self.history.delete_where('uid = ? and pack_id = ?', [uid, pack_id])
+        else:
+            self.history.delete_where('uid = ? and pack_id = ? and word_key = ?', [uid, pack_id, word_key(word)])
+
+    def delete(self, id: str) -> None:
+        super().delete(id)
+        self.history.delete_where('pack_id = ?', [id])
         
     def get_all(self, offset: int = 0, limit: int = -1, game: str = '',
                 *, metadata_only: bool = False) -> list[WordPack]:

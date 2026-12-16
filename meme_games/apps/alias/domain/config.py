@@ -16,3 +16,4 @@ class GameConfig:
     player_words_last_word: bool = False
     disable_skip: bool = False
     word_collection_time: int = 60
+    skip_seen: bool = False

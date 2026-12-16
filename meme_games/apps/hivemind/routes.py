@@ -111,10 +111,10 @@ def _on(value: str) -> bool: return str(value).lower() in ('1', 'on', 'true')
 @rt
 async def update_settings(req: Request, total_rounds: int = DEFAULT_ROUNDS,
                           seconds: int = DEFAULT_SECONDS, same: str = '',
-                          different: str = '', topics: str = ''):
+                          different: str = '', topics: str = '', skip_seen: str = ''):
     lobby, _, p = pre_init(req)
     try: await hivemind_actions.update_settings(
-        lobby, p, total_rounds, seconds, _on(same), _on(different), _on(topics))
+        lobby, p, total_rounds, seconds, _on(same), _on(different), _on(topics), _on(skip_seen))
     except ActionRejected as error: return rejected(req, error)
 
 

@@ -398,3 +398,28 @@ def test_shuffle_teams_keeps_sizes_and_clears_spymasters():
     assert set(state.players) == {member.uid for member in members}
     state.phase = GamePhase.CLUE
     assert not state.shuffle_teams()
+
+
+def test_codenames_deals_only_unseen_pack_cards_and_records_visible_boards():
+    from meme_games.apps.codenames.components.game import Board
+    from meme_games.apps.codenames.agent import CodenamesAgentGame
+    repo = DI.get(WordPackRepo)
+    lobby, members, state = ready_lobby('cn-history')
+    watcher = lobby.create_member(users.create())
+    pack = state.wordpack = WordPack(words_=[f'Card {i}' for i in range(27)])
+    repo.remember(pack.id, members[0].uid, ['Card 0'])
+    repo.remember(pack.id, members[2].uid, ['CARD 1'])
+    repo.remember(pack.id, watcher.uid, ['Card 2'])
+    state.skip_seen = True
+    assert state.start()
+    assert {card.word for card in state.board} == set(pack.words[2:])
+    Board(members[1], state)
+    Board(watcher, state)
+    CodenamesAgentGame().snapshot(lobby, members[3])
+    for member in [members[1], members[3]]:
+        assert set(repo.seen_words(pack.id, member.uid)) == set(pack.words[2:])
+    assert repo.seen_words(pack.id, watcher.uid) == ['Card 2']
+    state.restart()
+    assert not state.start() and not state.board
+    state.skip_seen = False
+    assert state.start()

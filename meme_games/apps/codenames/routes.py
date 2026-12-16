@@ -103,10 +103,10 @@ async def select_pack(req: Request, id: str):
 
 @rt
 async def update_settings(req: Request, clue_seconds: int = 0, guess_seconds: int = 0,
-                          unlimited_guesses: bool = False):
+                          unlimited_guesses: bool = False, skip_seen: bool = False):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.update_settings(
-        lobby, member, clue_seconds, guess_seconds, unlimited_guesses)
+        lobby, member, clue_seconds, guess_seconds, unlimited_guesses, skip_seen)
     except ActionRejected as error: return rejected(req, error)
 
 
@@ -128,7 +128,7 @@ async def pause_game(req: Request):
 async def start_game(req: Request):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.start(lobby, member)
-    except ActionRejected: return add_toast(req.session, 'Each team needs two players and a spymaster', 'error')
+    except ActionRejected as error: return rejected(req, error)
 
 
 @rt

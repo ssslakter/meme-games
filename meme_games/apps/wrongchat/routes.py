@@ -39,13 +39,18 @@ async def play(req: Request):
 
 @rt.get('/actions/packs')
 def packs(req: Request):
-    _, state, member = lobby_state(req, WRONGCHAT)
-    if is_host(member) and state.phase == Phase.WAITING: return DeckChoices(state)
+    lobby, state, member = lobby_state(req, WRONGCHAT)
+    if is_host(member) and state.phase == Phase.WAITING: return DeckChoices(lobby)
 
 
 @rt.post('/actions/select_pack')
 async def select_pack(req: Request, id: str):
     return await _act(req, wrongchat_actions.select_pack, id)
+
+
+@rt.post('/actions/skip_seen')
+async def skip_seen(req: Request, skip_seen: bool = False):
+    return await _act(req, wrongchat_actions.set_skip_seen, skip_seen)
 
 
 @rt.post('/actions/rounds')
@@ -79,13 +84,13 @@ async def restart_game(req: Request, round_id: str):
 
 
 def wrongchat_view(receiver: LobbyMember | User, lobby: Lobby, **kwargs: Any) -> tuple:
-    return Game(receiver, lobby, **kwargs), MatchSettings(receiver, lobby.state, hx_swap_oob='true')
+    return Game(receiver, lobby, **kwargs), MatchSettings(receiver, lobby, hx_swap_oob='true')
 
 
 def _render(event: LobbyChanged, lobby: Lobby) -> Any:
     if event.game != WRONGCHAT or 'roster' in event.topics: return
     if 'rounds' in event.topics:
-        return notify_all(lobby, lambda r, l: MatchSettings(r, l.state, hx_swap_oob='true'),
+        return notify_all(lobby, lambda r, l: MatchSettings(r, l, hx_swap_oob='true'),
                           filter_fn=lambda m: not m.is_host)
     if not event.topics & {'answer', 'vote', 'game'}: return
 

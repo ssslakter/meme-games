@@ -70,13 +70,14 @@ class CodenamesActions(GameActions):
         return await self._change(lobby, mutate, 'Wordpack selected', 'settings', 'Cannot select that wordpack')
 
     async def update_settings(self, lobby: Lobby, member: LobbyMember, clue_seconds: int,
-                              guess_seconds: int, unlimited_guesses: bool):
+                              guess_seconds: int, unlimited_guesses: bool, skip_seen: bool = False):
         def mutate():
             if not is_host(member): return False
             state = lobby.state
             state.clue_seconds = max(0, clue_seconds)
             state.guess_seconds = max(0, guess_seconds)
             state.unlimited_guesses = unlimited_guesses
+            if state.phase == GamePhase.WAITING: state.skip_seen = skip_seen
             state._arm_timer()
             if (not unlimited_guesses and state.phase == GamePhase.GUESSING
                     and state.guesses_left <= 0):
@@ -103,11 +104,13 @@ class CodenamesActions(GameActions):
     async def start(self, lobby: Lobby, member: LobbyMember):
         self.require_free(member, lobby)
         def mutate():
-            if not is_host(member) or not lobby.state.start(): return False
+            if not is_host(member) or not lobby.state.can_start(): return False
+            if not lobby.state.start():
+                raise ActionRejected('Need 25 unseen words. Choose another pack or allow repeats.')
             lobby.lock()
             return True
         result = await self._change(lobby, mutate, 'Game started', ('game', 'start'),
-                                    rejected='Game is not ready to start')
+                                    rejected='Each team needs two players and a spymaster')
         self._watch_turn(lobby)
         return result
 

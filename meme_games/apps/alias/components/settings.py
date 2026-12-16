@@ -81,6 +81,8 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
                  Div(
                      check('player-words', 'player_words', 'Players write the words',
                            config.player_words, disabled=game_state.in_progress()),
+                     check('skip-seen', 'skip_seen', 'Skip words seen by any player', config.skip_seen,
+                           disabled=game_state.in_progress()) if not config.player_words else None,
                      check('hide-skipped-words', 'hide_skipped_words', 'Hide skipped words from other players',
                            config.hide_skipped_words, shown=game_state.hides_skipped_words(),
                            disabled=config.player_words),
@@ -149,7 +151,8 @@ def GameContents(r: LobbyMember, game_state: gm.GameState):
         case gm.StateMachine.BETWEEN_WORD_ROUNDS:
             return P('Round 2: explanations may contain only one word.', cls=TextT.muted)
         case gm.StateMachine.FINISHED:
-            return P("The shared word pack is complete.")
+            return P("The shared word pack is complete." if game_state.config.player_words else
+                     "No unseen words left. Restart to choose another pack.")
         case _: return None
 
 
@@ -189,6 +192,9 @@ def GameControls(r: LobbyMember, game_state: gm.GameState):
                 P("Word pack", cls=TextT.muted),
                 P('Players write the words') if game_state.config.player_words else
                 (Button(wordpack.name, cls=(ButtonT.default, 'mg-pack-button')) if wordpack else "No pack selected"),
+                P(f'Unseen words · {len(game_state.pack_words())}', cls=TextT.muted)
+                if is_host(r) and game_state.state == gm.StateMachine.WAITING_FOR_PLAYERS
+                and game_state.config.skip_seen and not game_state.config.player_words else None,
                 id='alias-pack-name',
                 data_uk_toggle='target: #pack-select' if game_state.can_change_wordpack() else None),
             cls='grid gap-6 text-center sm:grid-cols-2'),

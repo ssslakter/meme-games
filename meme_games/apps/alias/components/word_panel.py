@@ -6,6 +6,7 @@ from .settings import VoteButton
 
 
 def CurrentWord(game: gm.GameState):
+    if game.active_word: game.views.record(game.active_player, [game.active_word])
     subtitle = (f'Explain to: {game.active_guesser.user.name}'
                 if len(game.teams) == 1 and game.active_guesser else
                 'Round 2: one word only.' if game.config.player_words and game.word_round == 2 else
@@ -97,6 +98,7 @@ def visible_round_guesses(r: LobbyMember | None, game: gm.GameState) -> list[gm.
 
 def RoundLog(r: LobbyMember | None, game: gm.GameState) -> FT:
     visible_guesses = visible_round_guesses(r, game)
+    game.views.record(r, (guess.word for guess in visible_guesses))
     entries = ((WordEntry(guess, game) for guess in reversed(visible_guesses)) if visible_guesses else
                (P('Words will appear here as the round progresses.', cls=TextT.muted),))
     return DivVStacked(entries, cls='w-full gap-2 max-h-[45vh] overflow-y-auto pr-1', id='guess_log',
