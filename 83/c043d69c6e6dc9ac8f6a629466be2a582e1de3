@@ -1,0 +1,134 @@
+meme_games/main.py
+  s_c8f3b4aa983617::t_67d0aca084e3bd 94-114
+meme_games/apps/alias/domain/game.py
+  s_c8f3b4aa983617::t_67183894bee992 38
+  s_c8f3b4aa983617::t_d1296e54ee1eae 316
+  s_c8f3b4aa983617::t_7c8cd333d49de1 167
+meme_games/apps/whoami/domain.py
+  s_c8f3b4aa983617::t_dfeb67714a6db6 27-34,46-49
+  s_c8f3b4aa983617::t_7cf6cc2563bbb7 65-70
+  s_c8f3b4aa983617::t_cd93818390df15 126-127
+meme_games/apps/agent_api/routes.py
+  s_c8f3b4aa983617::t_8a2edeefac95f9 200
+  s_c8f3b4aa983617::t_e2f86129c97d01 93-111
+  s_c8f3b4aa983617::t_6ef9cc6bd6e293 20
+  s_c8f3b4aa983617::t_fe40c99307b393 132,134
+  s_c8f3b4aa983617::t_67aaf435cb1fdf 79-81
+  s_c8f3b4aa983617::t_8e6454b1c46b19 170-178,187-189
+tests/test_user_settings.py
+  s_c8f3b4aa983617::t_b4bcb06d685daf 102-107,109-115
+  s_c8f3b4aa983617::t_6e2a57e0e645a9 108
+mcp_gateway/tests/test_client.py
+  s_c8f3b4aa983617::t_55ab2559d8bf08 14,20-23
+  s_c8f3b4aa983617::t_ba64a3ceca19cf 1-13,15-19,24-32
+meme_games/apps/codenames/actions.py
+  s_c8f3b4aa983617::t_e1cbeeb8d4273c 25
+static/scripts/common/not_found.js
+  s_c8f3b4aa983617::t_25034f70e845b6 20-26
+meme_games/domain/user.py
+  s_c8f3b4aa983617::t_a8d985fd5508d6 9-10
+  s_c8f3b4aa983617::t_95d78cca546296 27-30,32-36
+meme_games/apps/wrongchat/routes.py
+  s_c8f3b4aa983617::t_854fb0827feffe 24-28
+meme_games/apps/alias/components/settings.py
+  s_c8f3b4aa983617::t_ad47be1e8fde73 35-36
+  s_c8f3b4aa983617::t_f4252ce7d49f78 105
+  s_c8f3b4aa983617::t_49e2b0d430eeaa 106
+meme_games/apps/codenames/routes.py
+  s_c8f3b4aa983617::t_a350ee65dea46d 39-40,42-43
+tests/test_hivemind.py
+  s_c8f3b4aa983617::t_ba099c03f1e4c7 484-486
+  s_c8f3b4aa983617::t_269f8c16f95783 531-541
+meme_games/core/middleware/bot_filter.py
+  s_c8f3b4aa983617::t_155ccfe9ef7a33 14
+meme_games/apps/user/components/general.py
+  s_c8f3b4aa983617::t_c69f8eb3d07c62 51-56,58
+tests/test_alias_ui.py
+  s_c8f3b4aa983617::t_bf21bac8e730ce 666
+  s_c8f3b4aa983617::t_262cf5e242b01e 663-665,667-674
+  s_c8f3b4aa983617::t_fedc294d4a8029 238-239
+meme_games/apps/shared/settings.py
+  s_c8f3b4aa983617::t_2f904fd51fe330 226
+  s_c8f3b4aa983617::t_6687ffe7b45200 193
+  s_c8f3b4aa983617::t_e8ac2ea2f52b61 249
+meme_games/apps/alias/routes.py
+  s_c8f3b4aa983617::t_54176a8a59e55e 128,133-140
+  s_c8f3b4aa983617::t_7030a003ba2469 40-48
+  s_c8f3b4aa983617::t_aff3fe1848bdc4 80-81,83-85
+  s_c8f3b4aa983617::t_0211b1b8face58 281-282
+meme_games/apps/whoami/routes.py
+  s_c8f3b4aa983617::t_367e4cb9c3243e 153-154,156-158
+  s_c8f3b4aa983617::t_18804dec53c643 198-199
+tests/test_routes.py
+  s_c8f3b4aa983617::t_c76286a1df0233 241-270
+meme_games/domain/lobby/service.py
+  s_c8f3b4aa983617::t_1f99c581567d24 109-112
+  s_c8f3b4aa983617::t_53dc31ed581a44 58
+  s_c8f3b4aa983617::t_78916125221b9c 24
+meme_games/core/utils.py
+  s_c8f3b4aa983617::t_873846d734f1d8 4,7
+meme_games/apps/user/routes.py
+  s_c8f3b4aa983617::t_ac3cc6aff46d87 44,47
+tests/test_word_packs.py
+  s_c8f3b4aa983617::t_d08a26da175b88 26-33
+meme_games/apps/hivemind/domain.py
+  s_c8f3b4aa983617::t_56666c6a70c5c5 74,79-81
+meme_games/apps/hivemind/components.py
+  s_c8f3b4aa983617::t_e8f463d5365c54 8
+  s_c8f3b4aa983617::t_25c3797f707e0b 281-283
+  s_c8f3b4aa983617::t_3c2cb416761d8c 7
+meme_games/apps/shared/actions.py
+  s_c8f3b4aa983617::t_58879d6dacd415 28-35
+meme_games/domain/events.py
+  s_c8f3b4aa983617::t_e4ddd06f346ccb 49-51
+meme_games/apps/word_packs/routes.py
+  s_c8f3b4aa983617::t_61c8b4624a06a8 14-18
+  s_c8f3b4aa983617::t_8220b9243baa7d 78
+  s_c8f3b4aa983617::t_24f7bbc0f2813a 133-134
+meme_games/domain/lobby/lobby.py
+  s_c8f3b4aa983617::t_d4faf7b5fe13de 197-201
+  s_c8f3b4aa983617::t_ee052a0a97f915 248-249
+meme_games/apps/shared/not_found.py
+  s_c8f3b4aa983617::t_723ae255628296 6-13,20
+mcp_gateway/src/meme_games_mcp/client.py
+  s_c8f3b4aa983617::t_62420779932435 49-54
+  s_c8f3b4aa983617::t_54c741a2cf17b4 32
+meme_games/apps/hivemind/actions.py
+  s_c8f3b4aa983617::t_02133a0658041f 146-150
+  s_c8f3b4aa983617::t_fa43abbe16686e 32
+  s_c8f3b4aa983617::t_a70e05687aa77e 10-11
+static/scripts/common/timer.js
+  s_c8f3b4aa983617::t_8bdbba7d83df35 130-131,133,136-139,144-145,147-157,159-169
+meme_games/apps/alias/domain/config.py
+  s_c8f3b4aa983617::t_de8662fa1e9e0a 20-24
+meme_games/apps/word_packs/components.py
+  s_c8f3b4aa983617::t_8b6cfb645910fc 162-169
+meme_games/apps/codenames/components/game.py
+  s_c8f3b4aa983617::t_d6556d60e3331e 7
+  s_c8f3b4aa983617::t_7f43565634f00a 190-191
+  s_c8f3b4aa983617::t_753bc1e49bc248 6
+tests/test_whoami.py
+  s_c8f3b4aa983617::t_a763d18f26ca1a 389-411,416-418,421-437
+  s_c8f3b4aa983617::t_41058e218196bd 412-415,419-420
+meme_games/apps/codenames/domain.py
+  s_c8f3b4aa983617::t_a15bdcffebae3a 223
+  s_c8f3b4aa983617::t_bcda49ae4c595c 245
+  s_c8f3b4aa983617::t_43596dcedfa70f 209
+  s_c8f3b4aa983617::t_5f4e55384aadfe 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "83c043d69c6e6dc9ac8f6a629466be2a582e1de3",
+  "prompts": {},
+  "sessions": {
+    "s_c8f3b4aa983617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ef192487-69d9-43f1-9c8d-64269a2bc8cf",
+        "model": "grok-4.7"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
