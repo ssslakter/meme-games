@@ -21,7 +21,7 @@ def browser(ip):
     return TestClient(app, client=(ip, 1), headers={'user-agent': 'Mozilla/5.0 Firefox'})
 
 
-@pytest.mark.parametrize('game', ['alias', 'codenames', 'whoami', 'hivemind', 'wrongchat'])
+@pytest.mark.parametrize('game', ['alias', 'codenames', 'whoami', 'hivemind', 'wrongchat', 'literallyme'])
 @pytest.mark.parametrize('allow_agents', [False, True])
 def test_private_creation_and_direct_join(game, allow_agents):
     with browser('10.1.1.1') as host, browser('10.1.1.2') as guest:

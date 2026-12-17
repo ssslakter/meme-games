@@ -1,5 +1,5 @@
 from meme_games.core import *
-from meme_games.domain import GAME_REGISTRY, Lobby, LobbyService, BASIC_GAME
+from meme_games.domain import Lobby, LobbyService, BASIC_GAME
 from ..shared import *
 
 lobby_service = DI.get(LobbyService)
@@ -14,6 +14,7 @@ def elapsed_text(started_at: dt.datetime) -> str:
 
 def LobbyInfo(lobby: Lobby) -> FT:
     playing = lobby.current_game != BASIC_GAME and lobby.game_started_at is not None
+    game_name = GAME_PAGES[lobby.current_game][0] if lobby.current_game in GAME_PAGES else lobby.current_game.title()
     players = [member for member in lobby.sorted_members() if member.is_player]
     count = f'{len(players)} player' if len(players) == 1 else f'{len(players)} players'
     duration = (Span(elapsed_text(lobby.game_started_at), data_elapsed=lobby.game_started_at.astimezone().isoformat(),
@@ -28,7 +29,7 @@ def LobbyInfo(lobby: Lobby) -> FT:
            cls='mg-monitor-players') if players else None,
         Div(
             Span('Game', cls='mg-monitor-label'),
-            Span(GAME_REGISTRY[lobby.current_game].name.title(), cls='mg-monitor-game'),
+            Span(game_name, cls='mg-monitor-game'),
             cls='mg-monitor-detail'),
         Div(
             Span('Playing for' if playing else 'Status', cls='mg-monitor-label'),

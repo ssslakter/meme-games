@@ -279,12 +279,64 @@ When the host resets the match, disconnected players return to the spectator
 list and can join again.'''
 
 
+LITERALLYME_RULES = '''# Literally Me
+
+One player is in the spotlight each round. Everyone answers the same question
+as that person. Can you tell which answer they actually wrote?
+
+## Setup
+
+At least three players join. The host chooses a question deck and how many
+times each player gets the spotlight. Everyone gets a turn before anyone goes
+twice. The default is one turn each.
+
+The host can change decks between rounds. Make your own in **Word Packs**
+with one question per line. Put `{name}` where the featured player's name
+should go. This lobby remembers which questions it has seen in each deck,
+even across new games. Normally questions come around again once the deck
+runs out. Turn on **Skip words seen by any player** in Round settings to
+exclude questions that any seated player has seen in this pack across lobbies.
+If none are left, change decks or turn off that setting. You can review or
+clear your own history in Word Packs.
+
+## Write an answer
+
+For example, “What would Greg text if he were an hour late to his own wedding?”
+Greg might put “5 min”. Everyone else tries to sound like Greg too. Think
+about his choice of words, punctuation and favourite excuses.
+
+Write privately and press **Submit answer**. If someone already wrote the
+same thing, try a different reply so the choices are distinct.
+
+## Find the real answer
+
+Once everyone has answered, the replies appear in random order without
+names. Greg knows his own answer, so he watches this part. Everyone else
+chooses the reply they think Greg wrote. You get one guess and you can't
+pick your own reply.
+
+## Score
+
+The last guess reveals the authors and who picked each reply.
+
+- Earn **1 point** for guessing the real answer.
+- Earn **1 point** for each person who picked your impersonation.
+
+You can score both ways in one round. The host deals the next question.
+The highest score wins, and players who tie for first share the win.
+
+If a player disconnects, they can rejoin the same round. The host can also
+choose **New game** to clear the scores and move offline players to the
+spectators.'''
+
+
 RULES: dict[str, str] = {
     'codenames': CODENAMES_RULES,
     'alias': ALIAS_RULES,
     'whoami': WHOAMI_RULES,
     'hivemind': HIVEMIND_RULES,
     'wrongchat': WRONGCHAT_RULES,
+    'literallyme': LITERALLYME_RULES,
 }
 
 GAMES_WITH_RULES: list[str] = list(RULES)

@@ -7,7 +7,8 @@ from ...core import *
 from ...domain import *
 
 WRONGCHAT_PACK = 'Wrong Chat'
-PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK}
+PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK,
+              'literallyme': 'Literally Me'}
 
 
 def word_key(word: str) -> str:
@@ -175,6 +176,7 @@ class WordPackRepo(DataRepository[WordPack]):
             ('Prompts', 'prompts.txt', 'hivemind'),
             ('Topics', 'topics.txt', 'hivemind'),
             (WRONGCHAT_PACK, 'wrongchat.txt', 'wrongchat'),
+            (PACK_GAMES['literallyme'], 'literallyme.txt', 'literallyme'),
         ):
             words = data.joinpath(fname).read_text(encoding='utf-8')
             pack = self.find(name)

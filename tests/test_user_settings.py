@@ -108,7 +108,8 @@ def test_lobby_settings_no_longer_edit_identity():
         assert 'Save nickname' not in alias.text
         assert 'accept="image/*"' not in alias.text
         assert 'accept="image/*"' not in whoami.text
-        for page in (alias.text, whoami.text):
+        literallyme = client.get('/literallyme/settings-test-lm', headers=HEADERS)
+        for page in (alias.text, whoami.text, literallyme.text):
             assert 'data-ui="game-shell"' in page
             assert 'mg-page-content px-4 py-6 sm:px-6 lg:px-8' in page
             assert 'data-ui="settings-panel"' in page
