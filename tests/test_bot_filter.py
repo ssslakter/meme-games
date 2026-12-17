@@ -61,6 +61,7 @@ class TestBotFilterMiddleware:
         assert mw._is_lobby_route("/alias/abc12", "GET")
         assert mw._is_lobby_route("/whoami/xyz99", "GET")
         assert mw._is_lobby_route("/codenames/room1", "GET")
+        assert mw._is_lobby_route("/literallyme/room1", "GET")
         assert not mw._is_lobby_route("/", "GET")
         assert not mw._is_lobby_route("/alias", "GET")
         assert not mw._is_lobby_route("/alias/abc12/settings", "GET")

@@ -42,6 +42,8 @@ Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scro
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
 board. Use `SettingsPopup` for additional options and render the current values
 for guests with editing disabled.
+Hive Mind and Literally Me share the ranked player rail and results in
+`apps/shared/scoreboard.py` through `ScoreGame` and `Result`.
 
 Word-based games are listed in `PACK_GAMES` in `apps/word_packs/domain.py`.
 An empty or null `WordPack.games` means all games. Pass the game ID to both
@@ -52,6 +54,8 @@ Word history lives in `seen_words`, keyed by user, pack and normalized text.
 Use `RoundViews.record` where a player receives pack content, including partial
 updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of
 the seated players' histories. Wrong Chat tracks each question separately.
+Literally Me records the original `{name}` template so the same question
+counts once across different featured players.
 Use `GameArt(game)` for the home card and lobby, with `static/images/<game>.svg`.
 Use `WaitingCard` for lobbies with a single start button. Pass the start route
 for the host and `None` for guests.

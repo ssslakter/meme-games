@@ -12,6 +12,7 @@ GAME_BLURBS = {
     "Codenames": "Give clever clues to find your team's words.",
     "Who Am I": "Ask yes/no questions to guess your identity.",
     "Hive Mind": "Write the obvious answer. Matching the room is the whole point.",
+    "Literally Me": "Imitate your friends and spot their real answers.",
     "Wrong Chat": "One player got a different question. Can you spot them by their reply?",
 }
 

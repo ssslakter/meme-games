@@ -47,6 +47,7 @@ GAME_ICONS = {
     'Who Am I': 'venetian-mask',
     'Wrong Chat': 'messages-square',
     'Hive Mind': 'brain-circuit',
+    'Literally Me': 'copy-check',
 }
 # game key -> (display name, url builder), for switching the game of an existing lobby
 GAME_PAGES: dict[str, tuple[str, Callable[[str], str]]] = {}
