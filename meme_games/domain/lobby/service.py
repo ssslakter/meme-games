@@ -21,6 +21,7 @@ class LobbyService:
         self.repo = lobby_repo
         self.lobbies: dict[str, Lobby] = {}
         self.on_released: Optional[Callable[[Lobby, str, bool], None]] = None
+        self.on_forget: list[Callable[[str], None]] = []
 
     def __repr__(self): return f'{self.__class__.__name__}(active_lobbies={len(self.lobbies)})'
 
@@ -54,6 +55,7 @@ class LobbyService:
         """Deletes a lobby from cache and the database."""
         self.lobbies.pop(id, None)
         self.repo.delete(id)
+        self._forget(id)
 
     def leave(self, lobby: Lobby, uid: str) -> Optional[bool]:
         """Drop a member. Deletes the lobby once nobody is left.
@@ -104,6 +106,10 @@ class LobbyService:
     def evict_lobby(self, id: str):
         """Free a lobby's in-memory slot. Persistent lobbies stay in the DB and reload on demand."""
         self.lobbies.pop(id, None)
+        self._forget(id)
+
+    def _forget(self, lobby_id: str) -> None:
+        for hook in self.on_forget: hook(lobby_id)
 
     def _is_stale(self, lobby: Lobby) -> bool:
         """No connected members and idle past the lifetime -> safe to evict."""

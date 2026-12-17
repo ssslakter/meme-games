@@ -25,6 +25,14 @@ class GameActions:
     def __init__(self, lobbies: LobbyService):
         self.lobbies = lobbies
         self._locks = defaultdict(asyncio.Lock)
+        lobbies.on_forget.append(lambda lobby_id: self._locks.pop(lobby_id, None))
+
+    @staticmethod
+    def _claim_timer(state, token: int) -> bool:
+        '''True the first time this state object arms `token`. A new lobby does not inherit it.'''
+        if getattr(state, '_watched_token', None) == token: return False
+        state._watched_token = token
+        return True
 
     async def _change(
         self, lobby: Lobby, mutate, message: str, topic: str | tuple[str, ...] = 'game',

@@ -239,6 +239,36 @@ def test_word_packs_is_a_navbar_button_not_a_game():
         assert c.get('/word_packs/', headers={'user-agent': 'Mozilla/5.0 Firefox'}).status_code == 200
 
 
+def test_static_files_stay_inside_public_directories_and_live2d_is_only_on_404():
+    from starlette.exceptions import HTTPException
+    from meme_games.core.middleware.bot_filter import BotFilterMiddleware
+    from meme_games.main import public_file
+
+    with TestClient(app, client=('10.0.0.40', 1)) as client:
+        assert client.get('/requirements.txt').status_code == 404
+        assert client.get('/static/images/favicon.ico').status_code == 200
+        assert client.get('/static/no-such-file.png').status_code == 404
+        home = client.get('/', headers={'user-agent': 'Mozilla/5.0 Firefox'})
+        assert 'live2dcubismcore' not in home.text
+        missing = client.get('/nope', headers={'user-agent': 'Mozilla/5.0 Firefox'})
+        assert 'live2dcubismcore.min.js' in missing.text
+        assert client.get('/word_packs/save', params={'name': 'x', 'words': 'y'}).status_code == 405
+    try: public_file('static/../../requirements', 'txt')
+    except HTTPException as error: assert error.status_code == 404
+    else: raise AssertionError('path escaped the static directory')
+    middleware = BotFilterMiddleware(None)
+    assert middleware._is_lobby_route('/hivemind/friday', 'GET')
+
+
+def test_reloaded_lobby_gets_a_state_for_a_game_that_is_not_persisted():
+    from meme_games.apps.alias.domain.game import ALIAS, GameState
+    from meme_games.domain.lobby.lobby import Lobby
+
+    lobby = Lobby('reload-alias', current_game=ALIAS, persistent=True, states_json='{}')
+    lobby.load_states()
+    assert isinstance(lobby.state, GameState)
+
+
 def test_public_404_is_the_normal_html_page():
     with TestClient(app, client=("10.0.0.5", 1)) as c:
         response = c.get('/this-page-does-not-exist', headers={'user-agent': 'Mozilla/5.0 Firefox'})

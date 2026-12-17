@@ -11,9 +11,11 @@ register_route(rt)
 
 def words_from_upload(raw: bytes) -> str:
     '''Word lists arrive as UTF-8, UTF-16 (Notepad "Unicode"), or Windows-1251.'''
-    if raw.startswith((b'\xff\xfe', b'\xfe\xff')): return raw.decode('utf-16')
-    try: return raw.decode('utf-8-sig')
-    except UnicodeDecodeError: return raw.decode('cp1251')
+    try:
+        if raw.startswith((b'\xff\xfe', b'\xfe\xff')): return raw.decode('utf-16')
+        try: return raw.decode('utf-8-sig')
+        except UnicodeDecodeError: return raw.decode('cp1251')
+    except UnicodeDecodeError: raise HTTPException(400, 'Could not read that file as text') from None
 
 
 @rt("/upload", methods=["post"])
@@ -73,7 +75,7 @@ def delete(sess: dict, id: str, title: str = '', game: str = '', source: str = '
     return updated
 
 
-@rt
+@rt.post
 def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = None, tags: list[str] = None,
          title: str = '', game: str = '', source: str = '') -> Any:
     id = id or random_id()
@@ -128,5 +130,5 @@ def editor(sess: dict, id: str) -> FT:
 
 
 @rt
-def search(sess: dict, title: str = '', my_only: bool = False, game: str = '', source: str = '') -> FT:
-    return listing(sess, title, game, 'mine' if my_only else source)
+def search(sess: dict, title: str = '', game: str = '', source: str = '') -> FT:
+    return listing(sess, title, game, source)

@@ -3,7 +3,8 @@ from meme_games.domain import *
 from meme_games.apps.shared import *
 from meme_games.apps.shared.spectators import register_game_view
 from meme_games.apps.user import UserInfo
-from meme_games.apps.word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
+from meme_games.apps.word_packs.components import (PackPickerModal, PackSelectLayout, SkipSeen,
+                                                   WordPackEditor, wordpack_manager)
 
 from ..domain import *
 
@@ -186,10 +187,8 @@ def SelectEditor(member: LobbyMember | User, pack, state: CodenamesState) -> FT:
 
 def PackSelectContents(member: LobbyMember | User, state: CodenamesState) -> FT:
     from ..routes import editor_readonly
-    return Div(Div(PacksSelect(wordpack_manager.get_all(game=CODENAMES, metadata_only=True), editor_readonly,
-                               hx_target='#editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, state.wordpack, state), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=CODENAMES, metadata_only=True), editor_readonly,
+                            SelectEditor(member, state.wordpack, state))
 
 
 def PackSelectButton(state: CodenamesState, **kwargs: Any) -> FT:

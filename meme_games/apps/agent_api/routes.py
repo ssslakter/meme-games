@@ -17,6 +17,7 @@ register_route(rt)
 lobbies = DI.get(LobbyService)
 users = DI.get(UserManager)
 sessions = DI.get(AgentPlayerSessionService)
+lobbies.on_forget.append(lambda lobby_id: _forget_lobby(lobby_id))
 
 
 def _service_auth(req: Request):
@@ -75,8 +76,9 @@ async def join(req: Request):
     return {'player_session': handle, 'lobby_id': lobby.id, 'name': name, 'cursor': lobby.revision}
 
 
-# last snapshot handed to each agent, so a read can answer with what actually moved
-_last_seen: dict[str, dict] = {}
+# last snapshot handed to each agent, keyed by the hash of its bearer handle
+_LAST_SEEN_MAX = 200
+_last_seen: dict[str, tuple[str, dict]] = {}
 
 # What you may do right now is never a delta: an agent that read `changes: {}` had no
 # way to tell "nothing moved" from "nothing is open to me", and sat waiting for a turn
@@ -86,6 +88,25 @@ ALWAYS_SENT = ('phase', 'you', 'available_actions')
 # Chat belongs to the lobby, not to whichever game it is playing, so it is offered
 # and answered here rather than in every game adapter.
 LOBBY_ACTIONS = ('lobby_say',)
+
+
+def _recall(session, lobby: Lobby, snapshot: dict, full: bool) -> dict | None:
+    key = session.handle_hash
+    stored = _last_seen.pop(key, None)
+    _last_seen[key] = (lobby.id, snapshot)
+    while len(_last_seen) > _LAST_SEEN_MAX:
+        oldest = next(iter(_last_seen))
+        if oldest == key: break
+        _last_seen.pop(oldest)
+    if full or not stored or stored[0] != lobby.id: return None
+    previous = stored[1]
+    if previous.get('game') != snapshot.get('game'): return None
+    return previous
+
+
+def _forget_lobby(lobby_id: str) -> None:
+    for key, (seen_lobby, _) in list(_last_seen.items()):
+        if seen_lobby == lobby_id: _last_seen.pop(key, None)
 
 
 def _with_lobby_chat(snapshot: dict, lobby: Lobby) -> dict:
@@ -108,10 +129,9 @@ async def rules(req: Request):
 async def state(req: Request):
     data = await _body(req)
     handle = str(data.get('player_session', ''))
-    _, lobby, member = _player(handle)
+    session, lobby, member = _player(handle)
     snapshot = _with_lobby_chat(_adapter(lobby).snapshot(lobby, member), lobby)
-    previous = None if data.get('full') else _last_seen.get(handle)
-    _last_seen[handle] = snapshot
+    previous = _recall(session, lobby, snapshot, bool(data.get('full')))
     # the same envelope either way, so a reader never has to branch on `full`
     response = {'full': previous is None, 'revision': snapshot['revision'],
                 'state': snapshot if previous is None else None,
@@ -145,19 +165,17 @@ async def events(req: Request):
     timeout_seconds = min(max(timeout_seconds, 1), 25)
     repo = DI.get(LobbyEventRepo)
 
-    adapter = agent_games.get(lobby.current_game)
-
     def payload():
         found = repo.after(lobby.id, after)
-        return {'events': [
-            {'sequence': event.revision, 'revision': event.revision,
-             'topics': event.topic_list(),
-             'happened': adapter.render(member, set(event.topic_list()), event.facts()) if adapter else []}
-            for event in found],
-            'next_cursor': found[-1].revision if found else after}
+        events = []
+        for event in found:
+            adapter = agent_games.get(event.game)
+            events.append({'sequence': event.revision, 'revision': event.revision,
+                           'topics': event.topic_list(),
+                           'happened': adapter.render(member, set(event.topic_list()), event.facts())
+                           if adapter else []})
+        return {'events': events, 'next_cursor': found[-1].revision if found else after}
 
-    result = payload()
-    if result['events']: return result
     queue = asyncio.Queue(maxsize=1)
 
     def enqueue(event: LobbyChanged, changed_lobby):
@@ -166,9 +184,9 @@ async def events(req: Request):
     unsubscribe = lobby_events.subscribe(enqueue)
     try:
         result = payload()
-        if not result['events']:
-            try: await asyncio.wait_for(queue.get(), timeout_seconds)
-            except TimeoutError: pass
+        if result['events']: return result
+        try: await asyncio.wait_for(queue.get(), timeout_seconds)
+        except TimeoutError: return result
         return payload()
     finally: unsubscribe()
 
@@ -179,7 +197,7 @@ async def leave(req: Request):
     session, lobby, member = _player(data.get('player_session'))
     if lobby.locked: raise HTTPException(409, 'game_in_progress')
     sessions.close(data['player_session'])
-    _last_seen.pop(str(data.get('player_session', '')), None)
+    _last_seen.pop(session.handle_hash, None)
     if lobbies.leave(lobby, member.uid) is not None:
         await lobby_events.publish(lobby, 'roster', 'game')
     return {'ok': True, 'message': 'Left lobby', 'revision': lobby.revision}

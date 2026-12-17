@@ -481,7 +481,9 @@ def test_the_host_can_set_the_clock_and_it_closes_the_round_by_itself():
         _join(host, 'hive-clock')
         lobby = service.lobbies['hive-clock']
         host.post('/hivemind/play', headers=BROWSER)
-        host.post('/hivemind/update_settings?total_rounds=2&seconds=1', headers=BROWSER)
+        host.post('/hivemind/update_settings?total_rounds=2&seconds=1&same=1', headers=BROWSER)
+        assert lobby.state.seconds == 1
+        host.post('/hivemind/update_settings?seconds=50', headers=BROWSER)
         assert lobby.state.seconds == 1
 
     lobby, members = _game('hive-clock-run', players=2, seconds=1)
@@ -524,6 +526,17 @@ def test_history_filters_the_whole_team_and_only_records_the_displayed_deck():
     assert not state.next_round() and state.phase == HivePhase.REVEAL and state.round_number == 2
     state.wordpack = WordPack(words_=['New'])
     assert state.next_round() and state.question == 'New'
+
+
+def test_a_repeated_word_scores_once_except_on_different_topic_rows():
+    from meme_games.apps.hivemind.domain import HiveRound
+
+    same = HiveRound('q', {'a': ['pizza'] * 6, 'b': ['pizza']}, kind='same')
+    assert same.points() == {'a': 1, 'b': 1}
+    different = HiveRound('q', {'a': ['quartz'] * 6, 'b': ['other']}, kind='different')
+    assert different.points()['a'] == 1
+    topics = HiveRound('q', {'a': ['pizza', 'pasta'], 'b': ['pizza', 'pasta']}, kind='topics')
+    assert topics.points()['a'] == 2
 
 
 def test_hive_skip_seen_setting_is_host_only_and_never_recycles_short_topics():

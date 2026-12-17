@@ -18,3 +18,9 @@ async function initLive2D(canvas, modelPath) {
 
     app.stage.addChild(model);
 }
+
+document.addEventListener('htmx:beforeSwap', () => {
+    if (!window.app || typeof window.app.destroy !== 'function') return;
+    window.app.destroy(true);
+    window.app = null;
+});

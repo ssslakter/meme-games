@@ -35,6 +35,7 @@ class GuessEntry:
 
 @dataclass
 class GameState:
+    reset_on_switch = True
     config: GameConfig = field(default_factory=GameConfig)
     state: StateMachine = field(default=StateMachine.WAITING_FOR_PLAYERS)
     teams: Dict[int, Team] = field(default_factory=dict)
@@ -163,6 +164,7 @@ class GameState:
             return (len(team) and team.times_played >= len(team) and
                     team.times_played % len(team) == 0 and
                     max(self.player_points(member) for member in team.members) >= self.config.max_score)
+        if self.active_team is None: return False
         return (any(self.team_points(t) >= self.config.max_score for t in self.teams.values()) and
                 all(t.times_played == self.active_team.times_played for t in self.teams.values()))
 
@@ -311,7 +313,7 @@ class GameState:
         return self.active_word is None
 
     def change_guess_points(self, guess_id: str, delta: int) -> Optional[GuessEntry]:
-        if self.state != StateMachine.REVIEWING: return None
+        if delta not in (-1, 1) or self.state != StateMachine.REVIEWING: return None
         guess = next((g for g in self.guess_log if g.id == guess_id), None)
         if not guess: return
         guess.points += delta

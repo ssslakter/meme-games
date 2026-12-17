@@ -5,7 +5,8 @@ from ..shared import *
 from ..shared.scoreboard import ScoreGame, Result, players, winners, outcome
 from ..user import *
 from meme_games.domain import Lobby as _Lobby, is_host, is_player
-from ..word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
+from ..word_packs.components import (PackPickerModal, PackSelectLayout, SkipSeen,
+                                     WordPackEditor, wordpack_manager)
 from .domain import *
 
 Lobby = _Lobby[HiveMindState]
@@ -207,10 +208,9 @@ def PackSelectContents(member: LobbyMember | User, state: HiveMindState, slot: s
     from .routes import editor_readonly
     pack = state.wordpack if slot == 'prompts' else state.topicpack
     route = SimpleNamespace(to=lambda **kw: editor_readonly.to(slot=slot, **kw))
-    return Div(Div(PacksSelect(wordpack_manager.get_all(game=HIVEMIND, metadata_only=True), route,
-                               list_id=f'{_modal_id(slot)}-list', hx_target=f'#{_modal_id(slot)}-editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, pack, state, slot), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=HIVEMIND, metadata_only=True), route,
+                            SelectEditor(member, pack, state, slot),
+                            list_id=f'{_modal_id(slot)}-list', target=f'#{_modal_id(slot)}-editor')
 
 
 def PackSelectButton(state: HiveMindState, slot: str = 'prompts', **kwargs):

@@ -71,11 +71,14 @@ class HiveRound:
         """Cells that earn a point. Same and topics pay for a shared word, different
         pays for a word nobody else wrote. Topics only compare a cell with that same row."""
         owners = self.owners()
-        scored = set()
+        scored, seen = set(), set()
         for uid, words in self.answers.items():
             for index, word in enumerate(words):
                 normalized = normalize_answer(word)
                 if not normalized: continue
+                if self.kind != 'topics':
+                    if (uid, normalized) in seen: continue
+                    seen.add((uid, normalized))
                 shared = len(owners[self._key(index, normalized)]) > 1
                 if shared != (self.kind == 'different'): scored.add((uid, index))
         return scored

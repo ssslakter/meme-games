@@ -50,9 +50,6 @@ class LobbyMember(fc.GetAttr, Model):
     def reset_score(self): 
         """Resets the member's score."""
         self.score = 0
-    def sync_user(self, u: User): 
-        """Synchronizes user data for the member."""
-        self.user = u
 
     @property
     def is_connected(self): 
@@ -76,7 +73,6 @@ class LobbyMember(fc.GetAttr, Model):
 
     def update_user(self, u: User):
         """Updates the user associated with this member."""
-        # TODO the same as sync_user
         self.user = u
 
 

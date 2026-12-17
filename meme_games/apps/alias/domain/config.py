@@ -17,3 +17,8 @@ class GameConfig:
     disable_skip: bool = False
     word_collection_time: int = 60
     skip_seen: bool = False
+
+    def __post_init__(self):
+        for name in ('time_limit', 'max_score', 'max_teams', 'min_team_players', 'min_teams',
+                     'correct_guess_score', 'word_collection_time'):
+            setattr(self, name, max(1, int(getattr(self, name))))

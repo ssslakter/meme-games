@@ -41,9 +41,10 @@ async def sync_user(req: Request, u: User, avatar: bool = False) -> None:
     lobby_service.sync_active_lobbies_user(u)
     if lobby := lobby_service.get_lobby(req.session.get('lobby_id')):
         def update(r, *_):
+            member = lobby.get_member(u.uid)
             avatars = (Avatar(u)(hx_swap_oob=f"outerHTML:[data-avatar='{u.uid}']"),
                        AvatarBig(u)(hx_swap_oob=f"outerHTML:[data-avatar-big='{u.uid}']")) if avatar else ()
-            return (UserName(r, u), *avatars)
+            return (MemberName(r, member) if member else UserName(r, u), *avatars)
         await notify_all(lobby, update)
 
 

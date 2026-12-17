@@ -24,6 +24,14 @@ class WhoAmIQuestion:
 LABEL_MIN_W, LABEL_MIN_H = 90, 44
 
 
+def _px(value) -> int | None:
+    if isinstance(value, bool): return None
+    try: number = float(value)
+    except (TypeError, ValueError): return None
+    if number != number or number in (float('inf'), float('-inf')): return None
+    return int(number)
+
+
 @dataclass
 class PlayerLabel:
     '''A label's placement, as an offset from the card it belongs to, so it follows the card.'''
@@ -35,8 +43,10 @@ class PlayerLabel:
     def __post_init__(self):
         # A collapsed label is unreadable and unclickable, so it can never be stored -
         # this also repairs rows a client already wrote one into.
-        self.width = max(self.width, LABEL_MIN_W)
-        self.height = max(self.height, LABEL_MIN_H)
+        self.x = _px(self.x) or 0
+        self.y = _px(self.y) or 0
+        self.width = max(_px(self.width) or 0, LABEL_MIN_W)
+        self.height = max(_px(self.height) or 0, LABEL_MIN_H)
 
 
 @dataclass
@@ -52,8 +62,12 @@ class PlayerNotes:
 
     def set_label(self, label: str, topic_version: int = 0) -> None:
         self.label_text, self.topic_version = label, topic_version
-    def set_label_transform(self, tfm: Optional[dict] = None) -> None:
-        self.label_tfm = PlayerLabel(**(tfm or {}))
+    def set_label_transform(self, tfm: Optional[dict] = None) -> bool:
+        data = tfm or {}
+        fields = {key: data.get(key, 0) for key in ('x', 'y', 'width', 'height')}
+        if any(_px(value) is None for value in fields.values()): return False
+        self.label_tfm = PlayerLabel(**fields)
+        return True
 
 
 @dataclass
@@ -109,6 +123,8 @@ class WhoAmIState:
             self.current_turn_uid = self.next_active(uid)
             self.question = None
             self.questions_asked = 0
+        elif not guessed and self.current_turn_uid is None:
+            self.current_turn_uid = uid
         return True
 
     def can_start(self, order: list[str]) -> bool:

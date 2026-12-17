@@ -12,6 +12,7 @@ LOBBY_PATTERNS = [
     r"^/literallyme/[a-z0-9]+$",
     r"^/wrongchat/[^/]+$",
     r"^/codenames/[a-z0-9]+$",
+    r"^/hivemind/[^/]+$",
 ]
 
 # Crawlers, search engines, chat-app unfurlers and scripted clients. They hit shared

@@ -32,11 +32,8 @@ def SelectEditor(member: LobbyMember, pack, game: gm.GameState) -> FT:
 
 def PackSelectContents(r: LobbyMember, game_state: gm.GameState) -> FT:
     from ..routes import editor_readonly
-    packs = wordpack_manager.get_all(game=gm.ALIAS, metadata_only=True)
-    return Div(Div(PacksSelect(packs, editor_readonly, hx_target='#editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(r, game_state.config.wordpack, game_state),
-               cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=gm.ALIAS, metadata_only=True), editor_readonly,
+                            SelectEditor(r, game_state.config.wordpack, game_state))
 
 
 def PackSelectButton(game: gm.GameState, oob: bool = False) -> FT:
@@ -105,7 +102,8 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
 
 def HostGameActions(r: LobbyMember, game: gm.GameState):
     from ..routes import pause_game, random_wordpack, shuffle_teams
-    if not is_host(r): return None
+    if not is_host(r) or game is None:
+        return Div(id='alias-host-controls', hx_swap_oob='true', cls='hidden', data_ui='host-game-controls')
     waiting = game.state == gm.StateMachine.WAITING_FOR_PLAYERS
     return Div(
         H5('Host controls'),

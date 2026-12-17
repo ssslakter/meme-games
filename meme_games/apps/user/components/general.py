@@ -48,8 +48,14 @@ def Avatar(u: User, cls="aspect-square h-10 w-10", **kwargs):
                src=get_avatar_path(u), data_avatar=u.uid, data_ui='avatar', **kwargs)
     
 
+def css_image(path: str) -> str:
+    '''A quoted CSS url() that cannot be closed by the path itself.'''
+    safe = ''.join(ch for ch in path if ch not in '"\\\n\r()')
+    return f'url("{safe}")'
+
+
 def AvatarBig(u: User, cls="w-full h-full bg-cover bg-center bg-no-repeat dark:brightness-75", **kwargs):
-    return Div(style=f'background-image: url({get_avatar_path(u)})',
+    return Div(style=f'background-image: {css_image(get_avatar_path(u))}',
                cls=stringify(('mg-avatar-big', cls)), data_avatar_big=u.uid,
                data_ui='avatar-big', **kwargs)
 

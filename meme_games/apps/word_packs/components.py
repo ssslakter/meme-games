@@ -159,6 +159,14 @@ def PickerSearch(*rows: FT, list_id: str = 'packs_select') -> FT:
                *rows, P('No matching packs', cls='mg-no-packs text-sm'), cls='mg-picker-results', id=list_id)
 
 
+def PackSelectLayout(packs: list[WordPack], route: Any, editor: FT, *,
+                     list_id: str = 'packs_select', target: str = '#editor') -> FT:
+    '''Pack list beside the readonly editor. Each game decides when a pick is allowed.'''
+    return Div(Div(PacksSelect(packs, route, list_id=list_id, hx_target=target, hx_swap='outerHTML'),
+                   cls='mg-pack-select-list overflow-auto'),
+               editor, cls='mg-pack-select-layout')
+
+
 def PacksSelect(wordpacks: list[WordPack], route_with_id: Any, list_id: str = 'packs_select', **kwargs: Any) -> FT:
     return PickerSearch(*[
         fh.Button(Span(pack.name, cls='font-semibold'),

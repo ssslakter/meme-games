@@ -21,8 +21,11 @@ def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     user = req.state.user
     options = new_lobby_options(req)
-    lobby, created = DI.get(LobbyService).get_or_create(user, lobby_id, WRONGCHAT, **options)
-    if created and options: return Redirect(index.to(lobby_id=lobby.id))
+    lobby, created = DI.get(LobbyService).get_or_create(
+        user, lobby_id, WRONGCHAT, persistent=True, **options)
+    if created:
+        DI.get(LobbyService).update(lobby)
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     req.session['lobby_id'] = lobby.id
     return MainBlock(lobby.get_member(user.uid), lobby)
 

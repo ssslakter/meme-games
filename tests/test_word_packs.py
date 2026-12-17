@@ -23,6 +23,14 @@ def test_looking_at_someone_elses_pack_leaves_save_enabled():
         assert created.status_code == 200 and 'disabled' not in _save_button(created.text)
 
 
+def test_words_from_upload_rejects_undecodable_bytes():
+    from starlette.exceptions import HTTPException
+    import pytest
+    with pytest.raises(HTTPException) as error:
+        words_from_upload(b'\xff\xfe\x00')
+    assert error.value.status_code == 400
+
+
 def test_words_from_upload_reads_common_txt_encodings():
     assert words_from_upload('кот\nпёс\n'.encode('utf-8')) == 'кот\nпёс\n'
     assert words_from_upload(b'\xef\xbb\xbfapple\npear\n') == 'apple\npear\n'

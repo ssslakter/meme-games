@@ -6,6 +6,8 @@ import fastlite as fl
 from ..core import *
 
 DEFAULT_NAME = 'Guest'
+_AVATAR_EXTS = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
+_AVATAR_MAX = 5 * 1024 * 1024
 
 @dataclass
 class User(Model):
@@ -22,12 +24,16 @@ class User(Model):
 
     async def set_picture(self, file: UploadFile, content_path='./user-content'):
         """Sets the user's profile picture."""
+        suffix = Path(file.filename or '').suffix.lower()
+        if suffix not in _AVATAR_EXTS: raise HTTPException(400, 'Avatar must be a png, jpg, gif, or webp')
+        data = await file.read(_AVATAR_MAX + 1)
+        if len(data) > _AVATAR_MAX: raise HTTPException(400, 'Avatar must be 5 MB or smaller')
         self.reset_picture(content_path)
-        fname = f"{self.uid}_{time.time()}.{file.filename.split('.')[-1]}"
-        dir = Path(content_path)
-        dir.mkdir(parents=True, exist_ok=True)
-        with open(dir/fname, 'wb') as f: f.write(await file.read())
-        self.avatar = str(fname)
+        fname = f'{self.uid}_{time.time()}{suffix}'
+        directory = Path(content_path)
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / fname).write_bytes(data)
+        self.avatar = fname
 
     def reset_picture(self, content_path='./user-content'):
         """Removes the user's profile picture."""

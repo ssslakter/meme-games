@@ -18,13 +18,11 @@ class CodenamesActions(GameActions):
     def __init__(self, lobbies: LobbyService, wordpacks: WordPackRepo):
         super().__init__(lobbies)
         self.wordpacks = wordpacks
-        self._watched: dict[str, int] = {}
 
     def _watch_turn(self, lobby: Lobby):
         '''One watcher per armed turn timer; the token keeps stale ones from firing.'''
         state = lobby.state
-        if not state.turn_seconds() or self._watched.get(lobby.id) == state.timer_token: return
-        self._watched[lobby.id] = state.timer_token
+        if not state.turn_seconds() or not self._claim_timer(state, state.timer_token): return
         asyncio.create_task(self._turn_timeout(lobby, state, state.timer_token))
 
     async def _turn_timeout(self, lobby: Lobby, state: CodenamesState, token: int):
