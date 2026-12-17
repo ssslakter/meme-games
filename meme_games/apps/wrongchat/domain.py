@@ -6,7 +6,7 @@ import secrets
 
 from meme_games.core import DI
 from meme_games.domain import register_game
-from ..word_packs.domain import WRONGCHAT_PACK, WordPack, WordPackRepo
+from ..word_packs.domain import WRONGCHAT_PACK, RoundViews, WordPack, WordPackRepo, word_key
 
 WRONGCHAT = 'wrongchat'
 MIN_PLAYERS, MAX_PLAYERS = 3, 12
@@ -25,7 +25,7 @@ def parse_pairs(text: str) -> list[tuple[str, str]]:
         if len(parts) != 2 or not all(parts):
             raise PackError(f'Line {number} needs two questions separated by a single |')
         # Either question can go to the outsider, so reversing a pair is a repeat.
-        key = frozenset(' '.join(part.casefold().split()) for part in parts)
+        key = frozenset(map(word_key, parts))
         if len(key) != 2: raise PackError(f'Line {number} needs two different questions')
         if key in seen: raise PackError(f'Line {number} repeats a pair')
         seen.add(key)
@@ -62,6 +62,13 @@ class WrongChatState:
     scores: dict[str, int] = field(default_factory=dict)  # keys are the locked roster
     answers: dict[str, str] = field(default_factory=dict)
     votes: dict[str, str] = field(default_factory=dict)
+    skip_seen: bool = False
+
+    def __post_init__(self):
+        # Older saved matches used an empty ID for the built-in deck.
+        if self.phase != Phase.WAITING and not self.pack_id and (pack := self.pack):
+            self.pack_id = pack.id
+        self.views = RoundViews(self.pack_id)
 
     @classmethod
     def from_dict(cls, data):
@@ -72,16 +79,30 @@ class WrongChatState:
         repo = DI.get(WordPackRepo)
         return repo.get_by_id(self.pack_id, WRONGCHAT) if self.pack_id else repo.find(WRONGCHAT_PACK)
 
-    def select_pack(self, pack_id: str) -> bool:
+    def available_pairs(self, pack: WordPack, players: list[str]) -> list[tuple[str, str]]:
+        pairs = pack_pairs(pack)
+        if not self.skip_seen: return pairs
+        seen = DI.get(WordPackRepo).seen_keys(pack.id, players)
+        fresh = []
+        for pair in pairs:
+            keys = set(map(word_key, pair))
+            if seen.isdisjoint(keys):
+                fresh.append(pair)
+                # Different pairs in a custom pack can share a question.
+                seen.update(keys)
+        return fresh
+
+    def select_pack(self, pack_id: str, players=()) -> bool:
         if self.phase != Phase.WAITING: return False
         pack = DI.get(WordPackRepo).get_by_id(pack_id, WRONGCHAT)
-        pairs = pack_pairs(pack)
+        pairs = self.available_pairs(pack, players)
         self.pack_id = pack.id
-        self.total_rounds = min(self.total_rounds, len(pairs))
+        self.total_rounds = max(1, min(self.total_rounds, len(pairs)))
         return True
 
-    def pairs_for_rounds(self, rounds: int) -> list[tuple[str, str]]:
-        pairs = pack_pairs(self.pack)
+    def pairs_for_rounds(self, rounds: int, players=()) -> list[tuple[str, str]]:
+        pairs = self.available_pairs(self.pack, players)
+        if not pairs: raise PackError('No unseen pairs left. Choose another deck or allow repeats.')
         if rounds > len(pairs):
             unit = 'round' if len(pairs) == 1 else 'rounds'
             raise PackError(f'Choose at most {len(pairs)} {unit} or a larger deck.')
@@ -91,7 +112,8 @@ class WrongChatState:
         if self.phase != Phase.WAITING or rounds < 1: return False
         if not MIN_PLAYERS <= len(players) <= MAX_PLAYERS or len(set(players)) != len(players): return False
         # Re-read edits at start, then keep the deal independent of the shared pack.
-        pairs = self.pairs_for_rounds(rounds)
+        pairs = self.pairs_for_rounds(rounds, players)
+        if not self.pack_id: self.pack_id = self.pack.id
         self.scores = dict.fromkeys(players, 0)
         self.total_rounds = rounds
         self.deck = random.sample(pairs, rounds)
@@ -99,6 +121,7 @@ class WrongChatState:
         return True
 
     def _deal(self):
+        self.views = RoundViews(self.pack_id)
         self.round_number += 1
         self.round_id = secrets.token_urlsafe(12)
         self.question, self.other_question = random.sample(self.deck.pop(), 2)

@@ -461,6 +461,8 @@
   border-radius: .5rem;
   cursor: pointer;
 }
+.mg-pack-row { flex-wrap: wrap; row-gap: 0; }
+.mg-pack-row > .mg-pack-row-main { flex: 1; }
 .mg-pack-row + .mg-pack-row { border-top: 1px solid hsl(var(--border)); }
 .mg-pack-row-main:is(:hover, :focus-visible) { background: hsl(var(--muted)); }
 .mg-pack-tag {

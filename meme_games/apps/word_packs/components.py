@@ -52,8 +52,29 @@ def GameTags(pack: WordPack) -> FT:
                 cls='flex flex-wrap gap-1')
 
 
-def PackRow(pack: WordPack, author_id: str) -> FT:
-    from .routes import editor, delete
+def SkipSeen(checked: bool, editable: bool, **kwargs: Any) -> FT:
+    return fh.Label(CheckboxX(name='skip_seen', value='1', checked=checked, disabled=not editable,
+                              cls='shrink-0', **kwargs),
+                    'Skip words seen by any player', cls='flex items-center gap-2 text-sm')
+
+
+def PackHistory(pack_id: str, words: list[str]) -> tuple:
+    from .routes import forget_word, clear_history
+    return (
+        Summary(f'My history · {len(words)}', cls='cursor-pointer font-medium'),
+        Div(*[Div(Span(word, cls='min-w-0 break-words'),
+                  Button('Forget', type='button', hx_post=forget_word.to(id=pack_id),
+                         hx_vals=json.dumps({'word': word}), hx_target='closest details',
+                         cls=(ButtonT.ghost, 'shrink-0 text-sm')),
+                  cls='flex items-center justify-between gap-2') for word in words],
+            cls='max-h-60 overflow-y-auto divide-y') if words else None,
+        Button('Clear my history for this pack', type='button', hx_post=clear_history.to(id=pack_id),
+               hx_target='closest details', hx_confirm='Forget all words you have seen in this pack?',
+               cls=(ButtonT.default, 'my-2 text-sm')) if words else None)
+
+
+def PackRow(pack: WordPack, author_id: str, count: int) -> FT:
+    from .routes import editor, delete, history
     mine = bool(author_id and pack.author_id == author_id)
 
     return Div(
@@ -64,11 +85,15 @@ def PackRow(pack: WordPack, author_id: str) -> FT:
                hx_post=delete.to(id=pack.id), hx_swap='none', hx_include='#packs_search, #editor [name=editing]',
                hx_confirm=f'Delete “{pack.name}”? This cannot be undone.',
                cls=(ButtonT.ghost, 'shrink-0')) if mine else None,
+        Details(Summary(f'My history · {count}', cls='cursor-pointer font-medium'),
+                hx_get=history.to(id=pack.id), hx_trigger='toggle once', hx_target='this',
+                cls='w-full min-w-0 px-3 pb-3 text-sm') if count else None,
         cls='mg-pack-row')
 
 
 def Packs(wordpacks: list[WordPack], author_id: str = '') -> FT:
-    return Div(*[PackRow(pack, author_id) for pack in wordpacks],
+    counts = wordpack_manager.seen_counts(author_id)
+    return Div(*[PackRow(pack, author_id, counts.get(pack.id, 0)) for pack in wordpacks],
                P('No matching packs. Try another name or filter.', cls=TextT.muted) if not wordpacks else None,
                id='packs_list', aria_live='polite')
 

@@ -10,11 +10,11 @@ from ..shared.general import DialogClose, GameArt, GameShell, PlayerRail, Roster
 from ..shared.navigation import LobbyPage
 from ..shared.settings import LobbyTools
 from ..user import UserInfo
-from ..word_packs.components import CustomTags, PickerSearch
+from ..word_packs.components import CustomTags, PickerSearch, SkipSeen
 from ..word_packs.domain import WordPackRepo
-from .actions import players
+from .actions import player_ids, players
 from .domain import (ANSWER_MAX, MAX_PLAYERS, MIN_PLAYERS, WRONGCHAT,
-                     PackError, Phase, WrongChatState, pack_pairs)
+                     PackError, Phase, WrongChatState)
 
 
 def Icon(name):
@@ -25,15 +25,17 @@ def deck_size(count):
     return f'{count} pair{"s" if count != 1 else ""}'
 
 
-def DeckChoices(state):
+def DeckChoices(lobby):
     from .routes import select_pack
+    state = lobby.state
+    uids = player_ids(lobby)
     selected = state.pack
     rows = []
     for pack in DI.get(WordPackRepo).get_all(game=WRONGCHAT):
         current = selected and selected.id == pack.id
         if not current and '|' not in pack.words_: continue
         try:
-            detail = deck_size(len(pack_pairs(pack)))
+            detail = deck_size(len(state.available_pairs(pack, uids)))
             action = Button('Selected' if current else 'Choose', disabled=bool(current),
                             hx_post=select_pack.to(id=pack.id), hx_swap='none',
                             cls=(ButtonT.default, 'uk-modal-close'))
@@ -68,20 +70,24 @@ def DeckSetting(name: str, detail: str | None) -> FT:
                Span(detail, cls='wc-meta'), cls='wc-row min-w-0 max-w-full')
 
 
-def MatchSettings(receiver: LobbyMember | User, state: WrongChatState, **kwargs: Any) -> FT:
-    from .routes import rounds
+def MatchSettings(receiver: LobbyMember | User, lobby: Lobby[WrongChatState], **kwargs: Any) -> FT:
+    from .routes import rounds, skip_seen
+    state = lobby.state
     editable = is_host(receiver) and state.phase == Phase.WAITING
     pack = state.pack
     limit = detail = None
-    if editable:
+    if editable or (state.skip_seen and state.phase == Phase.WAITING):
         try:
-            limit = len(pack_pairs(pack))
-            detail = deck_size(limit)
+            limit = len(state.available_pairs(pack, player_ids(lobby)))
+            detail = deck_size(limit) if limit else 'No unseen pairs left. Change decks or allow repeats.'
         except PackError as error:
             detail = str(error)
+    count = min(state.total_rounds, limit) if limit else state.total_rounds
     return Div(
-        DeckSetting(pack.name if pack else 'Deck unavailable', detail),
-        fh.Label('Rounds', Input(type='number', name='rounds', value=str(state.total_rounds),
+        DeckSetting(pack.name if pack else 'Deck unavailable', detail if editable else None),
+        SkipSeen(state.skip_seen, editable, hx_post=skip_seen if editable else None,
+                 hx_trigger='change', hx_swap='none'),
+        fh.Label('Rounds', Input(type='number', name='rounds', value=str(count),
                                  min=1, max=limit, required=True, id='wc-rounds',
                                  disabled=not editable, cls='w-20',
                                  hx_post=rounds if editable else None,
@@ -118,6 +124,7 @@ def RoundHeader(receiver, state):
 def PrivateQuestion(receiver, state):
     question = state.question_for(receiver.uid) if is_player(receiver) else None
     if not question: return None
+    state.views.record(receiver, [question])
     return Div(Span(Icon('lock-keyhole'), 'Your question', cls='wc-row wc-kicker'),
                P(question, cls='wc-question', data_ui='wrongchat-question'), cls='wc-private')
 
@@ -191,6 +198,7 @@ def Voting(receiver, lobby, seated):
 def Reveal(receiver, lobby, seated):
     from .routes import advance, restart_game
     state = lobby.state
+    state.views.record(receiver, [state.question, state.other_question])
     name = lobby.members[state.outsider].name
     outcome = f'{name} got caught!' if state.caught else f'{name} escaped!'
     winners = [lobby.members[uid].name for uid in state.winners()]
@@ -253,7 +261,7 @@ def Game(receiver: LobbyMember | User, lobby: Lobby[WrongChatState], **kwargs: A
 
 def MainBlock(receiver: LobbyMember | User, lobby: Lobby[WrongChatState]) -> tuple:
     from .routes import ws_url
-    return (*LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby, MatchSettings(receiver, lobby.state), show_chat=False)),
+    return (*LobbyPage(GameShell(Game(receiver, lobby), LobbyTools(receiver, lobby, MatchSettings(receiver, lobby), show_chat=False)),
                        hx_ext='ws', ws_connect=ws_url, user=receiver, no_image=True,
                        title=f'Wrong Chat lobby: {lobby.id}', page=WRONGCHAT),
             DeckPicker())

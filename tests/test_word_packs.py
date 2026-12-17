@@ -52,3 +52,29 @@ def test_upload_fills_the_editor_so_the_pack_can_be_named_and_saved():
         empty = client.post('/word_packs/upload', headers=HEADERS,
                             files={'file': ('', b'', 'application/octet-stream')})
         assert empty.status_code == 200 and 'name="words"' not in empty.text
+
+
+def test_personal_history_survives_reload_and_can_be_cleared_per_word_or_pack():
+    from meme_games.domain import LobbyService
+    repo = DI.get(WordPackRepo)
+    pack, other = repo.find('Prompts'), repo.find('Topics')
+    with TestClient(app, headers=BROWSER) as client:
+        client.get('/hivemind/my-history')
+        uid = DI.get(LobbyService).lobbies['my-history'].host.uid
+        repo.remember(pack.id, uid, ['Кот', 'Тёплый чай'])
+        repo.remember(pack.id, uid, ['КОТ'])
+        repo.remember(pack.id, 'neighbor', ['Кот', 'Private'])
+        repo.remember(other.id, uid, ['Кот'])
+        assert WordPackRepo(repo.db).seen_words(pack.id, uid) == ['Кот', 'Тёплый чай']
+        library = client.get('/word_packs').text
+        assert 'My history · 2' in library and 'Private' not in library
+        params = dict(id=pack.id, uid='neighbor')
+        history = client.get('/word_packs/history', params=params, headers=HEADERS).text
+        assert 'Кот' in history and 'Тёплый чай' in history and 'Private' not in history
+        result = client.post('/word_packs/forget_word', data={**params, 'word': 'кот'}, headers=HEADERS)
+        assert 'My history · 1' in result.text and 'Тёплый чай' in result.text
+        assert 'Кот' not in result.text
+        cleared = client.post('/word_packs/clear_history', data=params, headers=HEADERS)
+        assert 'My history · 0' in cleared.text and not repo.seen_words(pack.id, uid)
+        assert set(repo.seen_words(pack.id, 'neighbor')) == {'Кот', 'Private'}
+        assert repo.seen_words(other.id, uid) == ['Кот']

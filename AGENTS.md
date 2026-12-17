@@ -48,6 +48,10 @@ An empty or null `WordPack.games` means all games. Pass the game ID to both
 `get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
 listings that do not need the word list. Wrong Chat also validates question pairs.
 User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
+Word history lives in `seen_words`, keyed by user, pack and normalized text.
+Use `RoundViews.record` where a player receives pack content, including partial
+updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of
+the seated players' histories. Wrong Chat tracks each question separately.
 Use `GameArt(game)` for the home card and lobby, with `static/images/<game>.svg`.
 Use `WaitingCard` for lobbies with a single start button. Pass the start route
 for the host and `None` for guests.

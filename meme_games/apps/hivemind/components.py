@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from ..shared import *
 from ..user import *
 from meme_games.domain import Lobby as _Lobby, is_host, is_player
-from ..word_packs.components import PackPickerModal, PacksSelect, WordPackEditor, wordpack_manager
+from ..word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
 from .domain import *
 
 Lobby = _Lobby[HiveMindState]
@@ -211,13 +211,23 @@ def RoundControl(reciever: LobbyMember | User, lobby: Lobby):
 def Waiting(reciever: LobbyMember | User, lobby: Lobby) -> FT | None:
     from .routes import start_game
     if lobby.state.phase != HivePhase.WAITING: return None
-    n = len(player_uids(lobby))
+    uids = player_uids(lobby)
+    n = len(uids)
     status = 'Waiting for at least 2 players' if n < 2 else f'Players · {n}'
+    state = lobby.state
+    if state.skip_seen and is_host(reciever):
+        if state.wordpack and state._plays_prompts():
+            status += f' · Unseen questions · {len(wordpack_manager.unseen(state.wordpack, uids))}'
+        if state.topicpack and state.topics:
+            status += f' · Unseen topics · {len(wordpack_manager.unseen(state.topicpack, uids))} (6 per round)'
     return WaitingCard(HIVEMIND, 'Hive Mind', status, start_game if is_host(reciever) else None,
                        ready=n >= 2, id='hivemind-waiting', data_ui='hivemind-waiting')
 
 
 def Stage(reciever: LobbyMember | User, lobby: Lobby):
+    state = lobby.state
+    if reciever.uid in state.players:
+        state.views.record(reciever, state.round_topics or [state.question])
     return Div(Result(lobby), Question(lobby), Waiting(reciever, lobby), AnswerArea(reciever, lobby),
                Status(lobby), RevealBoard(reciever, lobby), RoundControl(reciever, lobby),
                cls='mg-hive-stage min-w-0 flex w-full flex-col gap-4')
@@ -320,6 +330,7 @@ def HiveMindSettings(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
                        FormLabel(_KIND_LABEL[kind], fr=f'hive-{kind}', cls='m-0'),
                        cls='flex items-center gap-2')
                    for kind in ('same', 'different', 'topics')],
+                 SkipSeen(state.skip_seen, editable),
                  Button('Save', type='submit', disabled=not editable, cls=(ButtonT.default, 'w-full')),
                  cls='space-y-3', **post)),
         P(f'Rounds · {state.total_rounds} · {clock} · {kinds}', cls=(TextT.muted, 'text-sm')),

@@ -492,3 +492,54 @@ def test_the_host_can_set_the_clock_and_it_closes_the_round_by_itself():
 
     asyncio.run(play_out())
     assert lobby.state.phase == HivePhase.REVEAL, 'the clock closes the round on its own'
+
+
+def test_history_filters_the_whole_team_and_only_records_the_displayed_deck():
+    repo = DI.get(WordPackRepo)
+    lobby, (a, b) = _game('hive-history', players=2, seconds=0)
+    watcher = lobby.create_member(um.create())
+    state = lobby.state
+    prompts = state.wordpack = WordPack(words_=['Old', 'ALREADY  seen', 'New', 'NEW'])
+    topics = state.topicpack = WordPack(words_=[f't{i}' for i in range(7)])
+    repo.remember(prompts.id, a.uid, ['old'])
+    repo.remember(prompts.id, b.uid, ['Already seen'])
+    repo.remember(prompts.id, watcher.uid, ['New'])
+    repo.remember(topics.id, b.uid, ['t6'])
+    state.skip_seen = state.topics = True
+    assert state.start([a.uid, b.uid]) and state.question == 'New'
+    Game(a, lobby)
+    assert repo.seen_words(prompts.id, a.uid) == ['New', 'old']
+    assert repo.seen_words(prompts.id, b.uid) == ['Already seen']  # offline
+    assert not repo.seen_words(topics.id, a.uid)
+    assert state.reveal() and state.next_round()
+    Game(a, lobby)
+    Game(watcher, lobby)
+    assert repo.seen_words(topics.id, a.uid) == topics.words[:6]
+    assert not repo.seen_words(topics.id, watcher.uid)
+    assert state.reveal()
+    state.topicpack = WordPack(words_=['Other'])
+    Game(b, lobby)
+    assert repo.seen_words(topics.id, b.uid) == topics.words
+    assert not repo.seen_words(state.topicpack.id, b.uid)
+    assert not state.next_round() and state.phase == HivePhase.REVEAL and state.round_number == 2
+    state.wordpack = WordPack(words_=['New'])
+    assert state.next_round() and state.question == 'New'
+
+
+def test_hive_skip_seen_setting_is_host_only_and_never_recycles_short_topics():
+    with _client('172.21.1.1') as host, _client('172.21.1.2') as guest:
+        _join(host, 'hive-filter')
+        _join(guest, 'hive-filter')
+        lobby = service.lobbies['hive-filter']
+        state = lobby.state
+        state.topicpack = WordPack(words_=['1', '2', '3', '4', '5', '6'])
+        DI.get(WordPackRepo).remember(state.topicpack.id, lobby.host.uid, ['1'])
+        for client in (guest, host):
+            client.post('/hivemind/update_settings', headers=BROWSER,
+                        data=dict(topics='1', skip_seen='1', seconds='0'))
+            assert state.skip_seen == (client is host)
+        host.post('/hivemind/start_game', headers=BROWSER)
+        assert not lobby.locked and state.phase == HivePhase.WAITING
+        host.post('/hivemind/update_settings', headers=BROWSER, data=dict(topics='1', seconds='0'))
+        host.post('/hivemind/start_game', headers=BROWSER)
+        assert len(state.round_topics) == 6 and not state.skip_seen

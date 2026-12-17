@@ -10,6 +10,7 @@ from meme_games.apps.word_packs.domain import WordPackRepo
 from .domain import ANSWER_MAX, ANSWERS_PER_ROUND, HIVEMIND, HiveMindState, HivePhase
 
 Lobby = _Lobby[HiveMindState]
+NO_UNSEEN = 'Need an unseen question or six unseen topics. Change decks or allow repeats.'
 
 
 class HiveMindActions(GameActions):
@@ -88,7 +89,10 @@ class HiveMindActions(GameActions):
         state: HiveMindState = lobby.state
         def mutate():
             if not is_host(member): return False
-            return state.reveal() if state.phase == HivePhase.WRITING else state.next_round()
+            if state.phase == HivePhase.WRITING: return state.reveal()
+            if state.phase != HivePhase.REVEAL or state.finished: return False
+            if not state.next_round(): raise ActionRejected(NO_UNSEEN)
+            return True
         result = await self._change(lobby, mutate, 'Round moved on', 'game',
                                     'Only the host can move the round on')
         self._watch_round(lobby)
@@ -97,7 +101,9 @@ class HiveMindActions(GameActions):
     async def start(self, lobby: Lobby, member: LobbyMember):
         self.require_free(member, lobby)
         def mutate():
-            if not is_host(member) or not lobby.state.start(self.uids(lobby)): return False
+            uids = self.uids(lobby)
+            if not is_host(member) or not lobby.state.can_start(uids): return False
+            if not lobby.state.start(uids): raise ActionRejected(NO_UNSEEN)
             lobby.lock()
             return True
         result = await self._change(lobby, mutate, 'Game started', 'game',
@@ -133,14 +139,16 @@ class HiveMindActions(GameActions):
 
     async def update_settings(self, lobby: Lobby, member: LobbyMember, total_rounds: int,
                               seconds: int, same: bool = False, different: bool = False,
-                              topics: bool = False):
+                              topics: bool = False, skip_seen: bool = False):
         """Before the match and between rounds. A round that is still being written keeps its clock."""
         state: HiveMindState = lobby.state
         def mutate():
             if not is_host(member) or state.phase == HivePhase.WRITING: return False
             if not state.set_total_rounds(total_rounds): return False
             if not state.set_seconds(seconds): return False
-            return state.set_kinds(same, different, topics)
+            if not state.set_kinds(same, different, topics): return False
+            state.skip_seen = skip_seen
+            return True
         return await self._change(lobby, mutate, 'Settings updated', 'game',
                                   'Turn on at least one of same, different and topics. '
                                   'Rounds must be 1 to 20, seconds 0 to 900, and only between rounds')

@@ -3,7 +3,7 @@ from meme_games.domain import *
 from meme_games.apps.shared import *
 from meme_games.apps.shared.spectators import register_game_view
 from meme_games.apps.user import UserInfo
-from meme_games.apps.word_packs.components import PackPickerModal, PacksSelect, WordPackEditor, wordpack_manager
+from meme_games.apps.word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
 
 from ..domain import *
 
@@ -122,8 +122,10 @@ def CluePanel(reciever: LobbyMember | User, state: CodenamesState):
         return Card(H2(f'{state.winner.value.title()} team wins!'), P('The host can restart from game settings.'),
                     cls='mg-panel text-center', body_cls='space-y-3 p-5', data_ui='game-result')
     if state.phase == GamePhase.WAITING:
-        return WaitingCard(CODENAMES, 'Codenames',
-                           'Each team needs at least two players and exactly one spymaster.',
+        status = 'Each team needs at least two players and exactly one spymaster.'
+        if state.skip_seen and is_host(reciever):
+            status += f' Unseen words · {len(state._words())} (25 required).'
+        return WaitingCard(CODENAMES, 'Codenames', status,
                            start_game if is_host(reciever) else None, ready=state.can_start())
     mine = state.team_of(reciever)
     is_spymaster = reciever.uid in state.spymasters
@@ -147,6 +149,7 @@ def CluePanel(reciever: LobbyMember | User, state: CodenamesState):
 
 
 def Board(reciever, state):
+    state.views.record(reciever, state.board_words)
     if state.phase == GamePhase.WAITING: return CluePanel(reciever, state)
     remaining = {team: sum(not card.revealed and card.color == team.card_color for card in state.board)
                  for team in TeamColor}
@@ -229,6 +232,7 @@ def HostSettings(reciever, lobby, oob=False):
                     cls='flex items-center gap-2'),
                 P('Off: guessing stops after the clue number, plus one. First round runs twice as long.',
                   cls=(TextT.muted, 'text-sm')),
+                SkipSeen(state.skip_seen, host and waiting),
                 Button('Update settings', cls=(ButtonT.primary, 'w-full'), disabled=not host),
                 cls='space-y-3', **post)),
             P(f'{timing} · {guesses}', cls=(TextT.muted, 'text-sm mt-1'))),

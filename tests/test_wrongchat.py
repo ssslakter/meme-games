@@ -401,3 +401,63 @@ def test_host_selects_a_shared_pack_and_the_deal_survives_edits(room):
         assert game.pack.name == 'Wrong Chat'
     finally:
         if repo.get_by_id(key): repo.delete(key)
+
+
+def test_wrongchat_history_follows_private_questions_then_public_reveal(room):
+    from meme_games.apps.word_packs import WordPackRepo
+    lobby, clients, url = room
+    repo = DI.get(WordPackRepo)
+    state = lobby.state
+    host = clients[0]
+    members = list(lobby.sorted_members())
+    host.post('/wrongchat/actions/start_game', data={'rounds': 2})
+    pack_id = state.pack.id
+    token = state.round_id
+    for player, client in zip(members, clients):
+        client.get(url)
+        seen = repo.seen_words(pack_id, player.uid)
+        assert seen == ([state.question_for(player.uid)] if player.is_player else [])
+        if player.is_player:
+            client.post('/wrongchat/actions/answer', data={'round_id': token, 'text': 'ok'})
+    for i, client in enumerate(clients[:4]):
+        client.get(url)
+        assert repo.seen_words(pack_id, members[i].uid) == [state.question_for(members[i].uid)]
+        client.post('/wrongchat/actions/vote', data={'round_id': token, 'target': members[(i + 1) % 4].uid})
+    for player, client in zip(members, clients):
+        client.get(url)
+        assert set(repo.seen_words(pack_id, player.uid)) == (
+            {state.question, state.other_question} if player.is_player else set())
+    host.post('/word_packs/clear_history', data={'id': pack_id})
+    host.get(url)
+    assert not repo.seen_words(pack_id, lobby.host.uid), 'redraw must not undo cleanup'
+
+
+def test_wrongchat_skip_seen_counts_only_playable_pairs_and_checks_again_at_start(room):
+    from meme_games.apps.word_packs import WordPackRepo, WordPack
+    from meme_games.domain import Lobby
+    lobby, (host, guest, *rest), url = room
+    repo = DI.get(WordPackRepo)
+    pack = repo.upsert(WordPack(words_=['A | B', 'C | D', 'B | E', 'F | G']))
+    try:
+        members = list(lobby.sorted_members())
+        repo.remember(pack.id, members[1].uid, ['b'])
+        repo.remember(pack.id, members[-1].uid, ['C'])
+        host.post('/wrongchat/actions/select_pack', data={'id': pack.id})
+        toggle = '/wrongchat/actions/skip_seen'
+        guest.post(toggle, data={'skip_seen': '1'})
+        assert not lobby.state.skip_seen
+        host.post(toggle, data={'skip_seen': '1'})
+        field = BeautifulSoup(host.get(url).text, 'html.parser').select_one('#wc-rounds')
+        assert field['max'] == field['value'] == '2'
+        repo.remember(pack.id, lobby.host.uid, ['F'])
+        host.post('/wrongchat/actions/start_game', data={'rounds': 2})
+        assert not lobby.locked
+        host.post('/wrongchat/actions/start_game', data={'rounds': 1})
+        assert {lobby.state.question, lobby.state.other_question} == {'C', 'D'}
+        host.post(toggle)
+        assert lobby.state.skip_seen
+        restored = Lobby(current_game='wrongchat', states_json=lobby.dump_states())
+        restored.load_states()
+        assert restored.state.skip_seen and restored.state.views.pack_id == pack.id
+    finally:
+        repo.delete(pack.id)

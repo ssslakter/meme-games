@@ -126,7 +126,8 @@ async def start_game(req: Request):
         return add_toast(req.session, ELSEWHERE, 'error')
     if not is_host(p) or not game.can_start():
         return add_toast(req.session, "Cannot start game", "error")
-    game.start_game()
+    if not game.start_game():
+        return add_toast(req.session, 'No words left. Choose another pack or allow repeats.', 'error')
     lobby.lock()
     await broadcast(lobby, settings=True)
     if game.state == gm.StateMachine.COLLECTING_WORDS:
