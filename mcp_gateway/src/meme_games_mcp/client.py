@@ -30,7 +30,7 @@ class GameClient:
 
     async def close(self): await self.http.aclose()
 
-    async def _post(self, path: str, data: dict, timeout=None):
+    async def _post(self, path: str, data: dict, timeout=httpx.USE_CLIENT_DEFAULT):
         response = await self.http.post(path, headers=self._headers(), json=data, timeout=timeout)
         if response.is_error: raise GameAPIError(response)
         return response.json()
@@ -51,7 +51,12 @@ class GameClient:
     async def action(self, player_session: str, action: str, arguments=None):
         response = await self.http.post('/action', headers=self._headers(), json={
             'player_session': player_session, 'action': action, 'arguments': arguments or {}})
-        if response.status_code not in (200, 409): raise GameAPIError(response)
+        if response.status_code == 409:
+            try: body = response.json()
+            except ValueError: raise GameAPIError(response) from None
+            if isinstance(body, dict) and 'ok' in body: return body
+            raise GameAPIError(response)
+        if response.is_error: raise GameAPIError(response)
         return response.json()
 
     async def wait_events(self, player_session: str, cursor: int, timeout_seconds: int):

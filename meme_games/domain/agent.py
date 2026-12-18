@@ -35,9 +35,6 @@ class AgentPlayerSessionRepo(DataRepository[AgentPlayerSession]):
     def get(self, handle_hash: str) -> AgentPlayerSession | None:
         return AgentPlayerSession.from_dict(self.table.get(handle_hash)) if handle_hash in self.table else None
 
-    def close_for_lobby(self, lobby_id: str):
-        self.db.q('DELETE FROM agent_player_sessions WHERE lobby_id = ?', [lobby_id])
-
 
 class AgentPlayerSessionService:
     def __init__(self, repo: AgentPlayerSessionRepo, users: UserManager):

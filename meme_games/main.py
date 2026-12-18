@@ -13,11 +13,12 @@ reg_re_param("xtra", "_hs|json|moc|mtn")
 static_path = '.'
 static_re = [compile_path("/{fname:path}.{ext:static}")[0], compile_path("/{fname:path}.{ext:xtra}")[0]]
 internal_re = compile_path("/internal/{path:path}")[0]
-middlware_cls = partial(ConditionalSessionMiddleware, skip=static_re)
+metrics_re = compile_path("/metrics")[0]
+middlware_cls = partial(ConditionalSessionMiddleware, skip=[*static_re, metrics_re])
 
-bwares = [user_beforeware(DI.get(UserManager), skip = [*static_re, internal_re]),
-          lobby_beforeware(DI.get(LobbyService), skip = [*static_re, internal_re]),
-          current_game_beforeware(skip=[*static_re, internal_re]),
+bwares = [user_beforeware(DI.get(UserManager), skip = [*static_re, internal_re, metrics_re]),
+          lobby_beforeware(DI.get(LobbyService), skip = [*static_re, internal_re, metrics_re]),
+          current_game_beforeware(skip=[*static_re, internal_re, metrics_re]),
           ]
 
 style = Style(
@@ -47,10 +48,6 @@ hdrs = [
     Script(src='/static/scripts/imports/css-scope-inline.js'),
     Script(src='/static/scripts/imports/htmx-ext-ws.js'),
     Script(src='/static/scripts/imports/_hyperscript.min.js'),
-    Script(src='/static/scripts/imports/live2d/live2dcubismcore.min.js'),
-    Script(src='/static/scripts/imports/live2d/live2d.min.js'),
-    Script(src='/static/scripts/imports/live2d/pixi.min.js'),
-    Script(src='/static/scripts/imports/live2d/index.min.js'),
     Statics(ext='css', static_path='static', wc='styles/*.css'),
     Statics(ext='js', static_path='static', wc='scripts/common/**/*.js'),
     Statics(ext='js', static_path='static', wc='scripts/whoami/**/*.js'),
@@ -95,9 +92,27 @@ for rt in ROUTES:
     rt.to_app(app)
 
 
-async def file_resp(fname:str, ext:str): 
-    cache_age = 60*60*24*7 if 'media' in fname else 10*60
-    return FileResponse(f'{static_path}/{fname}.{ext}', headers={'Cache-Control': f'public, max-age={cache_age}'})
+_PUBLIC_DIRS = ('static', 'media', 'user-content')
+
+
+def public_file(fname: str, ext: str) -> Path:
+    '''A file inside static/, media/, or user-content/. Anything else is a 404.'''
+    base = Path(static_path).resolve()
+    relative = Path(f'{fname}.{ext}')
+    if relative.is_absolute() or not relative.parts or relative.parts[0] not in _PUBLIC_DIRS:
+        raise HTTPException(404)
+    root = (base / relative.parts[0]).resolve()
+    try: path = (base / relative).resolve()
+    except OSError: raise HTTPException(404) from None
+    if path != root and root not in path.parents: raise HTTPException(404)
+    if not path.is_file(): raise HTTPException(404)
+    return path
+
+
+async def file_resp(fname: str, ext: str):
+    path = public_file(fname, ext)
+    cache_age = 60 * 60 * 24 * 7 if fname.split('/', 1)[0] == 'media' else 10 * 60
+    return FileResponse(path, headers={'Cache-Control': f'public, max-age={cache_age}'})
 
 app.route("/{fname:path}.{ext:static}")(file_resp)
 app.route("/{fname:path}.{ext:xtra}")(file_resp)

@@ -113,7 +113,7 @@ def build_gateway(settings: Settings, client=None):
     async def get_game_rules(game: str) -> RulesResult:
         """Read a game's full rules, fair play conventions and word pack guidance before
         playing or creating a pack. Use a game ID such as alias, codenames, hivemind,
-        wrongchat or whoami. New games may also appear in list_word_packs.
+        wrongchat, literallyme or whoami. New games may also appear in list_word_packs.
         Who Am I uses player-written cards. No player_session needed."""
         return RulesResult(**await client.rules(game))
 
@@ -136,9 +136,10 @@ def build_gateway(settings: Settings, client=None):
                                games: list[str] | None = None,
                                tags: list[str] | None = None) -> WordPackResult:
         """Save a public pack for hosts to select. Read get_game_rules first.
-        Supply a name and a non-empty list of single-line entries. Set games to the
-        game IDs from list_word_packs (defaults to alias and codenames). For hivemind use prompts
-        or topics. For wrongchat each entry is "Question A? | Question B?". Tags
+        Supply a name (1-40 characters) and 1-2000 single-line entries (up to 200
+        characters each). Set games to IDs from list_word_packs (defaults to alias
+        and codenames). For hivemind use prompts or topics. For literallyme put
+        {name} in the question. For wrongchat use "Question A? | Question B?". Tags
         help players search. Keep the pack_id and player_session for edits before leaving."""
         return WordPackResult(**await client.word_packs(
             'create', player_session, name=name, words=words, games=games, tags=tags))

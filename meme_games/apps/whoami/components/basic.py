@@ -4,7 +4,6 @@ from ..domain import PlayerLabel, WhoAmIState
 
 CARD_W, CARD_H = 280, 300
 LABEL_W, LABEL_H = 160, 84
-NOTES_W, NOTES_H = 280, 180
 
 
 def default_label_tfm() -> PlayerLabel:

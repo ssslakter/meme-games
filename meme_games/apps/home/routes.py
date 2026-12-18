@@ -12,6 +12,7 @@ GAME_BLURBS = {
     "Codenames": "Give clever clues to find your team's words.",
     "Who Am I": "Ask yes/no questions to guess your identity.",
     "Hive Mind": "Write the obvious answer. Matching the room is the whole point.",
+    "Literally Me": "Imitate your friends and spot their real answers.",
     "Wrong Chat": "One player got a different question. Can you spot them by their reply?",
 }
 
@@ -75,22 +76,6 @@ def index() -> Any:
                     "max-w-5xl mx-auto px-4 py-12"
                 )
             ),
-            # Section(
-            #     H2(
-            #         "Ready to Play?",
-            #         cls="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100"
-            #     ),
-            #     P(
-            #         "Create a lobby, invite your friends, and start having fun in seconds.",
-            #         cls="mb-6 text-gray-700 dark:text-gray-300"
-            #     ),
-            #     A(
-            #         "Create Lobby",
-            #         href="/create-lobby",
-            #         cls="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
-            #     ),
-            #     cls="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 py-8 mt-12 text-center"
-            # ),
             cls="mg-page-content flex-1", data_ui='page-content'
         ),
         footer,

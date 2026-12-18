@@ -1,5 +1,6 @@
 from ..shared.utils import register_route
 from .components import *
+from .domain import PACK_NAME_MAX, PACK_UPLOAD_MAX
 
 rt = APIRouter("/word_packs")
 register_route(rt)
@@ -11,9 +12,11 @@ register_route(rt)
 
 def words_from_upload(raw: bytes) -> str:
     '''Word lists arrive as UTF-8, UTF-16 (Notepad "Unicode"), or Windows-1251.'''
-    if raw.startswith((b'\xff\xfe', b'\xfe\xff')): return raw.decode('utf-16')
-    try: return raw.decode('utf-8-sig')
-    except UnicodeDecodeError: return raw.decode('cp1251')
+    try:
+        if raw.startswith((b'\xff\xfe', b'\xfe\xff')): return raw.decode('utf-16')
+        try: return raw.decode('utf-8-sig')
+        except UnicodeDecodeError: return raw.decode('cp1251')
+    except UnicodeDecodeError: raise HTTPException(400, 'Could not read that file as text') from None
 
 
 @rt("/upload", methods=["post"])
@@ -22,8 +25,13 @@ async def upload(file: UploadFile = None) -> Any:
     # some browsers, with no filename. Swapping that into the editor wipes the
     # pack the user was about to save.
     if not isinstance(file, UploadFile) or not file.filename: return
-    name = file.filename.rsplit('.', 1)[0] or 'wordpack'
-    pack = WordPack(name=name, words_=words_from_upload(await file.read()))
+    raw = await file.read(PACK_UPLOAD_MAX + 1)
+    if len(raw) > PACK_UPLOAD_MAX: raise HTTPException(413, 'Word pack file is too large')
+    words = words_from_upload(raw)
+    name = (file.filename.rsplit('.', 1)[0] or 'wordpack')[:PACK_NAME_MAX]
+    pack = WordPack(name=name, words_=words)
+    try: pack.validate_limits()
+    except ValueError as error: raise HTTPException(400, str(error))
     return WordPackEditor(pack, hx_swap_oob='true')
 
 
@@ -73,7 +81,7 @@ def delete(sess: dict, id: str, title: str = '', game: str = '', source: str = '
     return updated
 
 
-@rt
+@rt.post
 def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = None, tags: list[str] = None,
          title: str = '', game: str = '', source: str = '') -> Any:
     id = id or random_id()
@@ -83,8 +91,10 @@ def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = Non
         raise HTTPException(403, 'You can only edit your own wordpacks')
 
     pack = existing or WordPack(id=id, author_id=author.uid)
-    pack.name, pack.words_ = name, words
-    try: pack.set_games(games or [])
+    pack.name, pack.words_ = ' '.join(name.split()), words
+    try:
+        pack.set_games(games or [])
+        pack.validate_limits()
     except ValueError as error: raise HTTPException(400, str(error))
     pack.set_tags(tags or [])
     wordpack_manager.upsert(pack)
@@ -122,5 +132,5 @@ def editor(sess: dict, id: str) -> FT:
 
 
 @rt
-def search(sess: dict, title: str = '', my_only: bool = False, game: str = '', source: str = '') -> FT:
-    return listing(sess, title, game, 'mine' if my_only else source)
+def search(sess: dict, title: str = '', game: str = '', source: str = '') -> FT:
+    return listing(sess, title, game, source)

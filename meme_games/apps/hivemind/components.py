@@ -2,9 +2,11 @@ import json
 from types import SimpleNamespace
 
 from ..shared import *
+from ..shared.scoreboard import ScoreGame, Result, players, winners, outcome
 from ..user import *
 from meme_games.domain import Lobby as _Lobby, is_host, is_player
-from ..word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
+from ..word_packs.components import (PackPickerModal, PackSelectLayout, SkipSeen,
+                                     WordPackEditor, wordpack_manager)
 from .domain import *
 
 Lobby = _Lobby[HiveMindState]
@@ -12,44 +14,6 @@ Lobby = _Lobby[HiveMindState]
 
 def player_uids(lobby: Lobby) -> list[str]:
     return [member.uid for member in lobby.sorted_members() if member.is_player]
-
-
-def players(lobby: Lobby) -> list:
-    return [member for member in lobby.sorted_members() if member.is_player]
-
-
-def _ranked(lobby: Lobby) -> list:
-    totals = lobby.state.totals()
-    return sorted(players(lobby), key=lambda member: (-totals.get(member.uid, 0), member.name))
-
-
-def _winners(lobby: Lobby) -> list:
-    """Tied for the top score once the match is over. A table that scored nothing has no winner."""
-    if not lobby.state.finished: return []
-    seated = _ranked(lobby)
-    totals = lobby.state.totals()
-    top = max((totals.get(member.uid, 0) for member in seated), default=0)
-    if not top: return []
-    return [member for member in seated if totals.get(member.uid, 0) == top]
-
-
-def outcome(lobby: Lobby) -> str:
-    winners = _winners(lobby)
-    if not lobby.state.finished: return ''
-    if not winners: return 'Nobody scored'
-    if len(winners) == 1: return f'{winners[0].name} wins!'
-    names = [member.name for member in winners]
-    return f'{", ".join(names[:-1])} and {names[-1]} tie!'
-
-
-def Result(lobby: Lobby):
-    """The end of the match, the same kind of line Codenames puts up when a team wins."""
-    title = outcome(lobby)
-    if not title: return None
-    return Card(H2(title, id='hivemind-result-title', cls='m-0'),
-                P('The host can start a new game.', cls=(TextT.muted, 'm-0')),
-                id='hivemind-result', cls='mg-panel text-center', body_cls='space-y-2 p-5',
-                data_ui='hivemind-result')
 
 
 # Shown on the round and next to the setting, so a player can tell the scoring without opening the rules.
@@ -147,7 +111,7 @@ def RevealSync(lobby: Lobby, oob: bool = False):
         'cells': cells,
         'round': {member.uid: points.get(member.uid, 0) for member in players(lobby)},
         'total': {member.uid: totals.get(member.uid, 0) for member in players(lobby)},
-        'winners': [member.uid for member in _winners(lobby)],
+        'winners': [member.uid for member in winners(lobby)],
         'headline': outcome(lobby),
     })
     return Div(id='hive-sync', data_payload=payload, data_ui='hive-sync',
@@ -224,39 +188,6 @@ def Waiting(reciever: LobbyMember | User, lobby: Lobby) -> FT | None:
                        ready=n >= 2, id='hivemind-waiting', data_ui='hivemind-waiting')
 
 
-def Stage(reciever: LobbyMember | User, lobby: Lobby):
-    state = lobby.state
-    if reciever.uid in state.players:
-        state.views.record(reciever, state.round_topics or [state.question])
-    return Div(Result(lobby), Question(lobby), Waiting(reciever, lobby), AnswerArea(reciever, lobby),
-               Status(lobby), RevealBoard(reciever, lobby), RoundControl(reciever, lobby),
-               cls='mg-hive-stage min-w-0 flex w-full flex-col gap-4')
-
-
-def Scoreboard(reciever: LobbyMember | User, lobby: Lobby) -> FT:
-    from .routes import play
-
-    state: HiveMindState = lobby.state
-    totals = state.totals()
-    seated = _ranked(lobby)
-    winners = {member.uid for member in _winners(lobby)}
-    rows = [Div(UserInfo(reciever, member.user, member.is_connected, member.is_host,
-                         avatar_cls='h-12 w-12'),
-                Span(totals.get(member.uid, 0), id=f'hive-total-{member.uid}',
-                     cls='tabular-nums font-semibold', data_ui='hive-total'),
-                cls='flex items-center justify-between gap-2',
-                data_ui='hivemind-score-row', data_uid=member.uid,
-                data_points=str(totals.get(member.uid, 0)),
-                data_winner='true' if member.uid in winners else None)
-            for member in seated]
-    waiting = state.phase == HivePhase.WAITING
-    join = Button('Join', hx_post=play, hx_swap='none', cls=(ButtonT.default, 'w-full'),
-                  data_ui='hivemind-join') if waiting and not is_player(reciever) and not lobby.locked else None
-
-    return RosterCard('Players' if waiting else 'Scores', rows, join,
-                      id='hivemind-scoreboard', data_ui='hivemind-scoreboard')
-
-
 def _modal_id(slot: str) -> str: return 'pack-select' if slot == 'prompts' else 'topic-select'
 
 
@@ -277,10 +208,9 @@ def PackSelectContents(member: LobbyMember | User, state: HiveMindState, slot: s
     from .routes import editor_readonly
     pack = state.wordpack if slot == 'prompts' else state.topicpack
     route = SimpleNamespace(to=lambda **kw: editor_readonly.to(slot=slot, **kw))
-    return Div(Div(PacksSelect(wordpack_manager.get_all(game=HIVEMIND, metadata_only=True), route,
-                               list_id=f'{_modal_id(slot)}-list', hx_target=f'#{_modal_id(slot)}-editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, pack, state, slot), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=HIVEMIND, metadata_only=True), route,
+                            SelectEditor(member, pack, state, slot),
+                            list_id=f'{_modal_id(slot)}-list', target=f'#{_modal_id(slot)}-editor')
 
 
 def PackSelectButton(state: HiveMindState, slot: str = 'prompts', **kwargs):
@@ -338,14 +268,14 @@ def HiveMindSettings(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
 
 
 def Game(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
+    from .routes import play
     state: HiveMindState = lobby.state
-    return Div(
-        PlayerRail(reciever, lobby, Scoreboard(reciever, lobby), cls='mg-hive-rail'),
-        Stage(reciever, lobby),
-        id='game',
-        cls=classes('mg-game mg-player-layout mg-game-hivemind grid min-w-0 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]',
-                    kwargs.pop('cls', '')),
-        data_ui='game', data_game=HIVEMIND, data_phase=state.phase.value, **kwargs)
+    if reciever.uid in state.players:
+        state.views.record(reciever, state.round_topics or [state.question])
+    return ScoreGame(reciever, lobby,
+                     Result(lobby), Question(lobby), Waiting(reciever, lobby),
+                     AnswerArea(reciever, lobby), Status(lobby), RevealBoard(reciever, lobby),
+                     RoundControl(reciever, lobby), play=play, prefix='hive', **kwargs)
 
 
 def MainBlock(reciever: LobbyMember | User, lobby: Lobby):

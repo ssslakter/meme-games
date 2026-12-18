@@ -44,20 +44,33 @@ validates game IDs against `PACK_GAMES` and `apps/shared/rules.py` so the
 separately packaged MCP gateway can handle new games. Pack tools use an
 active player session independently of the current game's action adapter.
 
+Lobby ids are ASCII and at most 32 characters. One client IP may hold at most
+5 lobbies with nobody connected. `/metrics` skips session and user creation.
+Unused users older than 30 days are pruned if they are in no lobby, authored
+no pack, and have no word history or agent session. New user ids are
+`secrets.token_urlsafe(12)`.
+
 Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
 board. Use `SettingsPopup` for additional options and render the current values
 for guests with editing disabled.
+Hive Mind and Literally Me share the ranked player rail and results in
+`apps/shared/scoreboard.py` through `ScoreGame` and `Result`.
 
 Word-based games are listed in `PACK_GAMES` in `apps/word_packs/domain.py`.
 An empty or null `WordPack.games` means all games. Pass the game ID to both
 `get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
 listings that do not need the word list. Wrong Chat also validates question pairs.
 User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
+Server caps: nickname 32 characters, pack name 40, pack entry 200, 2000 entries
+per pack, upload 256 KiB. Alias player words: 50 per player, 60 characters each.
+Codenames clue/guess timers are clamped to 0–600 seconds.
 Word history lives in `seen_words`, keyed by user, pack and normalized text.
 Use `RoundViews.record` where a player receives pack content, including partial
 updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of
 the seated players' histories. Wrong Chat tracks each question separately.
+Literally Me records the original `{name}` template so the same question
+counts once across different featured players.
 Use `GameArt(game)` for the home card and lobby, with `static/images/<game>.svg`.
 Use `WaitingCard` for lobbies with a single start button. Pass the start route
 for the host and `None` for guests.

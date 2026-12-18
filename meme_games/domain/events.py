@@ -46,7 +46,9 @@ class LobbyEvent(Model):
 
 class LobbyEventRepo(DataRepository[LobbyEvent]):
     def _set_tables(self):
-        return self.db.t.lobby_events.create(**LobbyEvent.columns(), pk='id', transform=True, if_not_exists=True)
+        table = self.db.t.lobby_events.create(**LobbyEvent.columns(), pk='id', transform=True, if_not_exists=True)
+        self.db.q('CREATE INDEX IF NOT EXISTS idx_lobby_events_lobby_revision ON lobby_events(lobby_id, revision)')
+        return table
 
     def record(self, event: LobbyChanged, facts: dict = None):
         self.insert(LobbyEvent(f'{event.lobby_id}:{event.revision}', event.lobby_id,

@@ -1,10 +1,10 @@
-[data-page="hivemind"] [data-winner="true"] {
+.mg-score-game [data-winner="true"] {
   border-radius: .5rem;
   outline: 2px solid hsl(var(--primary));
   padding: .2rem .45rem;
 }
 
-[data-page="hivemind"] [data-winner="true"] .mg-user::after {
+.mg-score-game [data-winner="true"] .mg-user::after {
   content: "🏆";
   margin-left: .35rem;
 }

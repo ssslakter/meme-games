@@ -1,5 +1,6 @@
 from meme_games.core import *
 from meme_games.domain import *
+from meme_games.domain.user import NAME_MAX
 import fasthtml.common as fh
 
 def UserRemover(uid: str):
@@ -48,8 +49,14 @@ def Avatar(u: User, cls="aspect-square h-10 w-10", **kwargs):
                src=get_avatar_path(u), data_avatar=u.uid, data_ui='avatar', **kwargs)
     
 
+def css_image(path: str) -> str:
+    '''A quoted CSS url() that cannot be closed by the path itself.'''
+    safe = ''.join(ch for ch in path if ch not in '"\\\n\r()')
+    return f'url("{safe}")'
+
+
 def AvatarBig(u: User, cls="w-full h-full bg-cover bg-center bg-no-repeat dark:brightness-75", **kwargs):
-    return Div(style=f'background-image: url({get_avatar_path(u)})',
+    return Div(style=f'background-image: {css_image(get_avatar_path(u))}',
                cls=stringify(('mg-avatar-big', cls)), data_avatar_big=u.uid,
                data_ui='avatar-big', **kwargs)
 
@@ -80,7 +87,7 @@ def IdentitySettings(u: User) -> FT:
                     cls='grid min-w-0 gap-1'),
                 cls='flex items-center gap-4'),
             Span(id='avatar-file-name', cls=(TextT.muted, 'block truncate text-sm')),
-            LabelInput('Nickname', name='name', value=u.name, required=True),
+            LabelInput('Nickname', name='name', value=u.name, required=True, maxlength=NAME_MAX),
             id='profile-form', hx_post=save_profile, hx_encoding='multipart/form-data',
             hx_target='#identity-settings', hx_swap='outerHTML', cls='space-y-3'),
         id='identity-settings', cls='mg-settings-section', data_ui='identity-settings')

@@ -190,8 +190,7 @@ async def switch_game(req: Request, game: str):
 
 @rt('/lock', methods=['post'])
 async def lock_lobby(req: Request):
-    lobby: Lobby = req.state.lobby
-    p = lobby.get_member(req.state.user.uid)
+    lobby, _, p = lobby_state(req)
     if not is_host(p): return
     if lobby.locked: lobby.unlock()
     else: lobby.lock()
@@ -224,8 +223,7 @@ async def set_monitor_visibility(req: Request, lobby_id: str, hidden_from_monito
 
 @rt('/agents', methods=['post'])
 async def toggle_agents(req: Request):
-    lobby: Lobby = req.state.lobby
-    member = lobby.get_member(req.state.user.uid)
+    lobby, _, member = lobby_state(req)
     if not is_host(member): return
     lobby.allow_agents = not lobby.allow_agents
     lobby_service.update(lobby)
@@ -248,9 +246,8 @@ lobby_service.on_released = _on_released
 
 @rt
 async def leave_lobby(req: Request):
-    lobby: Lobby = req.state.lobby
+    lobby, _, _ = lobby_state(req)
     uid = req.state.user.uid
-    if not lobby: return
     if lobby.locked: return add_toast(req.session, 'The game is still going', 'error')
     # None means the last person left and the lobby is already gone
     abandoned = lobby_service.leave(lobby, uid)

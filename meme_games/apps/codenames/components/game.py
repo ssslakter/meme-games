@@ -3,7 +3,8 @@ from meme_games.domain import *
 from meme_games.apps.shared import *
 from meme_games.apps.shared.spectators import register_game_view
 from meme_games.apps.user import UserInfo
-from meme_games.apps.word_packs.components import PackPickerModal, PacksSelect, SkipSeen, WordPackEditor, wordpack_manager
+from meme_games.apps.word_packs.components import (PackPickerModal, PackSelectLayout, SkipSeen,
+                                                   WordPackEditor, wordpack_manager)
 
 from ..domain import *
 
@@ -186,10 +187,8 @@ def SelectEditor(member: LobbyMember | User, pack, state: CodenamesState) -> FT:
 
 def PackSelectContents(member: LobbyMember | User, state: CodenamesState) -> FT:
     from ..routes import editor_readonly
-    return Div(Div(PacksSelect(wordpack_manager.get_all(game=CODENAMES, metadata_only=True), editor_readonly,
-                               hx_target='#editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, state.wordpack, state), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=CODENAMES, metadata_only=True), editor_readonly,
+                            SelectEditor(member, state.wordpack, state))
 
 
 def PackSelectButton(state: CodenamesState, **kwargs: Any) -> FT:
@@ -221,9 +220,9 @@ def HostSettings(reciever, lobby, oob=False):
     return Div(
         Div(SettingsPopup('Turn settings', 'codenames-turn-options',
             Form(
-                LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=600,
+                LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=SECONDS_MAX,
                            value=str(state.clue_seconds), disabled=not host),
-                LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=600,
+                LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=SECONDS_MAX,
                            value=str(state.guess_seconds), disabled=not host),
                 Div(
                     CheckboxX(id='unlimited-guesses', name='unlimited_guesses', value='1',

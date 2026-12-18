@@ -1,4 +1,5 @@
-__all__ = ['WordPack', 'WordPackRepo', 'RoundViews', 'word_key', 'WRONGCHAT_PACK', 'PACK_GAMES']
+__all__ = ['WordPack', 'WordPackRepo', 'RoundViews', 'word_key', 'WRONGCHAT_PACK', 'PACK_GAMES',
+           'PACK_NAME_MAX', 'PACK_WORD_MAX', 'PACK_WORDS_MAX', 'PACK_UPLOAD_MAX']
 
 from collections.abc import Iterable
 from importlib.resources import files
@@ -7,7 +8,10 @@ from ...core import *
 from ...domain import *
 
 WRONGCHAT_PACK = 'Wrong Chat'
-PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK}
+PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK,
+              'literallyme': 'Literally Me'}
+PACK_NAME_MAX, PACK_WORD_MAX, PACK_WORDS_MAX = 40, 200, 2000
+PACK_UPLOAD_MAX = 256 * 1024
 
 
 def word_key(word: str) -> str:
@@ -52,6 +56,15 @@ class WordPack(Model):
     @property
     def game_ids(self) -> list[str]:
         return self.games.split(',') if self.games else list(PACK_GAMES)
+
+    def validate_limits(self) -> None:
+        if not 1 <= len(self.name) <= PACK_NAME_MAX:
+            raise ValueError(f'Pack name must be 1 to {PACK_NAME_MAX} characters')
+        lines = self.words
+        if len(lines) > PACK_WORDS_MAX:
+            raise ValueError(f'A pack can have at most {PACK_WORDS_MAX} entries')
+        if any(len(word) > PACK_WORD_MAX for word in lines):
+            raise ValueError(f'Each entry must be {PACK_WORD_MAX} characters or fewer')
 
     def set_games(self, games: list[str]) -> None:
         selected = set(games or PACK_GAMES)
@@ -187,6 +200,7 @@ class WordPackRepo(DataRepository[WordPack]):
             ('Prompts', 'prompts.txt', 'hivemind'),
             ('Topics', 'topics.txt', 'hivemind'),
             (WRONGCHAT_PACK, 'wrongchat.txt', 'wrongchat'),
+            (PACK_GAMES['literallyme'], 'literallyme.txt', 'literallyme'),
         ):
             words = data.joinpath(fname).read_text(encoding='utf-8')
             pack = self.find(name)

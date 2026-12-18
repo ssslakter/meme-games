@@ -2,6 +2,7 @@ from ..shared.utils import register_route
 from ..shared.navigation import LobbyPage, ThemeSwitcher
 from meme_games.core import *
 from meme_games.domain import *
+from meme_games.domain.user import NAME_MAX
 from .components import *
 
 #---------------------------------#
@@ -41,9 +42,10 @@ async def sync_user(req: Request, u: User, avatar: bool = False) -> None:
     lobby_service.sync_active_lobbies_user(u)
     if lobby := lobby_service.get_lobby(req.session.get('lobby_id')):
         def update(r, *_):
+            member = lobby.get_member(u.uid)
             avatars = (Avatar(u)(hx_swap_oob=f"outerHTML:[data-avatar='{u.uid}']"),
                        AvatarBig(u)(hx_swap_oob=f"outerHTML:[data-avatar-big='{u.uid}']")) if avatar else ()
-            return (UserName(r, u), *avatars)
+            return (MemberName(r, member) if member else UserName(r, u), *avatars)
         await notify_all(lobby, update)
 
 
@@ -52,6 +54,7 @@ async def save_profile(req: Request, name: str, file: Optional[UploadFile] = Non
     u: User = req.state.user
     name = ' '.join(name.split())
     if not name: raise HTTPException(400, 'Nickname cannot be empty')
+    if len(name) > NAME_MAX: raise HTTPException(400, f'Nickname must be {NAME_MAX} characters or fewer')
     u.name, u.named = name, True
     picked = bool(file and getattr(file, 'filename', ''))
     if picked: await u.set_picture(file)

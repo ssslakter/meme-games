@@ -524,7 +524,7 @@ def test_an_empty_chat_message_is_refused(monkeypatch):
 def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
     monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
     with TestClient(app, raise_server_exceptions=False) as client:
-        for game in ('codenames', 'alias', 'whoami', 'hivemind', 'wrongchat'):
+        for game in ('codenames', 'alias', 'whoami', 'hivemind', 'wrongchat', 'literallyme'):
             answer = client.post('/internal/agents/rules', headers=headers(), json={'game': game})
             assert answer.status_code == 200 and answer.json()['game'] == game
             assert len(answer.json()['rules']) > 500
@@ -532,7 +532,7 @@ def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
         unknown = client.post('/internal/agents/rules', headers=headers(), json={'game': 'chess'})
         assert unknown.status_code == 404
         assert unknown.json()['detail'] == 'unknown_game:chess'
-        assert unknown.json()['valid_games'] == ['codenames', 'alias', 'whoami', 'hivemind', 'wrongchat']
+        assert unknown.json()['valid_games'] == ['codenames', 'alias', 'whoami', 'hivemind', 'wrongchat', 'literallyme']
 
         assert client.post('/internal/agents/rules', headers=headers('wrong'),
                            json={'game': 'alias'}).status_code == 401
@@ -543,7 +543,7 @@ def test_agent_rules_include_pack_guidance(monkeypatch):
     monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
     guidance = {'codenames': '25 distinct words', 'alias': 'one guessable word',
                 'whoami': 'does not draw from word packs', 'hivemind': 'at least six topics',
-                'wrongchat': 'one pair per line'}
+                'wrongchat': 'one pair per line', 'literallyme': '{name}'}
     with TestClient(app) as client:
         for game, expected in guidance.items():
             answer = client.post('/internal/agents/rules', headers=headers(), json={'game': game})
@@ -612,6 +612,24 @@ def test_agent_pack_auth_and_validation(monkeypatch):
             assert post(client, 'word_packs/update', handle, pack_id=pack['pack_id'],
                         name='Changed', words=words).status_code == 422
         assert post(client, 'word_packs/update', handle, pack_id=pack['pack_id']).status_code == 422
+        assert post(client, 'word_packs/get', handle, pack_id=pack['pack_id']).json() == pack
+
+
+def test_agent_pack_limits_match_web_editor(monkeypatch):
+    from meme_games.apps.word_packs.domain import PACK_NAME_MAX, PACK_WORD_MAX, PACK_WORDS_MAX
+
+    monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
+    lobby = create_lobby('agent-pack-limits')
+    with TestClient(app) as client:
+        handle = join(client, lobby, 'Writer').json()['player_session']
+        valid = {'name': 'x' * PACK_NAME_MAX, 'words': ['x' * PACK_WORD_MAX] * PACK_WORDS_MAX}
+        pack = post(client, 'word_packs/create', handle, **valid).json()
+        assert pack['word_count'] == PACK_WORDS_MAX
+        for changes in ({'name': 'x' * (PACK_NAME_MAX + 1)}, {'words': ['x' * (PACK_WORD_MAX + 1)]},
+                        {'words': ['x'] * (PACK_WORDS_MAX + 1)}):
+            assert post(client, 'word_packs/create', handle,
+                        **{'name': 'New', 'words': ['fox'], **changes}).status_code == 422
+            assert post(client, 'word_packs/update', handle, pack_id=pack['pack_id'], **changes).status_code == 422
         assert post(client, 'word_packs/get', handle, pack_id=pack['pack_id']).json() == pack
 
 

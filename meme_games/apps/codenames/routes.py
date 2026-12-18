@@ -36,8 +36,11 @@ async def update_all(lobby):
 
 
 async def _render_game_event(event: LobbyChanged, lobby: Lobby):
-    if event.game == CODENAMES and event.topics & {'game', 'settings'}:
+    if event.game != CODENAMES: return
+    if event.topics & {'game', 'settings'}:
         await update_all(lobby)
+    elif 'roster' in event.topics:
+        await notify_all(lobby, lambda receiver, *_: HostSettings(receiver, lobby, oob=True))
 
 
 lobby_events.subscribe(_render_game_event)
@@ -52,7 +55,7 @@ def index(req: Request, lobby_id: str = None):
     user: User = req.state.user
     options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        user, lobby_id, CODENAMES, **options)
+        user, lobby_id, CODENAMES, ip=client_ip(req), **options)
     # Switching games deliberately returns everyone to spectator mode. Drop any
     # Codenames seat left in the in-memory state when a lobby comes back later.
     for uid in list(lobby.state.players):
@@ -63,9 +66,6 @@ def index(req: Request, lobby_id: str = None):
         if options: return Redirect(index.to(lobby_id=lobby.id))
     req.session['lobby_id'] = lobby.id
     return Page(lobby.get_member(user.uid) or user, lobby)
-
-
-def redirect(lobby_id: str): return Redirect(index.to(lobby_id=lobby_id))
 
 
 @rt
@@ -158,12 +158,6 @@ async def restart_game(req: Request):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.restart(lobby, member)
     except ActionRejected as error: return rejected(req, error)
-
-
-@rt
-def show_host_settings(req: Request):
-    lobby, _, member = pre_init(req)
-    return HostSettings(member, lobby)
 
 
 ws_url = lobby_ws('/codenames')

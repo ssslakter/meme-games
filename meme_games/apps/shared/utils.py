@@ -14,13 +14,6 @@ def Statics(ext: str ='css', static_path: str|Path = 'static', wc: str = None, *
             for f in static_path.rglob(wc)]
 
 
-def int2css(value: int, unit: str = 'px'):
-    return f'{value}{unit}'
-
-def int2px(value: int):
-    return int2css(value, 'px')
-
-
 ROUTES: list[APIRouter] = []
 def register_route(rt):
     if rt not in ROUTES: ROUTES.append(rt)
@@ -47,13 +40,10 @@ GAME_ICONS = {
     'Who Am I': 'venetian-mask',
     'Wrong Chat': 'messages-square',
     'Hive Mind': 'brain-circuit',
+    'Literally Me': 'copy-check',
 }
 # game key -> (display name, url builder), for switching the game of an existing lobby
 GAME_PAGES: dict[str, tuple[str, Callable[[str], str]]] = {}
-
-
-def register_page(name: str, url: str | Callable[[str], str]):
-    PAGES_REGISTRY[name] = url
 
 
 def register_game_page(game: str, name: str, url: Callable[[str], str]):
@@ -71,6 +61,10 @@ def new_lobby_options(req: Request) -> dict:
     """Preferences attached by the creating browser; ignored for existing lobbies."""
     return {key: req.query_params[key] in ('1', 'true')
             for key in ('allow_agents', 'hidden_from_monitor') if key in req.query_params}
+
+
+def client_ip(req: Request) -> str:
+    return req.client.host if req.client else ''
 
 
 def fresh_lobby_redirect(url: str, req: Request):

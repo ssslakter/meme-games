@@ -235,7 +235,8 @@ def test_alias_host_gets_game_management_controls():
     assert 'hx-confirm' not in html
     assert 'data-uk-toggle="target: #alias-restart-confirm"' in html
     assert 'hx-post="/alias/restart_game"' in to_xml(RestartConfirmation())
-    assert HostGameActions(guest, GameState()) is None
+    guest_html = to_xml(HostGameActions(guest, GameState()))
+    assert 'Shuffle teams' not in guest_html and 'alias-host-controls' in guest_html
 
 
 def test_player_written_words_block_wordpack_selection():
@@ -659,3 +660,15 @@ def test_last_answer_does_not_spend_an_unshown_word_and_player_words_have_no_pac
     game.start_round()
     CurrentWord(game)
     assert DI.get(WordPackRepo).seen_words(pack.id, player.uid) == [first]
+
+
+def test_zero_max_score_does_not_crash_and_score_edits_are_one_point():
+    game = GameState(config=GameConfig(max_score=0), teams={'a': Team(), 'b': Team()})
+    assert game.config.max_score == 1
+    game.config.max_score = 0
+    assert game.check_win_condition() is False
+    game.state = StateMachine.REVIEWING
+    game.guess_log = [GuessEntry('cat', 1, id='g')]
+    assert game.change_guess_points('g', 99999) is None
+    assert game.guess_log[0].points == 1
+    assert game.change_guess_points('g', 1).points == 2

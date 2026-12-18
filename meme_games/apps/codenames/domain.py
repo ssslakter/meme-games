@@ -5,10 +5,11 @@ from meme_games.domain import *
 from meme_games.apps.word_packs.domain import RoundViews, WordPack, WordPackRepo
 
 __all__ = ['CODENAMES', 'CardColor', 'TeamColor', 'GamePhase', 'WordCard', 'CodenamesState',
-           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX']
+           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX', 'SECONDS_MAX']
 
 COMMIT_SECONDS = 2.0
 LOG_MAX = 50
+SECONDS_MAX = 600
 
 
 @dataclass
@@ -63,6 +64,7 @@ school needle orange mouse hospital ring night book engine garden pirate hotel''
 
 @dataclass
 class CodenamesState:
+    reset_on_switch = True
     wordpack: Optional[WordPack] = field(default_factory=lambda: DI.get(WordPackRepo).find('default'))
     phase: GamePhase = GamePhase.WAITING
     players: dict[str, TeamColor] = field(default_factory=dict)
@@ -186,7 +188,7 @@ class CodenamesState:
         if self.phase == GamePhase.CLUE: base = self.clue_seconds
         elif self.phase == GamePhase.GUESSING: base = self.guess_seconds
         else: return 0
-        base = max(0, base)
+        base = min(SECONDS_MAX, max(0, base))
         opening = not any(entry.kind == 'turn' for entry in self.log)
         return base * 2 if base and opening else base
 
@@ -205,6 +207,7 @@ class CodenamesState:
 
     def give_clue(self, member: LobbyMember, clue: str, number: int):
         clue = ' '.join(clue.split())
+        if self.timer.paused: return False
         if (self.phase != GamePhase.CLUE or self.team_of(member) != self.turn or
                 member.uid not in self.spymasters or not clue or not 1 <= number <= 9): return False
         if clue.casefold() in {card.word.casefold() for card in self.board}: return False
@@ -218,6 +221,7 @@ class CodenamesState:
 
     def vote(self, member: LobbyMember, card_id: str) -> bool:
         '''One active pick per operative; picking the same card again retracts it.'''
+        if self.timer.paused: return False
         if (self.phase != GamePhase.GUESSING or self.team_of(member) != self.turn or
                 member.uid in self.spymasters): return False
         if not any(card.id == card_id and not card.revealed for card in self.board): return False
@@ -239,6 +243,7 @@ class CodenamesState:
         return all(card.revealed for card in self.board if card.color == team.card_color)
 
     def reveal(self, member: LobbyMember, card_id: str):
+        if self.timer.paused: return False
         if (self.phase != GamePhase.GUESSING or self.team_of(member) != self.turn or
                 member.uid in self.spymasters): return False
         return self._reveal(card_id)
