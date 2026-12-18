@@ -2,6 +2,7 @@ from ..shared.utils import register_route
 from ..shared.navigation import LobbyPage, ThemeSwitcher
 from meme_games.core import *
 from meme_games.domain import *
+from meme_games.domain.user import NAME_MAX
 from .components import *
 
 #---------------------------------#
@@ -53,6 +54,7 @@ async def save_profile(req: Request, name: str, file: Optional[UploadFile] = Non
     u: User = req.state.user
     name = ' '.join(name.split())
     if not name: raise HTTPException(400, 'Nickname cannot be empty')
+    if len(name) > NAME_MAX: raise HTTPException(400, f'Nickname must be {NAME_MAX} characters or fewer')
     u.name, u.named = name, True
     picked = bool(file and getattr(file, 'filename', ''))
     if picked: await u.set_picture(file)

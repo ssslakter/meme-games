@@ -72,8 +72,8 @@ class CodenamesActions(GameActions):
         def mutate():
             if not is_host(member): return False
             state = lobby.state
-            state.clue_seconds = max(0, clue_seconds)
-            state.guess_seconds = max(0, guess_seconds)
+            state.clue_seconds = min(domain.SECONDS_MAX, max(0, clue_seconds))
+            state.guess_seconds = min(domain.SECONDS_MAX, max(0, guess_seconds))
             state.unlimited_guesses = unlimited_guesses
             if state.phase == GamePhase.WAITING: state.skip_seen = skip_seen
             state._arm_timer()

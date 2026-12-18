@@ -1,4 +1,5 @@
-__all__ = ['WordPack', 'WordPackRepo', 'RoundViews', 'word_key', 'WRONGCHAT_PACK', 'PACK_GAMES']
+__all__ = ['WordPack', 'WordPackRepo', 'RoundViews', 'word_key', 'WRONGCHAT_PACK', 'PACK_GAMES',
+           'PACK_NAME_MAX', 'PACK_WORD_MAX', 'PACK_WORDS_MAX', 'PACK_UPLOAD_MAX']
 
 from collections.abc import Iterable
 from importlib.resources import files
@@ -9,6 +10,8 @@ from ...domain import *
 WRONGCHAT_PACK = 'Wrong Chat'
 PACK_GAMES = {'alias': 'Alias', 'codenames': 'Codenames', 'hivemind': 'Hive Mind', 'wrongchat': WRONGCHAT_PACK,
               'literallyme': 'Literally Me'}
+PACK_NAME_MAX, PACK_WORD_MAX, PACK_WORDS_MAX = 40, 200, 2000
+PACK_UPLOAD_MAX = 256 * 1024
 
 
 def word_key(word: str) -> str:

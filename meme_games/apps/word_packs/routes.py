@@ -1,5 +1,6 @@
 from ..shared.utils import register_route
 from .components import *
+from .domain import PACK_NAME_MAX, PACK_UPLOAD_MAX, PACK_WORD_MAX, PACK_WORDS_MAX
 
 rt = APIRouter("/word_packs")
 register_route(rt)
@@ -24,9 +25,22 @@ async def upload(file: UploadFile = None) -> Any:
     # some browsers, with no filename. Swapping that into the editor wipes the
     # pack the user was about to save.
     if not isinstance(file, UploadFile) or not file.filename: return
-    name = file.filename.rsplit('.', 1)[0] or 'wordpack'
-    pack = WordPack(name=name, words_=words_from_upload(await file.read()))
+    raw = await file.read(PACK_UPLOAD_MAX + 1)
+    if len(raw) > PACK_UPLOAD_MAX: raise HTTPException(413, 'Word pack file is too large')
+    words = words_from_upload(raw)
+    _check_pack('', words, named=False)
+    name = (file.filename.rsplit('.', 1)[0] or 'wordpack')[:PACK_NAME_MAX]
+    pack = WordPack(name=name, words_=words)
     return WordPackEditor(pack, hx_swap_oob='true')
+
+
+def _check_pack(name: str, words: str, named: bool = True) -> None:
+    if named and (not name or len(name) > PACK_NAME_MAX):
+        raise HTTPException(400, f'Pack name must be 1 to {PACK_NAME_MAX} characters')
+    lines = [word.strip() for word in words.splitlines() if word.strip()]
+    if len(lines) > PACK_WORDS_MAX: raise HTTPException(400, f'A pack can have at most {PACK_WORDS_MAX} entries')
+    if any(len(word) > PACK_WORD_MAX for word in lines):
+        raise HTTPException(400, f'Each entry must be {PACK_WORD_MAX} characters or fewer')
 
 
 def listing(sess: dict, title: str, game: str, source: str) -> FT:
@@ -86,6 +100,8 @@ def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = Non
 
     selected = set(games or PACK_GAMES)
     if selected - PACK_GAMES.keys(): raise HTTPException(400, 'Unknown game')
+    name = ' '.join(name.split())
+    _check_pack(name, words)
     pack = existing or WordPack(id=id, author_id=author.uid)
     pack.name, pack.words_ = name, words
     pack.games = '' if selected == PACK_GAMES.keys() else ','.join(key for key in PACK_GAMES if key in selected)

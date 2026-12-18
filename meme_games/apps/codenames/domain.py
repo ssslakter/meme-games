@@ -5,10 +5,11 @@ from meme_games.domain import *
 from meme_games.apps.word_packs.domain import RoundViews, WordPack, WordPackRepo
 
 __all__ = ['CODENAMES', 'CardColor', 'TeamColor', 'GamePhase', 'WordCard', 'CodenamesState',
-           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX']
+           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX', 'SECONDS_MAX']
 
 COMMIT_SECONDS = 2.0
 LOG_MAX = 50
+SECONDS_MAX = 600
 
 
 @dataclass
@@ -187,7 +188,7 @@ class CodenamesState:
         if self.phase == GamePhase.CLUE: base = self.clue_seconds
         elif self.phase == GamePhase.GUESSING: base = self.guess_seconds
         else: return 0
-        base = max(0, base)
+        base = min(SECONDS_MAX, max(0, base))
         opening = not any(entry.kind == 'turn' for entry in self.log)
         return base * 2 if base and opening else base
 

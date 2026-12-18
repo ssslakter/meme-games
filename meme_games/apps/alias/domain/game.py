@@ -5,6 +5,8 @@ from meme_games.apps.word_packs.domain import RoundViews, WordPackRepo
 from .team import *
 from .config import GameConfig
 
+PLAYER_WORD_MAX, PLAYER_WORDS_MAX = 60, 50
+
 class StateMachine(Enum):
     def _generate_next_value_(name: str, start, count, last_values): return name.lower()
     WAITING_FOR_PLAYERS = auto()      # Waiting for all required players to connect
@@ -223,7 +225,13 @@ class GameState:
     def submit_words(self, player: LobbyMember, words: str, finalized: bool = False) -> bool:
         if (self.state != StateMachine.COLLECTING_WORDS or not self.team_by_player(player) or
                 player.uid in self.submitted_players): return False
-        self.submitted_words[player.uid] = [word.strip() for word in words.splitlines() if word.strip()]
+        cleaned = []
+        for word in words.splitlines():
+            word = word.strip()
+            if not word: continue
+            if len(word) > PLAYER_WORD_MAX or len(cleaned) >= PLAYER_WORDS_MAX: return False
+            cleaned.append(word)
+        self.submitted_words[player.uid] = cleaned
         if finalized: self.submitted_players.add(player.uid)
         return True
 

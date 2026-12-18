@@ -2,7 +2,7 @@ import json
 import fasthtml.common as fh
 
 from meme_games.core import *
-from .domain import PACK_GAMES, WordPackRepo, UserManager, WordPack
+from .domain import PACK_GAMES, PACK_NAME_MAX, WordPackRepo, UserManager, WordPack
 from ..shared import *
 
 wordpack_manager = DI.get(WordPackRepo)
@@ -137,7 +137,7 @@ def WordPackEditor(wp: WordPack | None = None, readonly: bool = False, disable_s
             fh.Input(type='hidden', name='id', value=wp.id),
             fh.Input(type='hidden', name='editing', value=wp.id) if not form_kwargs else None,
             Input(type='text', name='name', value=wp.name, required=True, aria_label='Pack name',
-                  placeholder='Pack name') if not readonly else None,
+                  placeholder='Pack name', maxlength=PACK_NAME_MAX) if not readonly else None,
             GameTags(wp) if readonly else GameOptions(wp),
             TextArea(wp.words_, cls='resize-y whitespace-pre', name='words', required=True,
                      aria_label='Words', placeholder='One entry per line', rows=9, readonly=readonly),

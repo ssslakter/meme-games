@@ -35,7 +35,7 @@ def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     u: User = req.state.user
     options = new_lobby_options(req)
-    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, **options)
+    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, ip=client_ip(req), **options)
     if was_created:
         lobby_service.update(lobby)
         if options: return Redirect(index.to(lobby_id=lobby.id))

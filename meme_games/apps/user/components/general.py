@@ -1,5 +1,6 @@
 from meme_games.core import *
 from meme_games.domain import *
+from meme_games.domain.user import NAME_MAX
 import fasthtml.common as fh
 
 def UserRemover(uid: str):
@@ -86,7 +87,7 @@ def IdentitySettings(u: User) -> FT:
                     cls='grid min-w-0 gap-1'),
                 cls='flex items-center gap-4'),
             Span(id='avatar-file-name', cls=(TextT.muted, 'block truncate text-sm')),
-            LabelInput('Nickname', name='name', value=u.name, required=True),
+            LabelInput('Nickname', name='name', value=u.name, required=True, maxlength=NAME_MAX),
             id='profile-form', hx_post=save_profile, hx_encoding='multipart/form-data',
             hx_target='#identity-settings', hx_swap='outerHTML', cls='space-y-3'),
         id='identity-settings', cls='mg-settings-section', data_ui='identity-settings')

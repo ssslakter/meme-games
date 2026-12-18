@@ -15,11 +15,15 @@ class LobbyService:
     lobby_limit = 100
     cleanup_interval = 60.0       # seconds between stale-lobby sweeps
     max_lobbies_per_host = 3      # max concurrent lobbies one host may own
+    max_idle_lobbies_per_ip = 5
+    lobby_id_max = 32
     lobby_ttl = dt.timedelta(days=1)  # persistent lobbies are dropped from the db after this
+    user_ttl = dt.timedelta(days=30)
 
     def __init__(self, lobby_repo: LobbyRepo):
         self.repo = lobby_repo
         self.lobbies: dict[str, Lobby] = {}
+        self._lobby_ips: dict[str, str] = {}
         self.on_released: Optional[Callable[[Lobby, str, bool], None]] = None
         self.on_forget: list[Callable[[str], None]] = []
 
@@ -109,7 +113,13 @@ class LobbyService:
         self._forget(id)
 
     def _forget(self, lobby_id: str) -> None:
+        self._lobby_ips.pop(lobby_id, None)
         for hook in self.on_forget: hook(lobby_id)
+
+    def _idle_lobbies_for_ip(self, ip: str) -> int:
+        return sum(addr == ip and (lobby := self.lobbies.get(lobby_id)) is not None
+                   and not any(m.is_connected for m in lobby.members.values())
+                   for lobby_id, addr in self._lobby_ips.items())
 
     def _is_stale(self, lobby: Lobby) -> bool:
         """No connected members and idle past the lifetime -> safe to evict."""
@@ -133,8 +143,11 @@ class LobbyService:
         stale = [id for id, l in list(self.lobbies.items()) if self._is_stale(l)]
         for id in stale: self.evict_lobby(id)
         purged = self.repo.delete_stale(dt.datetime.now() - self.lobby_ttl, keep=set(self.lobbies))
-        if stale or purged:
-            logger.info(f'Evicted {len(stale)} stale lobbies, purged {purged} from db ({len(self.lobbies)} active)')
+        keep = {uid for lobby in self.lobbies.values() for uid in lobby.members}
+        pruned = DI.get(UserManager).prune_unused(keep, dt.datetime.now() - self.user_ttl)
+        if stale or purged or pruned:
+            logger.info(f'Evicted {len(stale)} stale lobbies, purged {purged} from db, '
+                        f'pruned {pruned} users ({len(self.lobbies)} active)')
         return len(stale) + purged
 
     async def run_cleanup_loop(self):
@@ -145,9 +158,10 @@ class LobbyService:
             except Exception: logger.exception('Lobby cleanup failed')
 
     def get_or_create(self, host: User = None, id: Optional[str] = None,
-                      game: str = BASIC_GAME, **create_kwargs) -> tuple[Lobby, bool]:
+                      game: str = BASIC_GAME, ip: Optional[str] = None, **create_kwargs) -> tuple[Lobby, bool]:
         '''Returns an existing lobby unchanged, or creates one playing `game`.'''
-        if not id or not id.isascii(): raise HTTPException(400, 'Invalid lobby id, must be ascii')
+        if not id or not id.isascii() or len(id) > self.lobby_id_max:
+            raise HTTPException(400, 'Invalid lobby id, must be ascii')
         if lobby := self.get_lobby(id):
             if host and host.uid not in lobby.members:
                 lobby.create_member(host)
@@ -156,10 +170,14 @@ class LobbyService:
             return lobby, False
         if len(self.lobbies) >= self.lobby_limit: raise HTTPException(
             400, 'Too many lobbies, wait until some are finished')
+        if ip and self._idle_lobbies_for_ip(ip) >= self.max_idle_lobbies_per_ip:
+            raise HTTPException(429, 'Too many empty lobbies from this address. Join one or wait until they close.')
         if host: self.release_other_lobbies(host)
         if host and self._host_lobby_count(host.uid) >= self.max_lobbies_per_host:
             raise HTTPException(429, 'You already have several open lobbies. Close one before creating another.')
-        return self.create_lobby(host, id, game, **create_kwargs), True
+        lobby = self.create_lobby(host, id, game, **create_kwargs)
+        if ip: self._lobby_ips[lobby.id] = ip
+        return lobby, True
 
     def sync_active_lobbies_user(self, u: User):
         """Synchronizes user information across all active lobbies they are in."""

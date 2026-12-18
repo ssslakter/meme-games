@@ -38,6 +38,12 @@ wire a game in, and a new game touches all of them:
 `main.py` sorts each router so `/{lobby_id}` is matched last — otherwise
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
 
+Lobby ids are ASCII and at most 32 characters. One client IP may hold at most
+5 lobbies with nobody connected. `/metrics` skips session and user creation.
+Unused users older than 30 days are pruned if they are in no lobby, authored
+no pack, and have no word history or agent session. New user ids are
+`secrets.token_urlsafe(12)`.
+
 Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
 board. Use `SettingsPopup` for additional options and render the current values
@@ -50,6 +56,9 @@ An empty or null `WordPack.games` means all games. Pass the game ID to both
 `get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
 listings that do not need the word list. Wrong Chat also validates question pairs.
 User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
+Server caps: nickname 32 characters, pack name 40, pack entry 200, 2000 entries
+per pack, upload 256 KiB. Alias player words: 50 per player, 60 characters each.
+Codenames clue/guess timers are clamped to 0–600 seconds.
 Word history lives in `seen_words`, keyed by user, pack and normalized text.
 Use `RoundViews.record` where a player receives pack content, including partial
 updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of

@@ -1,4 +1,4 @@
-from ..shared.utils import register_route, lobby_state
+from ..shared.utils import register_route, lobby_state, client_ip
 from ..shared.ws_route import lobby_ws
 from ..shared.spectators import notify_roster_changed
 from meme_games.core import *
@@ -121,7 +121,7 @@ def index(req: Request, lobby_id: str = None):
     u: User = req.state.user
     options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        u, lobby_id, ALIAS, persistent=False, **options)
+        u, lobby_id, ALIAS, persistent=False, ip=client_ip(req), **options)
     if was_created:
         lobby_service.update(lobby)
         if options: return Redirect(index.to(lobby_id=lobby.id))
@@ -271,7 +271,8 @@ async def submit_words(req: Request, words: str = '', finalized: bool = False) -
     lobby, game_state, p = pre_init(req)
     if game_state.state != gm.StateMachine.COLLECTING_WORDS or not is_player(p):
         return add_toast(req.session, 'Cannot add words now', 'error')
-    game_state.submit_words(p, words, finalized)
+    if not game_state.submit_words(p, words, finalized):
+        return add_toast(req.session, 'Use at most 50 words of 60 characters each', 'error')
     return WordCollectionPanel(p, game_state) if finalized else WordCollectionStatus(p, game_state)
 
 

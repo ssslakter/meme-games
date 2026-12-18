@@ -220,9 +220,9 @@ def HostSettings(reciever, lobby, oob=False):
     return Div(
         Div(SettingsPopup('Turn settings', 'codenames-turn-options',
             Form(
-                LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=600,
+                LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=SECONDS_MAX,
                            value=str(state.clue_seconds), disabled=not host),
-                LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=600,
+                LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=SECONDS_MAX,
                            value=str(state.guess_seconds), disabled=not host),
                 Div(
                     CheckboxX(id='unlimited-guesses', name='unlimited_guesses', value='1',

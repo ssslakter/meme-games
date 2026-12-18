@@ -2,7 +2,7 @@ from meme_games.core import APIRouter, DI, Redirect, Request, add_toast, random_
 from meme_games.domain import Lobby, LobbyChanged, LobbyService, lobby_events, notify_all
 from ..shared.actions import ActionRejected
 from ..shared.spectators import register_game_view
-from ..shared.utils import (fresh_lobby_redirect, lobby_state, new_lobby_options,
+from ..shared.utils import (client_ip, fresh_lobby_redirect, lobby_state, new_lobby_options,
                             register_game_page, register_route)
 from ..shared.ws_route import lobby_ws
 from ..word_packs.components import wordpack_manager
@@ -22,7 +22,7 @@ def index(req: Request, lobby_id: str = None):
     user = req.state.user
     options = new_lobby_options(req)
     lobby, created = lobby_service.get_or_create(
-        user, lobby_id, LITERALLYME, persistent=True, **options)
+        user, lobby_id, LITERALLYME, persistent=True, ip=client_ip(req), **options)
     if created:
         lobby_service.update(lobby)
         if options: return Redirect(index.to(lobby_id=lobby.id))

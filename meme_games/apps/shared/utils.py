@@ -63,6 +63,10 @@ def new_lobby_options(req: Request) -> dict:
             for key in ('allow_agents', 'hidden_from_monitor') if key in req.query_params}
 
 
+def client_ip(req: Request) -> str:
+    return req.client.host if req.client else ''
+
+
 def fresh_lobby_redirect(url: str, req: Request):
     query = '&'.join(f'{key}={int(value)}' for key, value in new_lobby_options(req).items())
     return Redirect(f'{url}?{query}' if query else url)

@@ -245,7 +245,7 @@ def test_static_files_stay_inside_public_directories_and_live2d_is_only_on_404()
     from meme_games.main import public_file
 
     with TestClient(app, client=('10.0.0.40', 1)) as client:
-        assert client.get('/requirements.txt').status_code == 404
+        assert client.get('/pyproject.toml').status_code == 404
         assert client.get('/static/images/favicon.ico').status_code == 200
         assert client.get('/static/no-such-file.png').status_code == 404
         home = client.get('/', headers={'user-agent': 'Mozilla/5.0 Firefox'})
@@ -253,7 +253,7 @@ def test_static_files_stay_inside_public_directories_and_live2d_is_only_on_404()
         missing = client.get('/nope', headers={'user-agent': 'Mozilla/5.0 Firefox'})
         assert 'live2dcubismcore.min.js' in missing.text
         assert client.get('/word_packs/save', params={'name': 'x', 'words': 'y'}).status_code == 405
-    try: public_file('static/../../requirements', 'txt')
+    try: public_file('static/../../pyproject', 'toml')
     except HTTPException as error: assert error.status_code == 404
     else: raise AssertionError('path escaped the static directory')
     middleware = BotFilterMiddleware(None)
