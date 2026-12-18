@@ -39,6 +39,11 @@ wire a game in, and a new game touches all of them:
 `main.py` sorts each router so `/{lobby_id}` is matched last — otherwise
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
 
+Both the web editor and MCP use `WordPack.set_games` and `set_tags`. The app
+validates game IDs against `PACK_GAMES` and `apps/shared/rules.py` so the
+separately packaged MCP gateway can handle new games. Pack tools use an
+active player session independently of the current game's action adapter.
+
 Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
 board. Use `SettingsPopup` for additional options and render the current values
@@ -49,10 +54,6 @@ An empty or null `WordPack.games` means all games. Pass the game ID to both
 `get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
 listings that do not need the word list. Wrong Chat also validates question pairs.
 User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
-Both the web editor and MCP use `WordPack.set_games` and `set_tags`. The MCP
-gateway is packaged separately. Keep its `PackGame` and `get_game_rules` schema
-in sync with `PACK_GAMES` and `apps/shared/rules.py`. Pack tools use an active
-player session independently of the current game's action adapter.
 Word history lives in `seen_words`, keyed by user, pack and normalized text.
 Use `RoundViews.record` where a player receives pack content, including partial
 updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of

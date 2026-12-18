@@ -107,7 +107,9 @@ async def test_pack_tools_send_the_player_session_and_only_requested_changes():
     pack = {**summary, 'word_count': 2, 'words': ['Fruit', 'Sport']}
     session = {'player_session': HANDLE}
     target = {**session, 'pack_id': 'abc'}
-    page = {'packs': [summary], 'next_offset': None}
+    # A newer app may ship game IDs the separately deployed gateway hasn't seen.
+    page = {'packs': [summary, {**summary, 'pack_id': 'xyz', 'games': ['literallyme']}],
+            'next_offset': None}
     create = {**session, 'name': 'Topics', 'words': pack['words'], 'games': ['hivemind'], 'tags': ['sports']}
     calls = []
 
@@ -117,7 +119,10 @@ async def test_pack_tools_send_the_player_session_and_only_requested_changes():
         calls.append((request.url.path, data))
         if request.url.path.endswith('/rules'):
             return httpx.Response(200, json={'game': data['game'], 'rules': 'Pack guidance'})
-        if request.url.path.endswith('/list'): return httpx.Response(200, json=page)
+        if request.url.path.endswith('/list'):
+            if data.get('game') == 'hivemind':
+                return httpx.Response(200, json={'packs': [summary], 'next_offset': None})
+            return httpx.Response(200, json=page)
         if data.get('pack_id') == 'foreign': return httpx.Response(403, json='Read only')
         return httpx.Response(200, json=pack)
 
@@ -131,8 +136,12 @@ async def test_pack_tools_send_the_player_session_and_only_requested_changes():
             assert rules.structured_content == {'game': 'hivemind', 'rules': 'Pack guidance'}
             wrongchat = await client.call_tool('get_game_rules', {'game': 'wrongchat'})
             assert wrongchat.structured_content['game'] == 'wrongchat'
-            listed = await client.call_tool('list_word_packs', {**session, 'game': 'hivemind'})
+            extra = await client.call_tool('get_game_rules', {'game': 'literallyme'})
+            assert extra.structured_content['game'] == 'literallyme'
+            listed = await client.call_tool('list_word_packs', session)
             assert listed.structured_content == page
+            filtered = await client.call_tool('list_word_packs', {**session, 'game': 'hivemind'})
+            assert filtered.structured_content['packs'] == [summary]
             for tool, args in [('get_word_pack', target),
                                ('create_word_pack', create),
                                ('update_word_pack', {**target, 'words': pack['words']}),
@@ -144,6 +153,8 @@ async def test_pack_tools_send_the_player_session_and_only_requested_changes():
     assert calls == [
         ('/internal/agents/rules', {'game': 'hivemind'}),
         ('/internal/agents/rules', {'game': 'wrongchat'}),
+        ('/internal/agents/rules', {'game': 'literallyme'}),
+        ('/internal/agents/word_packs/list', {**session, 'offset': 0, 'limit': 50}),
         ('/internal/agents/word_packs/list', {**session, 'game': 'hivemind', 'offset': 0, 'limit': 50}),
         ('/internal/agents/word_packs/get', target),
         ('/internal/agents/word_packs/create', create),

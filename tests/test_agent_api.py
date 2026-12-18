@@ -524,14 +524,10 @@ def test_an_empty_chat_message_is_refused(monkeypatch):
 def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
     monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
     with TestClient(app, raise_server_exceptions=False) as client:
-        guidance = {'codenames': '25 distinct words', 'alias': 'one guessable word',
-                    'whoami': 'does not draw from word packs', 'hivemind': 'at least six topics',
-                    'wrongchat': 'one pair per line'}
-        for game, expected in guidance.items():
+        for game in ('codenames', 'alias', 'whoami', 'hivemind', 'wrongchat'):
             answer = client.post('/internal/agents/rules', headers=headers(), json={'game': game})
             assert answer.status_code == 200 and answer.json()['game'] == game
             assert len(answer.json()['rules']) > 500
-            assert expected in answer.json()['rules']
 
         unknown = client.post('/internal/agents/rules', headers=headers(), json={'game': 'chess'})
         assert unknown.status_code == 404
@@ -541,6 +537,17 @@ def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
         assert client.post('/internal/agents/rules', headers=headers('wrong'),
                            json={'game': 'alias'}).status_code == 401
         assert client.post('/internal/agents/rules', json={'game': 'alias'}).status_code == 401
+
+
+def test_agent_rules_include_pack_guidance(monkeypatch):
+    monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
+    guidance = {'codenames': '25 distinct words', 'alias': 'one guessable word',
+                'whoami': 'does not draw from word packs', 'hivemind': 'at least six topics',
+                'wrongchat': 'one pair per line'}
+    with TestClient(app) as client:
+        for game, expected in guidance.items():
+            answer = client.post('/internal/agents/rules', headers=headers(), json={'game': game})
+            assert expected in answer.json()['rules']
 
 
 def test_agent_word_pack_is_shared_and_editable_only_by_its_author(monkeypatch):

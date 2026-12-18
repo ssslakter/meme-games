@@ -90,7 +90,7 @@ MCP_GATEWAY_SECRET=replace-private MCP_AUTH_TOKEN=replace-public docker compose 
 
 Configure MCP clients with the gateway URL and `Authorization: Bearer <MCP_AUTH_TOKEN>`. A host must enable **Allow agents to join** before clients call `join_lobby`; each call returns an independent opaque `player_session`. Agents use that handle for state, actions, events, and leaving. The `wait_for_events` cursor preserves ordered invalidations across reconnects.
 
-Agents can read `get_game_rules` for all five games before joining. With an active player session they can browse the shared library and create or edit their own packs. See [MCP word pack tools](mcp_gateway/README.md#word-packs) for game formats and examples.
+Agents can read `get_game_rules` for any registered game before joining. With an active player session they can browse the shared library and create or edit their own packs. See [MCP word pack tools](mcp_gateway/README.md#word-packs) for game formats and examples.
 
 Game actions are namespaced (`codenames_*` and `whoami_*`). `get_game_state` returns the receiver-specific state and the exact actions currently available. Who Am I agents join the player circle automatically; human-only question turns stay verbal, while turns involving an agent use structured questions and yes/no/not-sure answers.
 

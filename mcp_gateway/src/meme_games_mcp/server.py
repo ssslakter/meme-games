@@ -12,9 +12,6 @@ from starlette.routing import Mount
 from .client import GameClient, Settings
 
 
-PackGame = Literal['alias', 'codenames', 'hivemind', 'wrongchat']
-
-
 @dataclass
 class ToolResult:
     ok: bool
@@ -57,7 +54,7 @@ class WordPackSummary:
     pack_id: str
     name: str
     author: str | None
-    games: list[PackGame]
+    games: list[str]
     tags: list[str]
     editable: bool
 
@@ -113,14 +110,15 @@ def build_gateway(settings: Settings, client=None):
         return JoinResult(**await client.join(lobby_code, name))
 
     @mcp.tool()
-    async def get_game_rules(game: Literal[PackGame, 'whoami']) -> RulesResult:
+    async def get_game_rules(game: str) -> RulesResult:
         """Read a game's full rules, fair play conventions and word pack guidance before
-        playing or creating a pack. Hive Mind uses separate prompt and topic packs.
-        Wrong Chat uses question pairs. Who Am I uses player-written cards. No player_session needed."""
+        playing or creating a pack. Use a game ID such as alias, codenames, hivemind,
+        wrongchat or whoami. New games may also appear in list_word_packs.
+        Who Am I uses player-written cards. No player_session needed."""
         return RulesResult(**await client.rules(game))
 
     @mcp.tool()
-    async def list_word_packs(player_session: str, game: PackGame | None = None,
+    async def list_word_packs(player_session: str, game: str | None = None,
                               offset: int = 0, limit: int = 50) -> WordPackList:
         """Browse the shared library, optionally filtered by game. Use next_offset for the next page (limit 1-100).
         Only packs marked editable can be updated by this player_session."""
@@ -135,11 +133,11 @@ def build_gateway(settings: Settings, client=None):
 
     @mcp.tool()
     async def create_word_pack(player_session: str, name: str, words: list[str],
-                               games: list[PackGame] | None = None,
+                               games: list[str] | None = None,
                                tags: list[str] | None = None) -> WordPackResult:
         """Save a public pack for hosts to select. Read get_game_rules first.
         Supply a name and a non-empty list of single-line entries. Set games to the
-        intended game IDs (defaults to alias and codenames). For hivemind use prompts
+        game IDs from list_word_packs (defaults to alias and codenames). For hivemind use prompts
         or topics. For wrongchat each entry is "Question A? | Question B?". Tags
         help players search. Keep the pack_id and player_session for edits before leaving."""
         return WordPackResult(**await client.word_packs(
@@ -147,7 +145,7 @@ def build_gateway(settings: Settings, client=None):
 
     @mcp.tool()
     async def update_word_pack(player_session: str, pack_id: str, name: str | None = None,
-                               words: list[str] | None = None, games: list[PackGame] | None = None,
+                               words: list[str] | None = None, games: list[str] | None = None,
                                tags: list[str] | None = None) -> WordPackResult:
         """Change one or more fields on your own pack. Each supplied list replaces the
         whole list. Omitted fields stay unchanged. Use tags=[] to clear tags.
