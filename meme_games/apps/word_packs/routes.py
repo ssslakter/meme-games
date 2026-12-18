@@ -1,6 +1,6 @@
 from ..shared.utils import register_route
 from .components import *
-from .domain import PACK_NAME_MAX, PACK_UPLOAD_MAX, PACK_WORD_MAX, PACK_WORDS_MAX
+from .domain import PACK_NAME_MAX, PACK_UPLOAD_MAX
 
 rt = APIRouter("/word_packs")
 register_route(rt)
@@ -28,19 +28,11 @@ async def upload(file: UploadFile = None) -> Any:
     raw = await file.read(PACK_UPLOAD_MAX + 1)
     if len(raw) > PACK_UPLOAD_MAX: raise HTTPException(413, 'Word pack file is too large')
     words = words_from_upload(raw)
-    _check_pack('', words, named=False)
     name = (file.filename.rsplit('.', 1)[0] or 'wordpack')[:PACK_NAME_MAX]
     pack = WordPack(name=name, words_=words)
+    try: pack.validate_limits()
+    except ValueError as error: raise HTTPException(400, str(error))
     return WordPackEditor(pack, hx_swap_oob='true')
-
-
-def _check_pack(name: str, words: str, named: bool = True) -> None:
-    if named and (not name or len(name) > PACK_NAME_MAX):
-        raise HTTPException(400, f'Pack name must be 1 to {PACK_NAME_MAX} characters')
-    lines = [word.strip() for word in words.splitlines() if word.strip()]
-    if len(lines) > PACK_WORDS_MAX: raise HTTPException(400, f'A pack can have at most {PACK_WORDS_MAX} entries')
-    if any(len(word) > PACK_WORD_MAX for word in lines):
-        raise HTTPException(400, f'Each entry must be {PACK_WORD_MAX} characters or fewer')
 
 
 def listing(sess: dict, title: str, game: str, source: str) -> FT:
@@ -98,19 +90,13 @@ def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = Non
     if not author or existing and existing.author_id != author.uid:
         raise HTTPException(403, 'You can only edit your own wordpacks')
 
-    selected = set(games or PACK_GAMES)
-    if selected - PACK_GAMES.keys(): raise HTTPException(400, 'Unknown game')
-    name = ' '.join(name.split())
-    _check_pack(name, words)
     pack = existing or WordPack(id=id, author_id=author.uid)
-    pack.name, pack.words_ = name, words
-    pack.games = '' if selected == PACK_GAMES.keys() else ','.join(key for key in PACK_GAMES if key in selected)
-
-    labels = {}
-    for value in tags or []:
-        label = ' '.join(value.split()).lstrip('#').strip()
-        if label: labels.setdefault(label.casefold(), label)
-    pack.tags_ = '\n'.join(labels.values())
+    pack.name, pack.words_ = ' '.join(name.split()), words
+    try:
+        pack.set_games(games or [])
+        pack.validate_limits()
+    except ValueError as error: raise HTTPException(400, str(error))
+    pack.set_tags(tags or [])
     wordpack_manager.upsert(pack)
     return WordPackEditor(pack, hx_swap_oob='true'), listing(sess, title, game, source)(hx_swap_oob='true')
 

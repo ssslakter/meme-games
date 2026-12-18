@@ -57,6 +57,27 @@ class WordPack(Model):
     def game_ids(self) -> list[str]:
         return self.games.split(',') if self.games else list(PACK_GAMES)
 
+    def validate_limits(self) -> None:
+        if not 1 <= len(self.name) <= PACK_NAME_MAX:
+            raise ValueError(f'Pack name must be 1 to {PACK_NAME_MAX} characters')
+        lines = self.words
+        if len(lines) > PACK_WORDS_MAX:
+            raise ValueError(f'A pack can have at most {PACK_WORDS_MAX} entries')
+        if any(len(word) > PACK_WORD_MAX for word in lines):
+            raise ValueError(f'Each entry must be {PACK_WORD_MAX} characters or fewer')
+
+    def set_games(self, games: list[str]) -> None:
+        selected = set(games or PACK_GAMES)
+        if selected - PACK_GAMES.keys(): raise ValueError('Unknown game')
+        self.games = '' if selected == PACK_GAMES.keys() else ','.join(key for key in PACK_GAMES if key in selected)
+
+    def set_tags(self, tags: list[str]) -> None:
+        labels = {}
+        for value in tags:
+            label = ' '.join(value.split()).lstrip('#').strip()
+            if label: labels.setdefault(label.casefold(), label)
+        self.tags_ = '\n'.join(labels.values())
+
     @property
     def tags(self) -> list[str]:
         return (self.tags_ or '').splitlines()

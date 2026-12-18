@@ -18,6 +18,15 @@ starts the lobby is locked: teams and roles are fixed for the round.
 The board is 25 words. The team that moves first has 9 cards, the other has 8,
 7 are neutral, and 1 is the assassin (also called the bomb).
 
+## Writing a word pack
+
+Use one short, familiar word per line. Include at least 25 distinct words to
+keep the board entirely on theme. Capitalization does not distinguish words,
+and a shorter list normally brings in fallback words. If the host skips seen
+words, you need 25 distinct words that nobody playing has seen in this pack.
+Mix categories so a clue can link several cards without fitting the whole
+board. For example, "port" could connect "ship" and "wine".
+
 ## Playing
 
 On your team's turn the spymaster gives a clue plus a number. The clue must not
@@ -68,6 +77,15 @@ least one team and every team needs its minimum members. The host picks the word
 pack. Default settings: 60 seconds per round, first to 40 points, +1 per correct
 guess, no penalty for a mistake.
 
+## Writing a word pack
+
+Put one guessable word or short phrase on each line. Pick things players
+can describe quickly without saying any part of the answer, such as "ladder"
+or "traffic light". Mix easy and harder entries. The game shuffles the list
+and normally reuses it when it runs out. Include enough for several timed
+turns, especially if the host skips words anyone has seen in this pack.
+In player-submitted mode, players supply the words instead.
+
 ## The round
 
 Every member of the active team votes to start; the round begins when all of
@@ -115,6 +133,7 @@ written on yours.
 
 ## Setup
 
+Who Am I uses player-written cards and does not draw from word packs.
 The lobby may set a topic (for example "cartoon characters", "scientists",
 "things in a kitchen"). Each player writes the card for the next player in
 order. The game starts when there are at least two players and every player has
@@ -194,12 +213,26 @@ pays for a shared word. Different pays for a word nobody else wrote. Topics
 deals six lines from its own deck and pays when somebody else wrote the same
 word on that same line. The topic deck is shuffled once when the match starts, and again if the host
 picks another deck between rounds. Each topics round takes the next six lines,
-so a line is not repeated until the deck runs out. The prompt deck is shuffled
+reshuffling when fewer than six lines remain. The prompt deck is shuffled
 at the start, again when the host picks another one between rounds, and again
 once every question has been dealt.
 
 At least two players join the game, then the host starts it. The lobby locks
 while a match is running.
+
+## Writing word packs
+
+Make two separate packs. For same and different rounds, write one open-ended
+prompt per line, such as "Name something you pack for a picnic". Include at
+least one prompt, ideally one per planned prompt round. Each should have
+enough familiar answers for a player to give six.
+
+For topics rounds, write one short category per line, such as "Pizza topping"
+or "Ocean animal". Include at least six topics to start and aim for six per
+topics round to avoid repeats. Players give one answer per topic. In both
+packs, leave out answers, numbering and headings. Every line can be dealt.
+If the host skips seen entries, each deal needs enough fresh lines for
+everyone playing. Include extras for returning players.
 
 ## A round
 
@@ -241,14 +274,18 @@ game starts.'''
 WRONGCHAT_RULES = '''# Wrong Chat
 
 One person gets a different question. Even that person has to figure out who
-it is. Play with 3–12 players. The host chooses 1–10 rounds, with 5 by default.
+it is. Play with 3–12 players. The host chooses the number of rounds, up to
+the number of available pairs. The default is 5.
 
 ## Choose a question deck
 
 The host can change decks before a match. To make your own, open **Word Packs**
 and write one pair per line, like `What would you say at a wedding? | What would you say at a funeral?`
-Use questions that invite similar replies. Either question can go to the
-outsider. Each round uses a different pair, so include at least one per round.
+Use a single | between two different questions that invite similar replies.
+Either question can go to the outsider. Reversing the questions still counts
+as a duplicate pair. Include at least one unique pair per round. If the host
+skips seen questions, both questions must be new to everyone playing, so avoid
+reusing a question across pairs.
 
 ## Send a reply
 

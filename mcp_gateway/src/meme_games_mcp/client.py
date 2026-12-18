@@ -5,8 +5,9 @@ import httpx
 
 class GameAPIError(RuntimeError):
     def __init__(self, response: httpx.Response):
-        try: message = response.json().get('detail') or response.json().get('message')
-        except ValueError: message = response.text
+        try: body = response.json()
+        except ValueError: body = response.text
+        message = (body.get('detail') or body.get('message')) if isinstance(body, dict) else body
         super().__init__(message or f'Game API returned {response.status_code}')
         self.status_code = response.status_code
 
@@ -39,6 +40,10 @@ class GameClient:
 
     async def rules(self, game: str):
         return await self._post('/rules', {'game': game})
+
+    async def word_packs(self, operation: str, player_session: str, **fields):
+        data = {key: value for key, value in fields.items() if value is not None}
+        return await self._post(f'/word_packs/{operation}', {'player_session': player_session, **data})
 
     async def state(self, player_session: str, full: bool = False):
         return await self._post('/state', {'player_session': player_session, 'full': full})

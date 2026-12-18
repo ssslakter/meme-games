@@ -11,7 +11,8 @@ All games on the site should be consistent with each other, reuse shared ui elem
 ```sh
 pixi run app                          # serve on 0.0.0.0:8000
 pixi run app --host 127.0.0.1 --port 9000   # use this instead of hand-rolling uvicorn
-pixi run test                         # full suite (the task lives in the dev feature)
+pixi run test                         # web app suite (the task lives in the dev feature)
+(cd mcp_gateway && uv run --locked --group dev pytest -q)  # separate MCP gateway suite
 pixi run -e dev pytest tests/test_whoami.py::test_name -q   # one test
 DEV=TRUE pixi run app                 # autoreload on meme_games/**
 DB_PATH=/tmp/x.db pixi run app        # defaults to data/data.db; data_dir is its parent
@@ -37,6 +38,11 @@ wire a game in, and a new game touches all of them:
 
 `main.py` sorts each router so `/{lobby_id}` is matched last — otherwise
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
+
+Both the web editor and MCP use `WordPack.set_games` and `set_tags`. The app
+validates game IDs against `PACK_GAMES` and `apps/shared/rules.py` so the
+separately packaged MCP gateway can handle new games. Pack tools use an
+active player session independently of the current game's action adapter.
 
 Lobby ids are ASCII and at most 32 characters. One client IP may hold at most
 5 lobbies with nobody connected. `/metrics` skips session and user creation.
