@@ -48,16 +48,16 @@
 .mg-theme-preview-christmas { background: radial-gradient(circle at 20% 20%, #edfaff 0 2px, transparent 3px) 0 0 / 24px 24px, linear-gradient(140deg, #123f48, #062c35); border-top: 6px solid; border-image: repeating-linear-gradient(120deg, #faf4e9 0 8px, #b83d4a 8px 16px) 6; }
 .mg-theme-preview-christmas .mg-theme-preview-art { border: 1px solid #d3f4ff; background: linear-gradient(135deg, #f8fdffdd, #96d9edbb); box-shadow: 0 -3px 0 #fff; }
 .mg-theme-preview-christmas .mg-theme-preview-art::before { content: '❄'; color: #245c72; }
-.mg-theme-preview-sakura { background: radial-gradient(ellipse at 10% 70%, #f6a8c099, transparent 55%), #f8eaf0; }
-.mg-theme-preview-sakura::after { content: '✿'; position: absolute; top: -25px; right: 3%; color: #d78a9e80; font-size: 105px; }
-.mg-theme-preview-sakura .mg-theme-preview-art { border: 1px solid #be8391; border-radius: 16px 3px; background: #fff9f3; }
-.mg-theme-preview-sakura .mg-theme-preview-art::before { content: '桜'; color: #96384f; }
-.mg-theme-preview-autumn-grove { background: linear-gradient(0deg, #36291870, #36291810), url('/static/images/themes/autumn-forest.webp') center 55% / cover, #a56b31; }
-.mg-theme-preview-autumn-grove .mg-theme-preview-art { border: 1px solid #a87d45; background: #fff1d2e8; border-radius: 2px 12px; }
-.mg-theme-preview-autumn-grove .mg-theme-preview-art::before { content: '❧'; color: #9b5128; font-size: 35px; }
-.mg-theme-preview-deep-sea { background: radial-gradient(ellipse at 50% -50%, #46b9be90, transparent 75%), #05242f; }
-.mg-theme-preview-deep-sea .mg-theme-preview-art { inset: 15px calc(50% - 30px); border: 5px double #6baeb4; border-radius: 50%; background: #072d38; box-shadow: 0 0 20px #26ccbd35; }
-.mg-theme-preview-deep-sea .mg-theme-preview-art::before { content: '◉'; color: #81ded2; }
+.mg-theme-preview-sakura { background: linear-gradient(140deg, #f5ecc2, #f2729166); }
+.mg-theme-preview-sakura::after { content: '✿'; position: absolute; top: -25px; right: 3%; color: #f2729180; font-size: 105px; }
+.mg-theme-preview-sakura .mg-theme-preview-art { border: 1px solid #005b8d; border-radius: 12px; background: #fffaf0; }
+.mg-theme-preview-sakura .mg-theme-preview-art::before { content: '桜'; color: #091f44; }
+.mg-theme-preview-autumn-grove { background: url('/static/images/themes/autumn-grove.webp') center 62% / cover, #b4cdc2; }
+.mg-theme-preview-autumn-grove .mg-theme-preview-art { border: 1px solid #8f7a4a; background: #fcc79be8; border-radius: 12px; }
+.mg-theme-preview-autumn-grove .mg-theme-preview-art::before { content: '❧'; color: #653514; font-size: 35px; }
+.mg-theme-preview-deep-sea { background: linear-gradient(160deg, #ffffff, #96d1aa); }
+.mg-theme-preview-deep-sea .mg-theme-preview-art { border: 1px solid #7eb8b4; border-radius: 12px; background: linear-gradient(180deg, #fff, #d7efe4); box-shadow: inset 0 2px 0 #fff; }
+.mg-theme-preview-deep-sea .mg-theme-preview-art::before { content: '≈'; color: #0d7277; }
 .mg-theme-preview-evangelion { background: repeating-linear-gradient(60deg, #e98a21 0 8px, #1d1714 8px 16px) bottom / 100% 7px no-repeat, repeating-linear-gradient(0deg, transparent 0 10px, #e98a2115 10px 11px), #14191a; }
 .mg-theme-preview-evangelion .mg-theme-preview-art { border: 1px solid #ed8232; border-radius: 2px; background: #151718; box-shadow: 0 0 16px #f57e2325; }
 .mg-theme-preview-evangelion .mg-theme-preview-art::before { content: '00:59'; font: 23px monospace; color: #ff963a; }
@@ -203,7 +203,26 @@ html[data-theme-scene]:not([data-theme-scene='']) .mg-lobby-settings .uk-btn {
 
 .mg-live2d-companion.mg-companion-ready { opacity: 1; }
 .mg-live2d-companion canvas { display: block; width: 100%; height: 100%; }
+.mg-live2d-companion::before,
+.mg-live2d-companion::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 30%;
+  width: 15%;
+  height: 6.5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e25b78e6, #e25b7800 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+.mg-live2d-companion::before { left: 31%; }
+.mg-live2d-companion::after { right: 31%; }
+.mg-companion-blush::before,
+.mg-companion-blush::after { opacity: .9; }
 .mg-live2d-companion .mg-companion-dismiss {
+  z-index: 3;
   pointer-events: none;
   position: absolute;
   right: 8px;

@@ -44,7 +44,8 @@ by default; choose **Still** to stop decorative animation. The companion is the
 animated girl from the 404 page: she sits in the corner and follows the pointer.
 Use her close button to hide her until enabled again in Settings.
 
-The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
+The default look, before a theme is chosen, uses a quiet palette: ivory paper,
+cobalt buttons, and dark blue ink. The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
 components through `.mg-navbar`, `.mg-game-card`, `.mg-round-center`, `.mg-label`,
 and the existing color variables. These additional hooks control atmosphere and timers:
 

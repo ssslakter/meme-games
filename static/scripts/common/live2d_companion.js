@@ -10,7 +10,7 @@
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
   const REACTIONS = {
-    tap: { motion: 'hop', mouth: 1, form: .6, tilt: 12, ms: 700 },
+    tap: { motion: 'blush', mouth: .2, form: .5, tilt: 2, ms: 1100 },
     happy: { motion: 'hop', mouth: .7, form: 1, tilt: 8, ms: 800 },
     upset: { motion: 'shake', mouth: .15, form: -1, tilt: -14, ms: 700 },
     notice: { motion: 'hop', mouth: .35, form: .2, tilt: 6, ms: 500 },
@@ -118,14 +118,22 @@
   }
 
   function playReaction(kind, force = false) {
-    if (!model || !host || prefs().reduced) return;
+    if (!model || !host) return;
     const now = performance.now();
     if (!force && now - reactedAt < 1200) return;
-    reactedAt = now;
     const spec = REACTIONS[kind] || REACTIONS.notice;
-    reaction = { ...spec, until: now + spec.ms };
-    host.classList.remove('mg-companion-hop', 'mg-companion-shake');
+    const blush = spec.motion === 'blush';
+    if (!blush && prefs().reduced) return;
+    reactedAt = now;
+    reaction = blush && prefs().reduced ? null : { ...spec, until: now + spec.ms };
+    host.classList.remove('mg-companion-hop', 'mg-companion-shake', 'mg-companion-blush');
     void host.offsetWidth;
+    if (blush) {
+      host.classList.add('mg-companion-blush');
+      clearTimeout(playReaction.timer);
+      playReaction.timer = setTimeout(() => host?.classList.remove('mg-companion-blush'), spec.ms);
+      return;
+    }
     host.classList.add(spec.motion === 'shake' ? 'mg-companion-shake' : 'mg-companion-hop');
   }
 

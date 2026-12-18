@@ -6,12 +6,12 @@
   --mg-timer-heading: 'A MOMENT IN THE GROVE';
   --mg-timer-caption: 'LET THE LEAVES TAKE THEIR TIME';
   --mg-autumn-branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 150'%3E%3Cg fill='none' stroke='%23bd6c30' stroke-width='1.5'%3E%3Cpath d='M8 145Q64 81 153 13M51 99L24 45M81 70L82 26M103 54L148 65'/%3E%3C/g%3E%3Cg fill='%23b85c26'%3E%3Cpath d='M23 45Q-2 37 9 10Q35 16 23 45M51 99Q20 100 19 75Q45 62 51 99M82 26Q57 17 70 0Q91 5 82 26'/%3E%3C/g%3E%3Cg fill='%23d79d42'%3E%3Cpath d='M81 70Q43 68 51 39Q79 39 81 70M103 54Q104 19 134 22Q139 49 103 54M148 65Q161 35 170 51Q174 77 148 65M121 39Q134 11 156 14Q155 38 121 39'/%3E%3C/g%3E%3C/svg%3E");
-  --mg-autumn-amber: #c9761f;
-  --mg-autumn-rust: #9c3f22;
-  --mg-autumn-ochre: #d9a441;
-  --mg-autumn-olive: #5f6f38;
-  --mg-autumn-bark: #3a2618;
-  --mg-autumn-paper: #fbf2e2;
+  --mg-autumn-amber: #b2b73e;
+  --mg-autumn-rust: #653514;
+  --mg-autumn-ochre: #fcc79b;
+  --mg-autumn-olive: #b4cdc2;
+  --mg-autumn-bark: #653514;
+  --mg-autumn-paper: #f7efe4;
   --radius: .85rem;
   --mg-label-bg: var(--mg-autumn-paper);
   --mg-label-fg: var(--mg-autumn-bark);
@@ -20,52 +20,52 @@
 }
 
 .mg-label {
-  border-radius: 1.1rem .3rem 1.1rem .3rem !important;
-  box-shadow: 0 8px 20px rgba(58, 38, 24, .26) !important;
+  border-radius: .7rem !important;
+  box-shadow: 0 8px 20px #65351426 !important;
 }
 
 html:not(.dark) {
-  --destructive: 12 70% 36% !important;
-  --destructive-foreground: 0 0% 100% !important;
-  --background: 34 42% 86% !important;
-  --foreground: 24 48% 13% !important;
-  --card: 40 62% 96% !important;
-  --card-foreground: 24 48% 13% !important;
-  --popover: 40 62% 96% !important;
-  --popover-foreground: 24 48% 13% !important;
-  --primary: 20 74% 34% !important;
-  --primary-foreground: 40 70% 97% !important;
-  --secondary: 78 22% 78% !important;
-  --secondary-foreground: 82 30% 16% !important;
-  --muted: 36 28% 80% !important;
-  --muted-foreground: 26 32% 26% !important;
-  --accent: 36 70% 74% !important;
-  --accent-foreground: 25 48% 14% !important;
-  --border: 28 36% 52% !important;
-  --input: 28 36% 52% !important;
-  --ring: 20 74% 34% !important;
+  --destructive: 24 67% 24% !important;
+  --destructive-foreground: 27 90% 96% !important;
+  --background: 154 22% 82% !important;
+  --foreground: 24 67% 22% !important;
+  --card: 27 70% 94% !important;
+  --card-foreground: 24 67% 22% !important;
+  --popover: 27 70% 94% !important;
+  --popover-foreground: 24 67% 22% !important;
+  --primary: 24 67% 24% !important;
+  --primary-foreground: 27 90% 96% !important;
+  --secondary: 62 32% 78% !important;
+  --secondary-foreground: 24 67% 18% !important;
+  --muted: 154 16% 74% !important;
+  --muted-foreground: 24 30% 30% !important;
+  --accent: 62 49% 48% !important;
+  --accent-foreground: 27 90% 96% !important;
+  --border: 24 22% 48% !important;
+  --input: 24 22% 48% !important;
+  --ring: 24 67% 24% !important;
 }
 
 html.dark {
-  --destructive: 12 85% 75% !important;
-  --destructive-foreground: 25 30% 9% !important;
-  --background: 24 32% 8% !important;
-  --foreground: 36 52% 88% !important;
-  --card: 23 28% 12% !important;
-  --card-foreground: 36 52% 88% !important;
-  --popover: 23 28% 12% !important;
-  --popover-foreground: 36 52% 88% !important;
-  --primary: 29 82% 58% !important;
-  --primary-foreground: 24 32% 9% !important;
-  --secondary: 80 20% 22% !important;
-  --secondary-foreground: 70 30% 85% !important;
-  --muted: 23 22% 18% !important;
-  --muted-foreground: 34 30% 68% !important;
-  --accent: 20 48% 30% !important;
-  --accent-foreground: 36 52% 88% !important;
-  --border: 27 28% 34% !important;
-  --input: 27 28% 34% !important;
-  --ring: 29 82% 58% !important;
+  --destructive: 27 80% 72% !important;
+  --destructive-foreground: 24 40% 10% !important;
+  --background: 24 32% 10% !important;
+  --foreground: 27 70% 88% !important;
+  --card: 24 26% 14% !important;
+  --card-foreground: 27 70% 88% !important;
+  --popover: 24 26% 14% !important;
+  --popover-foreground: 27 70% 88% !important;
+  --primary: 27 72% 68% !important;
+  --primary-foreground: 24 40% 10% !important;
+  --secondary: 154 16% 22% !important;
+  --secondary-foreground: 27 50% 86% !important;
+  --muted: 24 18% 18% !important;
+  --muted-foreground: 27 24% 70% !important;
+  --accent: 62 28% 32% !important;
+  --accent-foreground: 27 70% 88% !important;
+  --border: 24 18% 30% !important;
+  --input: 24 18% 30% !important;
+  --ring: 27 72% 68% !important;
 }
 
 .mg-page { background: transparent !important; }
@@ -114,7 +114,7 @@ body {
 .mg-content-card > * {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--mg-autumn-amber) 34%, hsl(var(--border))) !important;
-  border-radius: 1.1rem .35rem 1.1rem .35rem !important;
+  border-radius: .9rem !important;
   background: hsl(var(--card)) !important;
   box-shadow: 0 9px 24px rgba(58, 38, 24, .16) !important;
 }
@@ -151,19 +151,22 @@ h1, h2, h3, h4, h5,
 }
 
 .uk-btn:not(.mg-theme-toggle) {
-  border-radius: .5rem !important;
-  border: 1px solid hsl(var(--border)) !important;
-  background: hsl(var(--card)) !important;
-  color: hsl(var(--foreground)) !important;
+  border-radius: .65rem !important;
+  border: 1px solid #8f7a4a !important;
+  background:
+    linear-gradient(135deg, #ffffffa0, transparent 45%),
+    linear-gradient(180deg, #fff8ee, #fcc79b) !important;
+  color: #653514 !important;
   font-family: inherit !important;
-  transition: transform .15s ease, box-shadow .15s ease;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #b4cdc280, 0 3px 7px #65351412 !important;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
 
 .uk-btn.uk-btn-primary {
-  border-color: var(--mg-autumn-rust) !important;
-  background: hsl(var(--primary)) !important;
-  color: hsl(var(--primary-foreground)) !important;
-  box-shadow: 0 4px 12px rgba(156, 63, 34, .3) !important;
+  border-color: #4a2610 !important;
+  background: linear-gradient(165deg, #7d4a28, #653514) !important;
+  color: #f7efe4 !important;
+  box-shadow: inset 0 1px 0 #fcc79b66, 0 4px 12px #65351433 !important;
 }
 
 .uk-btn.uk-btn-destructive {
@@ -333,7 +336,7 @@ h1, h2, h3, h4, h5,
 }
 
 .mg-toast {
-  border-radius: 1.1rem .35rem 1.1rem .35rem !important;
+  border-radius: .9rem !important;
   background: color-mix(in srgb, hsl(var(--card)) 96%, transparent) !important;
   box-shadow: 0 10px 26px rgba(58, 38, 24, .22) !important;
 }
@@ -392,29 +395,43 @@ summary:focus-visible {
 }
 
 body {
-  background-image: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-attachment: fixed !important;
+  background-color: hsl(var(--background)) !important;
+  background-image: none !important;
 }
 
-html.dark body {
-  background-image: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') !important;
-}
+html.dark body { background-image: none !important; }
 
 .mg-background {
-  background: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') center / cover !important;
+  background-color: hsl(var(--background)) !important;
+  background-image:
+    radial-gradient(ellipse at 16% 0, #fcc79b55, transparent 52%),
+    radial-gradient(ellipse at 84% 18%, #b2b73e28, transparent 46%) !important;
   filter: none !important;
 }
 
 html.dark .mg-background {
-  background: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') center / cover !important;
+  background-color: hsl(var(--background)) !important;
+  background-image:
+    radial-gradient(ellipse at 16% 0, #65351455, transparent 52%),
+    radial-gradient(ellipse at 84% 18%, #b2b73e22, transparent 46%) !important;
 }
+
+.mg-background::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: max(min(16rem, 36vh), 24vw);
+  background: url("/static/images/themes/autumn-grove.webp") center 62% / cover no-repeat;
+  opacity: .92;
+  pointer-events: none;
+}
+
+html.dark .mg-background::after { opacity: .55; }
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
 .mg-navbar {
-  border-bottom: 4px double #b9894d !important;
+  border-bottom: 4px double #b2b73e !important;
   background: linear-gradient(100deg, hsl(var(--card)), hsl(var(--card) / .95)), var(--mg-autumn-branch) right center / 100px no-repeat !important;
   box-shadow: 0 4px 0 #53301922, 0 10px 24px #29160e22 !important;
 }
@@ -431,9 +448,9 @@ html.dark .mg-background {
 
 :is(.mg-game-card, .mg-round-history, .mg-round-center, .mg-settings-panel, .mg-panel, .mg-settings-section, .mg-spectators, .mg-chat) {
   border: 1px solid hsl(var(--border)) !important;
-  border-radius: .2rem .2rem 1.15rem .2rem !important;
-  background: linear-gradient(120deg, hsl(var(--card)), hsl(var(--card) / .96)), repeating-linear-gradient(2deg, #794f1c0c 0 1px, transparent 1px 5px) !important;
-  box-shadow: inset 0 0 0 4px hsl(var(--card)), inset 0 0 0 5px #b9894d33, 0 8px 26px #2c160e26 !important;
+  border-radius: .9rem !important;
+  background: hsl(var(--card) / .96) !important;
+  box-shadow: 0 10px 28px #65351414, inset 0 1px 0 #ffffff60 !important;
 }
 
 .mg-game-card::after, .mg-settings-section::after { content: ''; }
@@ -445,18 +462,32 @@ html.dark .mg-background {
 }
 
 .uk-btn:not(.mg-theme-toggle) {
-  border-radius: .3rem .3rem .8rem .3rem !important;
-  background: linear-gradient(160deg, hsl(var(--card)), hsl(var(--secondary))) !important;
-  box-shadow: inset 0 1px 0 #ffffff66, 0 2px 0 #5e391733 !important;
+  border-radius: .65rem !important;
+  background:
+    linear-gradient(135deg, #ffffffa0, transparent 45%),
+    linear-gradient(180deg, #fff8ee, #fcc79b) !important;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #b4cdc280, 0 3px 7px #65351412 !important;
 }
 
 .uk-btn.uk-btn-primary {
-  background: linear-gradient(135deg, hsl(var(--primary)), color-mix(in srgb, hsl(var(--primary)) 82%, #47260f)) !important;
-  color: hsl(var(--primary-foreground)) !important;
-  box-shadow: inset 0 1px 0 #f6dbac55, 0 3px 0 #5e391766 !important;
+  background: linear-gradient(165deg, #7d4a28, #653514) !important;
+  color: #f7efe4 !important;
+  box-shadow: inset 0 1px 0 #fcc79b66, 0 4px 12px #65351433 !important;
 }
 
 .uk-btn.uk-btn-destructive { background: hsl(var(--card)) !important; }
+
+html.dark .uk-btn:not(.mg-theme-toggle) {
+  border-color: #b2b73e !important;
+  background: linear-gradient(180deg, #4a3424, #653514) !important;
+  color: #fcc79b !important;
+  box-shadow: inset 0 1px 0 #ffffff22, 0 3px 7px #0004 !important;
+}
+
+html.dark .uk-btn.uk-btn-primary {
+  background: linear-gradient(165deg, #fcc79b, #e0a56e) !important;
+  color: #3a2414 !important;
+}
 
 .mg-timer {
   width: min(100%, 22rem);
@@ -472,11 +503,11 @@ html.dark .mg-background {
   min-width: 0;
   padding: 1.15rem 2rem;
   overflow: hidden;
-  border: 1px solid #b58a54;
-  border-radius: .25rem .25rem 1.75rem .25rem;
-  background: linear-gradient(125deg, #fff8e9, #f1dfb8);
-  color: #69391c;
-  box-shadow: inset 0 0 0 5px #fff4dc, inset 0 0 0 6px #b58a5455, 0 5px 0 #6c461e33;
+  border: 1px solid #8f7a4a;
+  border-radius: .9rem;
+  background: linear-gradient(125deg, #fff8ee, #fcc79b);
+  color: #653514;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px #65351418;
   text-align: center;
 }
 
@@ -501,15 +532,15 @@ html.dark .mg-background {
   height: 1rem;
   margin: 0 .4rem;
   overflow: hidden;
-  background: #e0cc9e;
-  border-radius: 100% 0;
+  background: #b4cdc2;
+  border-radius: 1rem;
   box-shadow: inset 0 1px 3px #6c461e33;
 }
 
 .mg-art-progress {
   width: 100%;
   height: 100%;
-  background: repeating-linear-gradient(130deg, #ab4f25 0 11px, #d38a35 11px 22px, #bba044 22px 33px);
+  background: linear-gradient(90deg, #b2b73e, #653514);
   border-radius: inherit;
   transition: width .2s linear;
 }

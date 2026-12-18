@@ -45,7 +45,7 @@ const renderers = {
     if (!Number.isFinite(diff)) return;
     const remaining = Math.max(0, diff);
     const ratio = Number.isFinite(duration) && duration > 0 ? Math.min(1, remaining / duration) : 0;
-    el.style.setProperty('--mg-timer-remaining', ratio.toFixed(5));
+    (el.querySelector('.mg-visual-timer') || el).style.setProperty('--mg-timer-remaining', ratio.toFixed(5));
 
     const fg    = htmx.find(el, '[ring-fg]');
     const C     = parseFloat(fg.getAttribute('stroke-dasharray'));
@@ -67,6 +67,8 @@ const renderers = {
 
     const urgent = String(remaining <= 10000);
     if (el.dataset.urgent !== urgent) el.dataset.urgent = urgent;
+    const alert = String(ratio > 0 && ratio <= .12 && el.dataset.paused !== 'true');
+    if (el.dataset.timerAlert !== alert) el.dataset.timerAlert = alert;
     if (!usesDigitalTimer(el)) return;
 
     const ticks = Math.ceil(remaining / 10);

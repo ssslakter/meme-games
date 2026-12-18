@@ -839,3 +839,80 @@ select.uk-select:disabled { cursor: not-allowed; }
   }
   select.uk-select:not([multiple]):not([size]) option:disabled { color: hsl(var(--muted-foreground)); cursor: default; }
 }
+
+html:not(.dark):not(:has(#custom-css)) {
+  --background: 40 42% 93% !important;
+  --foreground: 205 63% 16% !important;
+  --card: 40 48% 97% !important;
+  --card-foreground: 205 63% 16% !important;
+  --popover: 40 48% 97% !important;
+  --popover-foreground: 205 63% 16% !important;
+  --primary: 140 32% 62% !important;
+  --primary-foreground: 205 63% 14% !important;
+  --secondary: 73 8% 86% !important;
+  --secondary-foreground: 205 40% 18% !important;
+  --muted: 40 16% 88% !important;
+  --muted-foreground: 205 14% 32% !important;
+  --accent: 140 24% 78% !important;
+  --accent-foreground: 205 40% 16% !important;
+  --border: 40 16% 74% !important;
+  --input: 40 16% 74% !important;
+  --ring: 140 28% 36% !important;
+  --destructive: 358 72% 44% !important;
+  --destructive-foreground: 0 0% 100% !important;
+}
+
+html.dark:not(:has(#custom-css)) {
+  --background: 205 42% 11% !important;
+  --foreground: 40 48% 90% !important;
+  --card: 205 32% 15% !important;
+  --card-foreground: 40 48% 90% !important;
+  --popover: 205 32% 15% !important;
+  --popover-foreground: 40 48% 90% !important;
+  --primary: 140 32% 68% !important;
+  --primary-foreground: 205 42% 12% !important;
+  --secondary: 205 16% 22% !important;
+  --secondary-foreground: 40 40% 88% !important;
+  --muted: 205 14% 18% !important;
+  --muted-foreground: 40 16% 72% !important;
+  --accent: 140 18% 28% !important;
+  --accent-foreground: 40 40% 90% !important;
+  --border: 205 14% 28% !important;
+  --input: 205 14% 28% !important;
+  --ring: 140 32% 68% !important;
+  --destructive: 358 70% 68% !important;
+  --destructive-foreground: 205 42% 10% !important;
+}
+
+html:not(:has(#custom-css)) body {
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+html:not(:has(#custom-css)) .uk-btn:not(.mg-theme-toggle) {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: .65rem !important;
+  background:
+    linear-gradient(135deg, #ffffffaa, transparent 45%),
+    linear-gradient(180deg, hsl(var(--card)), #ebd3a2) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: inset 0 2px 0 #fff, 0 3px 7px #12354e14 !important;
+}
+
+html:not(:has(#custom-css)) .uk-btn.uk-btn-primary {
+  border-color: #6eab86 !important;
+  background: linear-gradient(165deg, #c5ead4, #96d1aa) !important;
+  color: #12354e !important;
+  box-shadow: inset 0 1px 0 #fff8, 0 4px 12px #12354e16 !important;
+}
+
+html.dark:not(:has(#custom-css)) .uk-btn:not(.mg-theme-toggle) {
+  background: linear-gradient(180deg, #1c3d52, #12354e) !important;
+  color: #ebd3a2 !important;
+  box-shadow: inset 0 1px 0 #ffffff18, 0 3px 7px #0004 !important;
+}
+
+html.dark:not(:has(#custom-css)) .uk-btn.uk-btn-primary {
+  background: linear-gradient(165deg, #c5ead4, #96d1aa) !important;
+  color: #12354e !important;
+}
