@@ -9,12 +9,21 @@
   ];
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+  const REACTIONS = {
+    tap: { motion: 'hop', mouth: 1, form: .6, tilt: 12, ms: 700 },
+    happy: { motion: 'hop', mouth: .7, form: 1, tilt: 8, ms: 800 },
+    upset: { motion: 'shake', mouth: .15, form: -1, tilt: -14, ms: 700 },
+    notice: { motion: 'hop', mouth: .35, form: .2, tilt: 6, ms: 500 },
+  };
   let host;
   let canvas;
   let model;
   let loading = null;
   let visible = false;
   let generation = 0;
+  let reaction = null;
+  let reactedAt = 0;
+  let params = null;
 
   function pageName() {
     return document.querySelector('.mg-page')?.dataset.page || '';
@@ -63,8 +72,8 @@
   }
 
   function boxSize() {
-    const width = host?.clientWidth || 180;
-    const height = host?.clientHeight || 240;
+    const width = host?.clientWidth || 300;
+    const height = host?.clientHeight || 400;
     return { width, height };
   }
 
@@ -81,8 +90,106 @@
   }
 
   function lookAtPointer() {
-    if (!model || prefs().reduced) return;
-    model.focus(pointer.x, pointer.y);
+    if (!model || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const faceX = rect.left + rect.width * .5;
+    const faceY = rect.top + rect.height * .28;
+    const dx = pointer.x - faceX;
+    const dy = faceY - pointer.y;
+    const distance = Math.hypot(dx, dy);
+    const reach = Math.min(1, Math.max(0, distance - 24) / 280);
+    const angle = Math.atan2(dy, dx);
+    model.internalModel.focusController.focus(Math.cos(angle) * reach, Math.sin(angle) * reach);
+  }
+
+  function bindParams() {
+    const core = model?.internalModel?.coreModel;
+    if (!core?.getParamIndex) return;
+    const index = name => {
+      const value = core.getParamIndex(name);
+      return value >= 0 ? value : null;
+    };
+    params = {
+      mouth: index('PARAM_MOUTH_OPEN_Y'),
+      form: index('PARAM_MOUTH_FORM'),
+      tilt: index('PARAM_ANGLE_Z'),
+    };
+  }
+
+  function playReaction(kind, force = false) {
+    if (!model || !host || prefs().reduced) return;
+    const now = performance.now();
+    if (!force && now - reactedAt < 1200) return;
+    reactedAt = now;
+    const spec = REACTIONS[kind] || REACTIONS.notice;
+    reaction = { ...spec, until: now + spec.ms };
+    host.classList.remove('mg-companion-hop', 'mg-companion-shake');
+    void host.offsetWidth;
+    host.classList.add(spec.motion === 'shake' ? 'mg-companion-shake' : 'mg-companion-hop');
+  }
+
+  function applyReaction() {
+    if (!reaction || !model) return;
+    const now = performance.now();
+    if (now >= reaction.until) {
+      reaction = null;
+      return;
+    }
+    const wave = Math.sin((1 - (reaction.until - now) / reaction.ms) * Math.PI);
+    const core = model.internalModel.coreModel;
+    if (params?.mouth != null) core.addToParamFloat(params.mouth, reaction.mouth * wave);
+    if (params?.form != null) core.addToParamFloat(params.form, reaction.form * wave);
+    if (params?.tilt != null) core.addToParamFloat(params.tilt, reaction.tilt * wave);
+  }
+
+  function reactToNode(node) {
+    if (!node || node.nodeType !== 1 || node.closest?.('.mg-live2d-companion')) return;
+    const score = node.matches?.('[data-ui="score-change"]') ? node : node.querySelector?.('[data-ui="score-change"]');
+    if (score?.dataset.sign === 'positive') return playReaction('happy');
+    if (score?.dataset.sign === 'negative') return playReaction('upset');
+    const guessed = node.matches?.('[data-result="guessed"]') || node.querySelector?.('[data-result="guessed"]');
+    if (guessed) return playReaction('happy');
+    const skipped = node.matches?.('[data-result="skipped"]') || node.querySelector?.('[data-result="skipped"]');
+    if (skipped) return playReaction('upset');
+    const toast = node.matches?.('.mg-toast') ? node : node.querySelector?.('.mg-toast');
+    if (toast) {
+      const kind = toast.dataset.kind || toast.className;
+      if (kind.includes('error') || kind.includes('warning')) return playReaction('upset');
+      if (kind.includes('success')) return playReaction('happy');
+      return playReaction('notice');
+    }
+    if (node.matches?.('[data-ui="codenames-log-line"], [data-ui="chat-line"]') || node.querySelector?.('[data-ui="codenames-log-line"], [data-ui="chat-line"]')) {
+      playReaction('notice');
+    }
+  }
+
+  function watchGame() {
+    const observer = new MutationObserver(records => {
+      if (!visible || !model) return;
+      for (const record of records) {
+        if (record.type === 'attributes') {
+          const el = record.target;
+          if (el.matches?.('[data-urgent="true"]')) playReaction('upset');
+          else if (record.attributeName === 'data-phase') playReaction('notice');
+          else if (record.attributeName === 'class' && el.classList?.contains('mg-hive-match')) playReaction('happy');
+          continue;
+        }
+        record.addedNodes.forEach(reactToNode);
+      }
+    });
+    const start = () => {
+      if (!document.body || start.started) return;
+      start.started = true;
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-urgent', 'data-phase', 'class'],
+      });
+    };
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
   }
 
   function destroyApp() {
@@ -91,6 +198,8 @@
     }
     window.companionApp = null;
     model = null;
+    params = null;
+    reaction = null;
   }
 
   function hide() {
@@ -115,7 +224,14 @@
     dismiss.textContent = '×';
     dismiss.title = 'Hide companion (enable again in Settings)';
     dismiss.setAttribute('aria-label', dismiss.title);
-    dismiss.addEventListener('click', () => window.setThemePreference?.('companion', false));
+    dismiss.addEventListener('click', event => {
+      event.stopPropagation();
+      window.setThemePreference?.('companion', false);
+    });
+    host.addEventListener('click', event => {
+      if (event.target === dismiss) return;
+      playReaction('tap', true);
+    });
     host.append(canvas, dismiss);
     document.documentElement.append(host);
   }
@@ -155,6 +271,8 @@
         model = loaded;
         model.anchor.set(.5, 1);
         model.interactive = false;
+        bindParams();
+        model.internalModel.on('beforeModelUpdate', applyReaction);
         window.companionApp.stage.addChild(model);
         fitModel();
         lookAtPointer();
@@ -188,5 +306,6 @@
   window.addEventListener('resize', () => { if (visible) fitModel(); }, { passive: true });
   window.addEventListener('pageshow', sync);
   motionQuery.addEventListener('change', lookAtPointer);
+  watchGame();
   if (document.readyState !== 'loading') sync();
 })();

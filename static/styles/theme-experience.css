@@ -192,10 +192,11 @@ html[data-theme-scene]:not([data-theme-scene='']) .mg-lobby-settings .uk-btn {
   z-index: 45;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(4px, env(safe-area-inset-bottom));
-  width: 180px;
-  height: 240px;
+  width: 300px;
+  height: 400px;
   overflow: hidden;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   opacity: 0;
   transition: opacity .4s;
 }
@@ -203,10 +204,10 @@ html[data-theme-scene]:not([data-theme-scene='']) .mg-lobby-settings .uk-btn {
 .mg-live2d-companion.mg-companion-ready { opacity: 1; }
 .mg-live2d-companion canvas { display: block; width: 100%; height: 100%; }
 .mg-live2d-companion .mg-companion-dismiss {
-  pointer-events: auto;
+  pointer-events: none;
   position: absolute;
-  right: 4px;
-  top: 8px;
+  right: 8px;
+  top: 10px;
   width: 28px;
   height: 28px;
   border: 1px solid hsl(var(--border));
@@ -215,6 +216,24 @@ html[data-theme-scene]:not([data-theme-scene='']) .mg-lobby-settings .uk-btn {
   color: hsl(var(--card-foreground));
   font: 20px/1 system-ui;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.mg-live2d-companion:hover .mg-companion-dismiss,
+.mg-live2d-companion:focus-within .mg-companion-dismiss {
+  pointer-events: auto;
+  opacity: 1;
+}
+.mg-companion-hop { animation: mg-companion-hop .55s ease; }
+.mg-companion-shake { animation: mg-companion-shake .5s ease; }
+@keyframes mg-companion-hop {
+  30% { transform: translateY(-22px) rotate(-4deg); }
+  65% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes mg-companion-shake {
+  20% { transform: translateX(-10px) rotate(-3deg); }
+  45% { transform: translateX(10px) rotate(3deg); }
+  70% { transform: translateX(-6px); }
 }
 
 html[data-theme-timers='false'] .mg-timer-circle { display: block !important; }
@@ -225,7 +244,7 @@ html[data-theme-motion='reduced'] .mg-page *:not([data-commit])::after { animati
 
 @media (max-width: 640px) {
   .mg-theme-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mg-live2d-companion { width: 120px; height: 160px; bottom: max(64px, env(safe-area-inset-bottom)); }
+  .mg-live2d-companion { width: 190px; height: 250px; bottom: max(64px, env(safe-area-inset-bottom)); }
   .mg-theme-preview-art { inset-inline: 20%; }
   .mg-theme-choice-label { padding: .65rem; }
 }
