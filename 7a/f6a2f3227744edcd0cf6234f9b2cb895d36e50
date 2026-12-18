@@ -1,0 +1,97 @@
+static/images/themes/warning-triangle.svg
+  s_5bb803adc1f7db::t_8989c126de16a0 1-5
+static/styles/themes/evangelion.css
+  s_5bb803adc1f7db::t_c6f66fe140ba4a 265,268-269,271,274
+  s_5bb803adc1f7db::t_08c11f8c069518 266-267,270,272-273
+  s_5bb803adc1f7db::t_6000cd15a1cb9c 203-205,208-209,220
+  s_5bb803adc1f7db::t_e1d5fa5ae8c235 198
+  s_5bb803adc1f7db::t_10f523b8ae3651 241
+  s_5bb803adc1f7db::t_5e1aabd74d6c7c 279
+  s_5bb803adc1f7db::t_ac997102c2c3b2 264
+static/styles/theme-experience.css
+  s_5bb803adc1f7db::t_032cc7779b9ae6 51-60
+  s_5bb803adc1f7db::t_198bf650454562 206-210,212-223,225
+  s_5bb803adc1f7db::t_b39610ed2e228d 211
+static/styles/themes/sakura.css
+  s_5bb803adc1f7db::t_29edb914e0e1c6 153-158,160,165-168
+  s_5bb803adc1f7db::t_0966cb85f6a382 127
+  s_5bb803adc1f7db::t_ae1caee3d2ed1d 23-41
+  s_5bb803adc1f7db::t_b573eac2d75f36 175-186
+  s_5bb803adc1f7db::t_ca44217c15fbdf 203
+  s_5bb803adc1f7db::t_397fdbbbc4bc91 18-19
+  s_5bb803adc1f7db::t_791daeca625ece 138,141
+  s_5bb803adc1f7db::t_504885453a2d22 144
+  s_5bb803adc1f7db::t_9f781bfe3d8797 224
+  s_5bb803adc1f7db::t_5d26c9bd38e936 253,256-258
+  s_5bb803adc1f7db::t_a5fc410338a78d 5-9
+  s_5bb803adc1f7db::t_ef863b3f1fca56 268-270
+  s_5bb803adc1f7db::t_4dba88b901e200 45-63
+  s_5bb803adc1f7db::t_4f60c10cbcf253 277
+  s_5bb803adc1f7db::t_d11ba20ecc270d 236,238,240
+  s_5bb803adc1f7db::t_01fc57f95c6b6c 205-207
+  s_5bb803adc1f7db::t_6d84dbe4f593fa 116,118
+  s_5bb803adc1f7db::t_fc3e63805e7e15 194,197
+  s_5bb803adc1f7db::t_b7e523f0bfd47f 77-79
+  s_5bb803adc1f7db::t_bf1f25fdb58e75 187
+  s_5bb803adc1f7db::t_2f4b4a7ab3089b 200
+static/images/themes/README.md
+  s_5bb803adc1f7db::t_4c52dcfdc22fae 3-6,11
+static/styles/themes/autumn-grove.css
+  s_5bb803adc1f7db::t_11bdce63143e34 28-46
+  s_5bb803adc1f7db::t_393b40385eaf50 506-510
+  s_5bb803adc1f7db::t_8f62db8f88af93 339
+  s_5bb803adc1f7db::t_f435271e7e9f15 535-536
+  s_5bb803adc1f7db::t_7ddd084736ab0f 480-491
+  s_5bb803adc1f7db::t_47fa41244bcf60 154-159,161-162,166-169
+  s_5bb803adc1f7db::t_a8b04e051fc596 465-469,473-475
+  s_5bb803adc1f7db::t_ccb8779bcb2634 23-24
+  s_5bb803adc1f7db::t_dae993adf58091 50-68
+  s_5bb803adc1f7db::t_1039b99b5a03a3 434
+  s_5bb803adc1f7db::t_ec5ef0c46f8b03 543
+  s_5bb803adc1f7db::t_d6e311541d619a 398-399,402,405-408,413-416,419-429
+  s_5bb803adc1f7db::t_52dc92f780006e 117
+  s_5bb803adc1f7db::t_e846530c9aa6ef 9-14
+  s_5bb803adc1f7db::t_f4be74f31175e0 451-453
+  s_5bb803adc1f7db::t_f289f3e077b2bc 430
+static/scripts/common/live2d_companion.js
+  s_5bb803adc1f7db::t_c90565a28b71b5 121,125-129,131-136
+  s_5bb803adc1f7db::t_20da17ef544c6a 13
+static/styles/themes/deep-sea.css
+  s_5bb803adc1f7db::t_1fbc1377ec55b8 49-67
+  s_5bb803adc1f7db::t_d25a25e6941660 499-501,504,508,511-516,520-523,526-530,532-534
+  s_5bb803adc1f7db::t_8cccc2482fb1b6 1,6-14
+  s_5bb803adc1f7db::t_506acd15e3d4ea 402,404-406,411-412,415-426,430-432,436-444,448-451
+  s_5bb803adc1f7db::t_46bd6e8ad3260f 244-245
+  s_5bb803adc1f7db::t_831de625fcfb33 22-23
+  s_5bb803adc1f7db::t_8a8c7d5439f4ec 27,29-45
+  s_5bb803adc1f7db::t_94658ba056c0e2 178
+  s_5bb803adc1f7db::t_61e65cce07773d 217
+  s_5bb803adc1f7db::t_d90e9f96c89eb0 290,300
+  s_5bb803adc1f7db::t_506f22c8c371e8 463-469,473-488
+static/styles/app.css
+  s_5bb803adc1f7db::t_19d6630bad866a 842-918
+AGENTS.md
+  s_5bb803adc1f7db::t_118137cc95c00e 103-105
+README.md
+  s_5bb803adc1f7db::t_6a59a1454258d2 47-48
+static/scripts/common/timer.js
+  s_5bb803adc1f7db::t_c5378f04f419da 48
+  s_5bb803adc1f7db::t_71280d564955cf 71
+  s_5bb803adc1f7db::t_a6a4c2bdc35d94 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7af6a2f3227744edcd0cf6234f9b2cb895d36e50",
+  "prompts": {},
+  "sessions": {
+    "s_5bb803adc1f7db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8f8651c9-1fff-4f87-8934-bfdbc1ce3041",
+        "model": "headless"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
