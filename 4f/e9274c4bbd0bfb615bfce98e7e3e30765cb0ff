@@ -1,0 +1,49 @@
+meme_games/apps/user/components/general.py
+  s_5bb803adc1f7db::t_6aaba33d997df9 149
+static/styles/theme-experience.css
+  s_5bb803adc1f7db::t_ac32b9d72a02a6 190,193-194,198-216,224
+  s_5bb803adc1f7db::t_c5bfd48b163ed7 195-197
+  s_5bb803adc1f7db::t_07a391d1a9abcb 37
+  s_5bb803adc1f7db::t_136a8544f7df58 228
+static/styles/themes/sakura.css
+  s_5bb803adc1f7db::t_7cccd7a544f7fc 84,96,99,102,112
+static/scripts/common/theme_effects.js
+  s_5bb803adc1f7db::t_eb5b4d9c1c32dd 136,142-146,152,155
+  s_5bb803adc1f7db::t_eadb4cab1d467e 273,276-286,288
+  s_5bb803adc1f7db::t_a2eca4b599e2c7 5
+  s_5bb803adc1f7db::t_87372dfba039fa 10-12,34
+  s_5bb803adc1f7db::t_49c1092c148adf 47-48,52-53
+  s_5bb803adc1f7db::t_cce8e0d6e03a20 316
+  s_5bb803adc1f7db::t_0488ef5251d7b5 326-330
+  s_5bb803adc1f7db::t_c1125e81171585 45
+AGENTS.md
+  s_5bb803adc1f7db::t_b56fa927cbacd1 97-100
+static/images/themes/README.md
+  s_5bb803adc1f7db::t_69e4cd41722c0a 3,11-12
+static/styles/themes/christmas.css
+  s_5bb803adc1f7db::t_49ccdae7f41f9d 74,84
+static/scripts/common/live2d_companion.js
+  s_5bb803adc1f7db::t_cbe8b080cea711 1,3-9,11-16,18-22,28,36-38,43-64,71-72,74-78,81-89,91-96,98-102,121-123,127-131,133-135,137,139-140,143-148,152-154,156-162,164-189,191-192
+  s_5bb803adc1f7db::t_6907fc1b2b8949 2,10,17,23-27,29-35,39-42,97,103-120,124-126,132,136,149-151,155,163,190
+  s_5bb803adc1f7db::t_82de9379685746 65-70,73,79-80
+  s_5bb803adc1f7db::t_7ff0c1a97a4666 138,141-142
+  s_5bb803adc1f7db::t_d59c2cc670c22c 90
+README.md
+  s_5bb803adc1f7db::t_4ae1bf9206fcce 41,43-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4fe9274c4bbd0bfb615bfce98e7e3e30765cb0ff",
+  "prompts": {},
+  "sessions": {
+    "s_5bb803adc1f7db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8f8651c9-1fff-4f87-8934-bfdbc1ce3041",
+        "model": "headless"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
