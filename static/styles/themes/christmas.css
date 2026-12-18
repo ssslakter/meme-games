@@ -71,7 +71,7 @@ body {
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
-[data-page="home"] .mg-background::after {
+.mg-background::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -81,7 +81,7 @@ body {
   pointer-events: none;
 }
 
-html.dark [data-page="home"] .mg-background::after { opacity: .58; }
+html.dark .mg-background::after { opacity: .58; }
 
 .mg-navbar {
   border: 0 !important;

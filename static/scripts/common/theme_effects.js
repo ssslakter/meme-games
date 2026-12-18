@@ -2,12 +2,14 @@
   const KEY = 'meme-games.theme-preferences';
   const root = document.documentElement;
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-  const defaults = { effects: true, interactive: true, mascot: true, timers: true, motion: 'system', density: 60 };
+  const defaults = { effects: true, interactive: true, companion: true, timers: true, motion: 'system', density: 60 };
   const scenes = new Set(['christmas', 'sakura', 'autumn-grove', 'deep-sea', 'retro', 'evangelion']);
   let preferences;
 
   try {
-    preferences = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    const stored = JSON.parse(localStorage.getItem(KEY) || '{}');
+    preferences = { ...defaults, ...stored };
+    if (stored.companion === undefined && stored.mascot !== undefined) preferences.companion = stored.mascot;
   } catch {
     preferences = { ...defaults };
   }
@@ -15,24 +17,21 @@
   let scene = '';
   let canvas;
   let context;
-  let mascot;
   let frame = 0;
   let previous = 0;
   let width = 0;
   let height = 0;
   let particles = [];
-  let sparks = [];
   let reduced = false;
   let color = '';
   let speed = 1;
   let density = 60;
   let particleDensity = 0;
   let opacity = .8;
-  let messageTimeout;
   const pointer = { x: -1000, y: -1000 };
 
   function loadControls() {
-    for (const key of ['effects', 'interactive', 'mascot', 'timers']) {
+    for (const key of ['effects', 'interactive', 'companion', 'timers']) {
       const input = document.getElementById(`theme-${key}`);
       if (input) input.checked = preferences[key] !== false;
     }
@@ -43,18 +42,17 @@
     if (amount) amount.value = preferences.density;
   }
 
-  function makeParticle(index, burst = false) {
+  function makeParticle(index) {
     return {
-      x: burst ? width - 80 : Math.random() * width,
-      y: burst ? height - 130 : Math.random() * height,
+      x: Math.random() * width,
+      y: Math.random() * height,
       size: (scene === 'christmas' ? 1.2 : 3) + Math.random() * (scene === 'deep-sea' ? 5 : 6),
       phase: Math.random() * Math.PI * 2,
       rotation: Math.random() * Math.PI * 2,
-      drift: burst ? (Math.random() - .5) * 200 : 6 + Math.random() * 16,
-      velocity: burst ? -100 - Math.random() * 160 : 10 + Math.random() * 18,
+      drift: 6 + Math.random() * 16,
+      velocity: 10 + Math.random() * 18,
       alpha: .25 + Math.random() * .55,
       alternate: index % 3,
-      life: burst ? 2 : Infinity,
     };
   }
 
@@ -135,31 +133,26 @@
     }
   }
 
-  function drawParticle(particle, elapsed, burst = false) {
+  function drawParticle(particle, elapsed) {
     const p = particle;
     if (elapsed) {
       p.phase += elapsed * .7;
       p.rotation += elapsed * .28;
       p.x += (p.drift + Math.sin(p.phase) * 12) * elapsed * speed;
-      p.y += p.velocity * elapsed * speed * (scene === 'deep-sea' && !burst ? -1 : 1);
+      p.y += p.velocity * elapsed * speed * (scene === 'deep-sea' ? -1 : 1);
 
-      if (burst) {
-        p.velocity += elapsed * 100;
-        p.life -= elapsed;
-      } else {
-        if (p.y > height + 20) p.y = -20;
-        if (p.y < -20) p.y = height + 20;
-        if (p.x > width + 20) p.x = -20;
-      }
+      if (p.y > height + 20) p.y = -20;
+      if (p.y < -20) p.y = height + 20;
+      if (p.x > width + 20) p.x = -20;
     }
 
     context.save();
     context.translate(p.x, p.y);
     context.rotate(p.rotation);
-    context.globalAlpha = p.alpha * (burst ? Math.min(1, p.life) : 1);
+    context.globalAlpha = p.alpha;
     context.fillStyle = color || ({ christmas: '#e5f7ff', sakura: '#df8ba4', 'autumn-grove': ['#bb5824', '#d99932', '#b63e32'][p.alternate], 'deep-sea': '#61cacc', retro: '#e6c574' }[scene]);
 
-    if (scene === 'christmas' || burst) {
+    if (scene === 'christmas') {
       const radius = p.size + 1;
       context.drawImage(snowflake, -radius, -radius, 2 * radius, 2 * radius);
     } else if (scene === 'sakura') {
@@ -209,8 +202,6 @@
     context.clearRect(0, 0, width, height);
     if (scene === 'evangelion') drawHexagons();
     else particles.forEach(particle => drawParticle(particle, elapsed));
-    sparks.forEach(particle => drawParticle(particle, elapsed, true));
-    sparks = sparks.filter(particle => particle.life > 0);
   }
 
   function animate(now) {
@@ -231,59 +222,6 @@
     frame = 0;
     previous = performance.now();
     if (canvas?.isConnected && !reduced && !document.hidden) frame = requestAnimationFrame(animate);
-  }
-
-  function syncMascot() {
-    if (scene !== 'christmas' || preferences.mascot === false) {
-      mascot?.remove();
-      mascot = null;
-      return;
-    }
-
-    if (mascot?.isConnected) return;
-    mascot = document.createElement('aside');
-    mascot.className = 'mg-theme-mascot';
-    mascot.setAttribute('aria-label', 'Christmas companion');
-    const message = document.createElement('span');
-    message.className = 'mg-mascot-message';
-    message.setAttribute('role', 'status');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mg-mascot-button';
-    button.setAttribute('aria-label', 'Celebrate with the Christmas companion');
-    const image = document.createElement('img');
-    image.src = '/static/images/themes/christmas-mascot.webp';
-    image.alt = '';
-    image.width = 120;
-    image.height = 144;
-    image.draggable = false;
-    button.append(image);
-
-    button.addEventListener('click', () => {
-      message.textContent = 'Padoru, padoru!';
-      mascot.classList.remove('mg-mascot-cheer');
-      void mascot.offsetWidth;
-      mascot.classList.add('mg-mascot-cheer');
-      clearTimeout(messageTimeout);
-      messageTimeout = setTimeout(() => { message.textContent = ''; }, 2500);
-      if (canvas && !reduced) sparks.push(...Array.from({ length: 24 }, (_, index) => makeParticle(index, true)));
-    });
-
-    const dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.className = 'mg-mascot-dismiss';
-    dismiss.textContent = '×';
-    dismiss.title = 'Hide companion (enable again in Settings)';
-    dismiss.setAttribute('aria-label', dismiss.title);
-    dismiss.addEventListener('click', () => {
-      preferences.mascot = false;
-      localStorage.setItem(KEY, JSON.stringify(preferences));
-      refresh();
-      loadControls();
-    });
-
-    mascot.append(message, button, dismiss);
-    document.body.append(mascot);
   }
 
   function refresh() {
@@ -327,17 +265,27 @@
       }
 
       canvas.style.opacity = opacity;
-      if (changed) sparks = [];
       if (created || changed || particleDensity !== density || width !== innerWidth || height !== innerHeight) resize();
       else draw(0);
     }
 
-    syncMascot();
     start();
+    document.dispatchEvent(new CustomEvent('theme:preferences', { detail: { ...preferences, reduced } }));
   }
 
+  window.themePreferences = function () {
+    return { ...preferences, reduced };
+  };
+
+  window.setThemePreference = function (key, value) {
+    preferences[key] = value;
+    localStorage.setItem(KEY, JSON.stringify(preferences));
+    refresh();
+    loadControls();
+  };
+
   window.saveThemePreferences = function () {
-    for (const key of ['effects', 'interactive', 'mascot', 'timers']) {
+    for (const key of ['effects', 'interactive', 'companion', 'timers']) {
       const input = document.getElementById(`theme-${key}`);
       if (input) preferences[key] = input.checked;
     }
@@ -365,7 +313,7 @@
   document.addEventListener('theme:changed', refresh);
   document.addEventListener('DOMContentLoaded', () => { refresh(); loadControls(); });
   document.addEventListener('htmx:afterSettle', () => {
-    if (canvas && !canvas.isConnected || mascot && !mascot.isConnected) refresh();
+    if (canvas && !canvas.isConnected) refresh();
     if (document.getElementById('theme-effects')) loadControls();
   });
   document.addEventListener('visibilitychange', start);
@@ -375,8 +323,11 @@
   motionQuery.addEventListener('change', refresh);
   window.addEventListener('storage', event => {
     if (event.key === KEY) {
-      try { preferences = { ...defaults, ...JSON.parse(event.newValue || '{}') }; }
-      catch { preferences = { ...defaults }; }
+      try {
+        const stored = JSON.parse(event.newValue || '{}');
+        preferences = { ...defaults, ...stored };
+        if (stored.companion === undefined && stored.mascot !== undefined) preferences.companion = stored.mascot;
+      } catch { preferences = { ...defaults }; }
       refresh();
       loadControls();
     }

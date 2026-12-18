@@ -81,7 +81,7 @@ body {
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
-[data-page="home"] .mg-background::before {
+.mg-background::before {
   content: "";
   position: absolute;
   inset: 3rem auto auto 0;
@@ -93,13 +93,13 @@ body {
   pointer-events: none;
 }
 
-html.dark [data-page="home"] .mg-background::before { opacity: .56; }
+html.dark .mg-background::before { opacity: .56; }
 
 @media (max-width: 50rem) {
-  [data-page="home"] .mg-background::before { mask-image: linear-gradient(#000 30%, transparent 85%); }
+  .mg-background::before { mask-image: linear-gradient(#000 30%, transparent 85%); }
 }
 
-[data-page="home"] .mg-background::after {
+.mg-background::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -109,7 +109,7 @@ html.dark [data-page="home"] .mg-background::before { opacity: .56; }
   pointer-events: none;
 }
 
-html.dark [data-page="home"] .mg-background::after { opacity: .46; }
+html.dark .mg-background::after { opacity: .46; }
 
 .mg-navbar {
   border: 0 !important;

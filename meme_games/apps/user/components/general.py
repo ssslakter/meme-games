@@ -146,7 +146,7 @@ def ThemeEffectSettings() -> FT:
     options = (
         ('effects', 'Background effects', 'Snow, petals, leaves, bubbles, and the A.T. field.'),
         ('interactive', 'Interactive backgrounds', 'Let the A.T. field respond to your pointer.'),
-        ('mascot', 'Christmas companion', 'A little festive visitor. Click her for a snowy surprise.'),
+        ('companion', 'Companion', 'The animated girl from the 404 page sits in the corner and follows your pointer.'),
         ('timers', 'Themed timers', 'Use each theme’s timer design during a round.'),
     )
 

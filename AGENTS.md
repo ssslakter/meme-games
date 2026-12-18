@@ -94,7 +94,10 @@ plausible, so this fails silently.
 
 **Themes are not stylesheets.** `static/styles/themes/*.css` are loaded by the
 user through Settings into `localStorage['meme-games.custom-css']` and injected
-as `<style id="custom-css">`. Editing a theme file changes nothing in an open
+as `<style id="custom-css">`. Sakura and Christmas paint their landscape art on
+`.mg-background` for every page. The optional Live2D companion lives in
+`static/scripts/common/live2d_companion.js` and stays off the 404 page, which
+still mounts the large model. Editing a theme file changes nothing in an open
 browser until it is re-imported:
 
 ```js

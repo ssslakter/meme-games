@@ -38,11 +38,11 @@ Deep Sea, Evangelion, or Retro Web. Press **Save changes** to keep a theme. Exis
 saved copies remain editable; choose a theme again to load its newest version.
 Theme CSS and effect preferences stay in the current browser.
 
-Background effects, pointer interaction, the Christmas companion, and themed timers
+Background effects, pointer interaction, the corner companion, and themed timers
 have independent switches. Motion follows the device's reduced-motion preference
-by default; choose **Still** to stop decorative animation. Click the Christmas
-companion for a snowfall burst, or use her close button to hide her until enabled
-again in Settings.
+by default; choose **Still** to stop decorative animation. The companion is the
+animated girl from the 404 page: she sits in the corner and follows the pointer.
+Use her close button to hide her until enabled again in Settings.
 
 The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
 components through `.mg-navbar`, `.mg-game-card`, `.mg-round-center`, `.mg-label`,

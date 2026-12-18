@@ -1,8 +1,3 @@
-html[data-theme-scene="sakura"] .mg-page:not([data-page="home"]) .mg-background::before,
-html:is([data-theme-scene="sakura"], [data-theme-scene="christmas"]) .mg-page:not([data-page="home"]) .mg-background::after {
-  content: none;
-}
-
 .mg-theme-scene {
   position: fixed;
   inset: 0;
@@ -39,7 +34,7 @@ html:is([data-theme-scene="sakura"], [data-theme-scene="christmas"]) .mg-page:no
 }
 
 .mg-theme-choice:focus-visible,
-.mg-theme-mascot button:focus-visible {
+.mg-live2d-companion button:focus-visible {
   outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
@@ -192,49 +187,45 @@ html[data-theme-scene]:not([data-theme-scene='']) .mg-lobby-settings .uk-btn {
   white-space: normal;
 }
 
-.mg-theme-mascot {
+.mg-live2d-companion {
   position: fixed;
   z-index: 45;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(10px, env(safe-area-inset-bottom));
-  width: 112px;
-  isolation: isolate;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(4px, env(safe-area-inset-bottom));
+  width: 180px;
+  height: 240px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s;
 }
 
-.mg-theme-mascot .mg-mascot-button {
-  display: block;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 24px;
+.mg-live2d-companion.mg-companion-ready { opacity: 1; }
+.mg-live2d-companion canvas { display: block; width: 100%; height: 100%; }
+.mg-live2d-companion .mg-companion-dismiss {
+  pointer-events: auto;
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 50%;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  font: 20px/1 system-ui;
   cursor: pointer;
-  filter: drop-shadow(0 5px 8px #001c2444);
-  transition: transform .2s;
-}
-
-.mg-mascot-button:hover { transform: translateY(-4px) rotate(-3deg); }
-.mg-mascot-button img { display: block; width: 100%; height: auto; user-select: none; }
-.mg-theme-mascot .mg-mascot-dismiss { position: absolute; right: -4px; top: 0; width: 28px; height: 28px; border: 1px solid #b0ccd4; border-radius: 50%; background: #f0fbff; color: #254954; font: 20px/1 system-ui; cursor: pointer; }
-.mg-mascot-message:not(:empty) { position: absolute; right: 0; bottom: calc(100% + 6px); padding: .6rem .8rem; border: 1px solid #b0ccd4; border-radius: 12px 12px 0 12px; background: #f0fbff; color: #254954; font: 600 .8rem/1.5 system-ui; white-space: nowrap; box-shadow: 0 4px 12px #001c2422; }
-.mg-mascot-cheer .mg-mascot-button { animation: mg-mascot-hop .65s ease-in-out; }
-
-@keyframes mg-mascot-hop {
-  25% { transform: translateY(-20px) rotate(-9deg); }
-  65% { transform: translateY(-10px) rotate(9deg); }
-  100% { transform: translateY(0); }
 }
 
 html[data-theme-timers='false'] .mg-timer-circle { display: block !important; }
 html[data-theme-timers='false'] :is(.mg-timer-art, .mg-timer-digital) { display: none !important; }
 html[data-theme-motion='reduced'] .mg-page *,
 html[data-theme-motion='reduced'] .mg-page *::before,
-html[data-theme-motion='reduced'] .mg-page *:not([data-commit])::after,
-html[data-theme-motion='reduced'] .mg-theme-mascot * { animation: none !important; transition: none !important; }
+html[data-theme-motion='reduced'] .mg-page *:not([data-commit])::after { animation: none !important; transition: none !important; }
 
 @media (max-width: 640px) {
   .mg-theme-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mg-theme-mascot { width: 76px; bottom: max(74px, env(safe-area-inset-bottom)); }
+  .mg-live2d-companion { width: 120px; height: 160px; bottom: max(64px, env(safe-area-inset-bottom)); }
   .mg-theme-preview-art { inset-inline: 20%; }
   .mg-theme-choice-label { padding: .65rem; }
 }
