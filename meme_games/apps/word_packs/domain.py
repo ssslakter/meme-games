@@ -53,6 +53,18 @@ class WordPack(Model):
     def game_ids(self) -> list[str]:
         return self.games.split(',') if self.games else list(PACK_GAMES)
 
+    def set_games(self, games: list[str]) -> None:
+        selected = set(games or PACK_GAMES)
+        if selected - PACK_GAMES.keys(): raise ValueError('Unknown game')
+        self.games = '' if selected == PACK_GAMES.keys() else ','.join(key for key in PACK_GAMES if key in selected)
+
+    def set_tags(self, tags: list[str]) -> None:
+        labels = {}
+        for value in tags:
+            label = ' '.join(value.split()).lstrip('#').strip()
+            if label: labels.setdefault(label.casefold(), label)
+        self.tags_ = '\n'.join(labels.values())
+
     @property
     def tags(self) -> list[str]:
         return (self.tags_ or '').splitlines()

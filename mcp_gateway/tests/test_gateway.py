@@ -1,8 +1,10 @@
 import json
+
+import httpx
 import pytest
 from mcp import Client
 
-from meme_games_mcp.client import Settings
+from meme_games_mcp.client import GameClient, Settings
 from meme_games_mcp.server import BearerMiddleware, build_gateway
 
 
@@ -95,3 +97,57 @@ async def test_gateway_bearer_is_deployment_token_not_player_handle():
     await middleware({'type': 'http', 'headers': [(b'authorization', b'Bearer deployment-token')]},
                      receive, send)
     assert called
+
+
+@pytest.mark.asyncio
+async def test_pack_tools_send_the_player_session_and_only_requested_changes():
+    settings = Settings('http://app/internal/agents', 'private', 'public', ('testserver',), ())
+    summary = {'pack_id': 'abc', 'name': 'Topics', 'author': 'Robot', 'editable': True,
+               'games': ['hivemind'], 'tags': ['sports']}
+    pack = {**summary, 'word_count': 2, 'words': ['Fruit', 'Sport']}
+    session = {'player_session': HANDLE}
+    target = {**session, 'pack_id': 'abc'}
+    page = {'packs': [summary], 'next_offset': None}
+    create = {**session, 'name': 'Topics', 'words': pack['words'], 'games': ['hivemind'], 'tags': ['sports']}
+    calls = []
+
+    def respond(request):
+        assert request.headers['X-Meme-Games-Gateway'] == 'private'
+        data = json.loads(request.content)
+        calls.append((request.url.path, data))
+        if request.url.path.endswith('/rules'):
+            return httpx.Response(200, json={'game': data['game'], 'rules': 'Pack guidance'})
+        if request.url.path.endswith('/list'): return httpx.Response(200, json=page)
+        if data.get('pack_id') == 'foreign': return httpx.Response(403, json='Read only')
+        return httpx.Response(200, json=pack)
+
+    api = GameClient(settings)
+    await api.close()
+    async with httpx.AsyncClient(base_url=settings.app_url, transport=httpx.MockTransport(respond)) as http:
+        api.http = http
+        _, mcp, _ = build_gateway(settings, api)
+        async with Client(mcp) as client:
+            rules = await client.call_tool('get_game_rules', {'game': 'hivemind'})
+            assert rules.structured_content == {'game': 'hivemind', 'rules': 'Pack guidance'}
+            wrongchat = await client.call_tool('get_game_rules', {'game': 'wrongchat'})
+            assert wrongchat.structured_content['game'] == 'wrongchat'
+            listed = await client.call_tool('list_word_packs', {**session, 'game': 'hivemind'})
+            assert listed.structured_content == page
+            for tool, args in [('get_word_pack', target),
+                               ('create_word_pack', create),
+                               ('update_word_pack', {**target, 'words': pack['words']}),
+                               ('update_word_pack', {**target, 'name': 'Topics'})]:
+                result = await client.call_tool(tool, args)
+                assert result.structured_content == pack
+            denied = await client.call_tool('update_word_pack', {**session, 'pack_id': 'foreign', 'name': 'X'})
+            assert denied.is_error and 'Read only' in denied.content[0].text
+    assert calls == [
+        ('/internal/agents/rules', {'game': 'hivemind'}),
+        ('/internal/agents/rules', {'game': 'wrongchat'}),
+        ('/internal/agents/word_packs/list', {**session, 'game': 'hivemind', 'offset': 0, 'limit': 50}),
+        ('/internal/agents/word_packs/get', target),
+        ('/internal/agents/word_packs/create', create),
+        ('/internal/agents/word_packs/update', {**target, 'words': pack['words']}),
+        ('/internal/agents/word_packs/update', {**target, 'name': 'Topics'}),
+        ('/internal/agents/word_packs/update', {**session, 'pack_id': 'foreign', 'name': 'X'}),
+    ]

@@ -82,17 +82,11 @@ def save(sess: dict, name: str, words: str, id: str = '', games: list[str] = Non
     if not author or existing and existing.author_id != author.uid:
         raise HTTPException(403, 'You can only edit your own wordpacks')
 
-    selected = set(games or PACK_GAMES)
-    if selected - PACK_GAMES.keys(): raise HTTPException(400, 'Unknown game')
     pack = existing or WordPack(id=id, author_id=author.uid)
     pack.name, pack.words_ = name, words
-    pack.games = '' if selected == PACK_GAMES.keys() else ','.join(key for key in PACK_GAMES if key in selected)
-
-    labels = {}
-    for value in tags or []:
-        label = ' '.join(value.split()).lstrip('#').strip()
-        if label: labels.setdefault(label.casefold(), label)
-    pack.tags_ = '\n'.join(labels.values())
+    try: pack.set_games(games or [])
+    except ValueError as error: raise HTTPException(400, str(error))
+    pack.set_tags(tags or [])
     wordpack_manager.upsert(pack)
     return WordPackEditor(pack, hx_swap_oob='true'), listing(sess, title, game, source)(hx_swap_oob='true')
 

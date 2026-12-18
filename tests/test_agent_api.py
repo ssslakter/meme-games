@@ -9,6 +9,7 @@ from meme_games.apps.codenames.domain import CODENAMES, CardColor, GamePhase, Te
 from meme_games.apps.shared.chat import say_as
 from meme_games.apps.whoami.actions import whoami_actions
 from meme_games.apps.whoami.domain import WHOAMI
+from meme_games.apps.word_packs.domain import WordPackRepo
 from meme_games.core import DI
 from meme_games.domain import AgentPlayerSessionService, LobbyService, UserManager, lobby_events
 from meme_games.main import app
@@ -523,10 +524,14 @@ def test_an_empty_chat_message_is_refused(monkeypatch):
 def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
     monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
     with TestClient(app, raise_server_exceptions=False) as client:
-        for game in ('codenames', 'alias', 'whoami', 'hivemind', 'wrongchat'):
+        guidance = {'codenames': '25 distinct words', 'alias': 'one guessable word',
+                    'whoami': 'does not draw from word packs', 'hivemind': 'at least six topics',
+                    'wrongchat': 'one pair per line'}
+        for game, expected in guidance.items():
             answer = client.post('/internal/agents/rules', headers=headers(), json={'game': game})
             assert answer.status_code == 200 and answer.json()['game'] == game
             assert len(answer.json()['rules']) > 500
+            assert expected in answer.json()['rules']
 
         unknown = client.post('/internal/agents/rules', headers=headers(), json={'game': 'chess'})
         assert unknown.status_code == 404
@@ -536,3 +541,100 @@ def test_rules_are_public_to_an_authenticated_gateway(monkeypatch):
         assert client.post('/internal/agents/rules', headers=headers('wrong'),
                            json={'game': 'alias'}).status_code == 401
         assert client.post('/internal/agents/rules', json={'game': 'alias'}).status_code == 401
+
+
+def test_agent_word_pack_is_shared_and_editable_only_by_its_author(monkeypatch):
+    monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
+    lobby = create_lobby('agent-packs')
+    repo = DI.get(WordPackRepo)
+    with TestClient(app) as client:
+        alice = join(client, lobby, 'Alice').json()['player_session']
+        bob = join(client, lobby, 'Bob').json()['player_session']
+        default = repo.find('Default')
+        created = post(client, 'word_packs/create', alice, name='  Animals  ',
+                       words=[' кот ', 'red fox'], author_id=lobby.host.uid, pack_id=default.id).json()
+        pack_id = created['pack_id']
+        assert pack_id != default.id
+        assert created == {'pack_id': pack_id, 'name': 'Animals', 'words': ['кот', 'red fox'],
+                           'word_count': 2, 'author': 'Alice', 'editable': True,
+                           'games': ['alias', 'codenames'], 'tags': []}
+        original = repo.get_by_id(pack_id)
+        assert original.author_id == sessions.get(alice).user_uid
+        assert original.words_ == 'кот\nred fox'
+        assert post(client, 'word_packs/get', bob, pack_id=pack_id).json() == {**created, 'editable': False}
+        page = post(client, 'word_packs/list', alice, limit=1).json()
+        assert len(page['packs']) == 1 and page['next_offset'] == 1
+        rest = post(client, 'word_packs/list', alice, offset=page['next_offset'], limit=100).json()
+        summaries = {p['pack_id']: p for p in page['packs'] + rest['packs']}
+        assert rest['next_offset'] is None
+        assert summaries[pack_id]['editable'] and 'words' not in summaries[pack_id]
+        assert not summaries[default.id]['editable']
+
+        for handle, target in [(bob, pack_id), (alice, default.id)]:
+            assert post(client, 'word_packs/update', handle, pack_id=target, name='Oops').status_code == 403
+        renamed = post(client, 'word_packs/update', alice, pack_id=pack_id, name='Pets').json()
+        assert renamed == {**created, 'name': 'Pets'}
+        changed = post(client, 'word_packs/update', alice, pack_id=pack_id, words=['dog']).json()
+        assert changed == {**renamed, 'words': ['dog'], 'word_count': 1}
+        saved = repo.get_by_id(pack_id)
+        assert saved.created_at == original.created_at and saved.author_id == original.author_id
+        assert saved.words == ['dog'] and saved.name == 'Pets'
+        assert lobby.state.wordpack.id == default.id
+
+        assert post(client, 'leave', alice).json()['ok']
+        assert post(client, 'word_packs/update', alice, pack_id=pack_id, name='New').status_code == 401
+        assert post(client, 'word_packs/get', bob, pack_id=pack_id).json()['name'] == 'Pets'
+
+
+def test_agent_pack_auth_and_validation(monkeypatch):
+    monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
+    lobby = create_lobby('agent-pack-errors')
+    with TestClient(app) as client:
+        handle = join(client, lobby, 'Robot').json()['player_session']
+        for op in ('list', 'get', 'create', 'update'):
+            path = f'word_packs/{op}'
+            assert client.post(f'/internal/agents/{path}', json={'player_session': handle}).status_code == 401
+            assert post(client, path, 'invalid').status_code == 401
+        for op in ('get', 'update'):
+            assert post(client, f'word_packs/{op}', handle, pack_id='missing').status_code == 404
+        for params in ({'offset': -1}, {'limit': 101}, {'limit': '1'}):
+            assert post(client, 'word_packs/list', handle, **params).status_code == 422
+        assert post(client, 'word_packs/create', handle, name=' ', words=['dog']).status_code == 422
+        pack = post(client, 'word_packs/create', handle, name='Original', words=['fox']).json()
+        for words in ([], 'dog', [1], [' '], ['a\nb'], ['a\rb']):
+            assert post(client, 'word_packs/update', handle, pack_id=pack['pack_id'],
+                        name='Changed', words=words).status_code == 422
+        assert post(client, 'word_packs/update', handle, pack_id=pack['pack_id']).status_code == 422
+        assert post(client, 'word_packs/get', handle, pack_id=pack['pack_id']).json() == pack
+
+
+def test_pack_games_tags_and_wrongchat_validation_without_game_adapter(monkeypatch):
+    monkeypatch.setenv('MCP_GATEWAY_SECRET', 'test-gateway')
+    host = users.create(name='Host', named=True)
+    lobby = lobbies.create_lobby(host, 'agent-wrongchat', 'wrongchat', allow_agents=True)
+    repo = DI.get(WordPackRepo)
+    with TestClient(app) as client:
+        handle = join(client, lobby, 'Writer').json()['player_session']
+        for games in ([], ['whoami'], ['wrongchat'], ['unknown']):
+            assert post(client, 'word_packs/create', handle, name='Deck', words=['fox'],
+                        games=games).status_code == 422
+
+        pair = 'At a picnic? | At the beach?'
+        pack = post(client, 'word_packs/create', handle, name='Outdoors', words=[pair],
+                    games=['wrongchat'], tags=['#Travel', 'travel', '  Fresh  air ']).json()
+        pack_id = pack['pack_id']
+        assert pack['games'] == ['wrongchat'] and pack['tags'] == ['Travel', 'Fresh air']
+        assert lobby.state.select_pack(pack_id)
+        assert repo.get_by_id(pack_id, 'alias') is None
+        for game in ('wrongchat', 'alias'):
+            page = post(client, 'word_packs/list', handle, game=game).json()
+            assert any(p['pack_id'] == pack_id for p in page['packs']) == (game == 'wrongchat')
+
+        invalid = post(client, 'word_packs/update', handle, pack_id=pack_id,
+                       words=[pair, 'At the beach? | At a picnic?'])
+        assert invalid.status_code == 422 and 'repeats a pair' in invalid.text
+        assert post(client, 'word_packs/get', handle, pack_id=pack_id).json() == pack
+        update = post(client, 'word_packs/update', handle, pack_id=pack_id,
+                      games=['hivemind'], words=['Name a picnic food'], tags=[]).json()
+        assert update['games'] == ['hivemind'] and update['tags'] == []
+        assert repo.get_by_id(pack_id, 'hivemind').words == ['Name a picnic food']
