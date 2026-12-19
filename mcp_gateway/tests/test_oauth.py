@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import json
 import re
 import sqlite3
 from dataclasses import replace
@@ -122,7 +123,12 @@ def test_chatgpt_flow_and_rotation(http, method):
                'authorization': 'Bearer ' + tokens['access_token'], 'mcp-protocol-version': '2025-11-25'}
     http.post('/mcp', headers=headers, json={'jsonrpc': '2.0', 'method': 'notifications/initialized'})
     tools = http.post('/mcp', headers=headers, json={'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'})
-    assert 'securitySchemes' in tools.text and 'games.play' in tools.text
+    message = next(json.loads(line[6:]) for line in tools.text.splitlines() if line.startswith('data: '))
+    descriptors = message['result']['tools']
+    assert {tool['name'] for tool in descriptors} >= {
+        'get_game_rules', 'list_word_packs', 'get_word_pack', 'create_word_pack', 'update_word_pack'}
+    for tool in descriptors:
+        assert tool['_meta']['securitySchemes'] == [{'type': 'oauth2', 'scopes': ['games.play']}]
     call = http.post('/mcp', headers=headers, json={
         'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call',
         'params': {'name': 'join_lobby', 'arguments': {'lobby_code': 'room', 'name': 'Bot'}}})
@@ -150,6 +156,21 @@ def test_registration_and_authorization_validation(http):
                                  ('code_challenge_method', 'plain', 'invalid_request'),
                                  ('code_challenge', '', 'invalid_request')]:
         assert callback(http.get('/authorize', params={**params, field: value})) == {'error': [reason]}
+
+
+def test_consent_form_and_retry(http):
+    params = authorization(register(http))
+    page = http.get('/authorize', params=params)
+    assert 'enctype="application/x-www-form-urlencoded"' in page.text
+    assert 'type="password"' in page.text and 'formnovalidate' in page.text
+    assert 'public word packs' in page.text and 'role="alert"' not in page.text
+    assert '<script' not in page.text
+    form = consent(http, params)
+    headers = {'origin': ISSUER}
+    failed = http.post('/authorize', params=params, data={**form, 'key': 'mistyped-key'}, headers=headers)
+    assert failed.status_code == 403 and 'role="alert"' in failed.text
+    assert 'mistyped-key' not in failed.text and form['nonce'] in failed.text
+    assert 'code' in callback(http.post('/authorize', params=params, data=form, headers=headers))
 
 
 def test_consent_is_explicit_and_bound_to_browser_and_request(http):

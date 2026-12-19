@@ -9,6 +9,7 @@ import time
 from contextlib import closing, contextmanager
 from urllib.parse import urlencode, urlsplit
 
+from fasthtml.common import to_xml
 from mcp.server.auth.handlers.register import RegistrationHandler
 from mcp.server.auth.provider import AccessToken, RegistrationError
 from mcp.server.auth.routes import build_metadata, create_protected_resource_routes
@@ -16,6 +17,8 @@ from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, Re
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
+
+from .consent import ConsentPage
 
 SCOPE = 'games.play'
 CALLBACK = 'https://chatgpt.com/connector_platform_oauth_redirect'
@@ -258,25 +261,8 @@ async def read_form(request):
 
 
 def consent_page(nonce, failed=False):
-    message = '<p role="alert">Incorrect access key. Try again.</p>' if failed else ''
-    return HTMLResponse(f"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect ChatGPT · Meme Games</title>
-<style>
-body {{margin: 12vh auto; max-width: 26rem; padding: 1.5rem; font: 1rem/1.5 system-ui; color: #242328}}
-input, button {{border: 1px solid #bbb; padding: .65rem; border-radius: .5rem; font: inherit}}
-input {{display: block; width: 100%; box-sizing: border-box; margin: .4rem 0 1.2rem}}
-button {{cursor: pointer; background: white}} button[value=allow] {{background: #ffda44; border-color: #ffda44}}
-</style>
-<main><strong>Meme Games</strong><h1>Connect ChatGPT?</h1>
-<p>ChatGPT will be able to join agent-enabled lobbies, read game state and chat, send messages,
-and play as its own player. It cannot control your browser player.</p>
-<form method="post"><input type="hidden" name="nonce" value="{nonce}">
-<label>Access key from your server operator<input type="password" name="key" required></label>
-{message}<button name="decision" value="allow">Allow access</button>
-<button name="decision" value="deny" formnovalidate>Cancel</button></form></main></html>""",
-        status_code=403 if failed else 200, headers={
-            # A no-referrer form sends Origin: null, which would fail the consent check.
-            **NO_STORE, 'Referrer-Policy': 'same-origin',
-            'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
-        })
+    return HTMLResponse(to_xml(ConsentPage(nonce, failed)), status_code=403 if failed else 200, headers={
+        # A no-referrer form sends Origin: null, which would fail the consent check.
+        **NO_STORE, 'Referrer-Policy': 'same-origin',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    })
