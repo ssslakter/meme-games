@@ -2,6 +2,7 @@ from ..shared.utils import register_route
 from ..shared.navigation import LobbyPage, ThemeSwitcher
 from meme_games.core import *
 from meme_games.domain import *
+from meme_games.domain.user import NAME_MAX
 from .components import *
 
 #---------------------------------#
@@ -17,15 +18,18 @@ user_manager = DI.get(UserManager)
 
 
 @rt
-def index(req: Request):
+def index(req: Request) -> Any:
     return LobbyPage(
-        Container(
-            H1('User settings'),
-            IdentitySettings(req.state.user),
-            Card(H3('Color mode'), ThemeSwitcher(), cls='mg-settings-section', data_ui='theme-settings'),
-            CustomCssSettings(),
-            SettingsSaveBar(),
-            cls='max-w-4xl py-12 space-y-6'),
+        Div(
+            Div(H1('Settings'), SettingsSaveBar(), cls='mg-preferences-header'),
+            Div(
+                Div(IdentitySettings(req.state.user),
+                    Card(Div(H3('Appearance'), ThemeSwitcher(), cls='flex items-center justify-between gap-3'),
+                         ThemeEffectSettings(), cls='mg-settings-section', data_ui='theme-settings'),
+                    cls='mg-preferences-sidebar'),
+                CustomCssSettings(),
+                cls='mg-preferences-grid'),
+            cls='mg-preferences'),
         title='User settings',
         no_image=True,
         page='settings',
@@ -38,9 +42,10 @@ async def sync_user(req: Request, u: User, avatar: bool = False) -> None:
     lobby_service.sync_active_lobbies_user(u)
     if lobby := lobby_service.get_lobby(req.session.get('lobby_id')):
         def update(r, *_):
+            member = lobby.get_member(u.uid)
             avatars = (Avatar(u)(hx_swap_oob=f"outerHTML:[data-avatar='{u.uid}']"),
                        AvatarBig(u)(hx_swap_oob=f"outerHTML:[data-avatar-big='{u.uid}']")) if avatar else ()
-            return (UserName(r, u), *avatars)
+            return (MemberName(r, member) if member else UserName(r, u), *avatars)
         await notify_all(lobby, update)
 
 
@@ -49,6 +54,7 @@ async def save_profile(req: Request, name: str, file: Optional[UploadFile] = Non
     u: User = req.state.user
     name = ' '.join(name.split())
     if not name: raise HTTPException(400, 'Nickname cannot be empty')
+    if len(name) > NAME_MAX: raise HTTPException(400, f'Nickname must be {NAME_MAX} characters or fewer')
     u.name, u.named = name, True
     picked = bool(file and getattr(file, 'filename', ''))
     if picked: await u.set_picture(file)

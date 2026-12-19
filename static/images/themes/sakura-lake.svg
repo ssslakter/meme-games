@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 340">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#f58686"/>
+      <stop offset="1" stop-color="#ffce93"/>
+    </linearGradient>
+    <linearGradient id="mountain" x2="0" y2="1">
+      <stop stop-color="#976082"/>
+      <stop offset="1" stop-color="#ebadbb"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#ffdec8"/>
+      <stop offset=".46" stop-color="#edb8bf"/>
+      <stop offset="1" stop-color="#b781a4"/>
+    </linearGradient>
+    <g id="cloud" fill="none" stroke="#fff1d9" stroke-linecap="round">
+      <path d="M0 0H142M101 9H222" stroke-width="5"/>
+      <path d="M35-6H84M78 15H166M149 0H164" stroke-width="2"/>
+    </g>
+    <g id="petals" fill="#fcabbc">
+      <path d="M0 0Q-16-3-18 5L-14 6L-16 9Q-6 10 0 0M43 32Q53 19 61 24L57 26L61 28Q57 33 43 32"/>
+      <path d="M13 18Q24 10 28 17L25 18L27 20Q19 22 13 18" fill="#fff1e0"/>
+    </g>
+  </defs>
+
+  <circle cx="934" cy="111" r="73" fill="url(#sun)"/>
+  <circle cx="934" cy="111" r="81" fill="none" stroke="#da9e74" stroke-width="1.5"/>
+  <use href="#cloud" x="891" y="94"/>
+  <use href="#cloud" x="440" y="116"/>
+  <use href="#cloud" transform="translate(826 63) scale(.5)"/>
+  <use href="#cloud" x="1212" y="52"/>
+  <path fill="#cf8caa" d="M0 54Q104 69 190 130T408 161Q505 133 578 178L895 186Q1050 105 1150 142T1440 106L1600 40V225H0Z"/>
+
+  <path fill="url(#mountain)" d="M301 226Q490 195 616 131L691 88L727 60L743 63L757 61L764 65L778 64Q904 174 1149 222Z"/>
+  <path fill="#935b80" opacity=".55" d="M414 208Q603 161 729 75L673 128L696 119L649 156L703 132Q631 178 505 208M748 87L759 168L767 129L806 173L783 120L845 155L766 80Z"/>
+  <path fill="#fff2e4" d="M631 123L691 88L727 60L743 63L757 61L764 65L778 64Q810 92 866 122L792 94L818 119L775 97L762 88L759 112L747 90L730 130L734 94L692 121L709 96Z"/>
+  <path fill="#bb789a" d="M0 117Q198 78 332 152T605 200Q709 166 784 201Q888 222 1027 161T1251 156Q1345 183 1473 103L1600 66V224H0Z"/>
+  <use href="#cloud" transform="translate(770 163) scale(.68)"/>
+  <use href="#cloud" transform="translate(282 147) scale(.84)"/>
+  <path fill="url(#water)" d="M0 216H1600V340H0Z"/>
+
+  <path fill="#915778" d="M0 90Q87 98 220 159T455 185Q523 175 579 206L706 220H0ZM1600 119Q1500 112 1392 154T1212 184Q1110 182 1036 219H1600Z"/>
+  <path fill="#723f63" d="M0 154Q109 148 228 212Q309 244 490 245L392 252L603 267H0ZM1600 147Q1464 193 1410 189Q1320 167 1228 224L1090 244H1240L1160 255H1600Z"/>
+  <g fill="none" stroke="#fff3d4" stroke-linecap="round">
+    <path d="M554 232H790M817 232H1013M1065 232H1113M643 264H736M749 264H762M1001 278H1188M1201 278H1220M338 302H641M652 302H689M925 324H1072" stroke-width="2"/>
+    <path d="M898 221H972M880 228H991M909 238H958M892 246H969M913 258H943M904 269H961M919 285H945M910 302H941" stroke-width="4"/>
+  </g>
+  <path fill="#673756" d="M0 222Q111 219 215 281Q320 332 543 340H0ZM1600 221Q1472 203 1367 266T1119 340H1600Z"/>
+  <use href="#petals" x="362" y="284"/>
+  <use href="#petals" x="688" y="296"/>
+  <use href="#petals" transform="translate(844 263) scale(-.74 .74)"/>
+  <use href="#petals" x="1057" y="287"/>
+  <use href="#petals" transform="translate(1399 265) scale(-1.5 1.5)"/>
+</svg>

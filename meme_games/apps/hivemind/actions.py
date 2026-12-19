@@ -7,9 +7,11 @@ from meme_games.domain import Lobby as _Lobby, LobbyMember, LobbyService, is_hos
 from meme_games.apps.shared.actions import ActionRejected, ActionResult, GameActions
 from meme_games.apps.word_packs.domain import WordPackRepo
 
-from .domain import ANSWER_MAX, ANSWERS_PER_ROUND, HIVEMIND, HiveMindState, HivePhase
+from .domain import (ANSWER_MAX, ANSWERS_PER_ROUND, HIVEMIND, HiveMindState, HivePhase,
+                      ROUNDS_MAX, SECONDS_MAX)
 
 Lobby = _Lobby[HiveMindState]
+NO_UNSEEN = 'Need an unseen question or six unseen topics. Change decks or allow repeats.'
 
 
 class HiveMindActions(GameActions):
@@ -18,7 +20,6 @@ class HiveMindActions(GameActions):
     def __init__(self, lobbies: LobbyService, wordpacks: WordPackRepo):
         super().__init__(lobbies)
         self.wordpacks = wordpacks
-        self._watched: dict[str, int] = {}
 
     @staticmethod
     def uids(lobby: Lobby) -> list[str]:
@@ -28,8 +29,7 @@ class HiveMindActions(GameActions):
         """One watcher per armed round clock; the token keeps stale ones from firing."""
         state: HiveMindState = lobby.state
         if not state.seconds or state.phase != HivePhase.WRITING: return
-        if self._watched.get(lobby.id) == state.timer_token: return
-        self._watched[lobby.id] = state.timer_token
+        if not self._claim_timer(state, state.timer_token): return
         asyncio.create_task(self._round_timeout(lobby, state, state.timer_token))
 
     async def _round_timeout(self, lobby: Lobby, state: HiveMindState, token: int):
@@ -88,7 +88,10 @@ class HiveMindActions(GameActions):
         state: HiveMindState = lobby.state
         def mutate():
             if not is_host(member): return False
-            return state.reveal() if state.phase == HivePhase.WRITING else state.next_round()
+            if state.phase == HivePhase.WRITING: return state.reveal()
+            if state.phase != HivePhase.REVEAL or state.finished: return False
+            if not state.next_round(): raise ActionRejected(NO_UNSEEN)
+            return True
         result = await self._change(lobby, mutate, 'Round moved on', 'game',
                                     'Only the host can move the round on')
         self._watch_round(lobby)
@@ -97,7 +100,9 @@ class HiveMindActions(GameActions):
     async def start(self, lobby: Lobby, member: LobbyMember):
         self.require_free(member, lobby)
         def mutate():
-            if not is_host(member) or not lobby.state.start(self.uids(lobby)): return False
+            uids = self.uids(lobby)
+            if not is_host(member) or not lobby.state.can_start(uids): return False
+            if not lobby.state.start(uids): raise ActionRejected(NO_UNSEEN)
             lobby.lock()
             return True
         result = await self._change(lobby, mutate, 'Game started', 'game',
@@ -117,7 +122,7 @@ class HiveMindActions(GameActions):
     async def select_pack(self, lobby: Lobby, member: LobbyMember, pack_id: str,
                           slot: str = 'prompts'):
         """Host-only, before the match and between rounds. `topics` is the deck a topics round deals from."""
-        pack = self.wordpacks.get_by_id(pack_id)
+        pack = self.wordpacks.get_by_id(pack_id, HIVEMIND)
         def mutate():
             state: HiveMindState = lobby.state
             if not is_host(member) or state.phase == HivePhase.WRITING or not pack: return False
@@ -133,14 +138,18 @@ class HiveMindActions(GameActions):
 
     async def update_settings(self, lobby: Lobby, member: LobbyMember, total_rounds: int,
                               seconds: int, same: bool = False, different: bool = False,
-                              topics: bool = False):
+                              topics: bool = False, skip_seen: bool = False):
         """Before the match and between rounds. A round that is still being written keeps its clock."""
         state: HiveMindState = lobby.state
         def mutate():
             if not is_host(member) or state.phase == HivePhase.WRITING: return False
-            if not state.set_total_rounds(total_rounds): return False
-            if not state.set_seconds(seconds): return False
-            return state.set_kinds(same, different, topics)
+            if not 1 <= total_rounds <= ROUNDS_MAX or not 0 <= seconds <= SECONDS_MAX: return False
+            if not (same or different or topics): return False
+            state.set_total_rounds(total_rounds)
+            state.set_seconds(seconds)
+            state.set_kinds(same, different, topics)
+            state.skip_seen = skip_seen
+            return True
         return await self._change(lobby, mutate, 'Settings updated', 'game',
                                   'Turn on at least one of same, different and topics. '
                                   'Rounds must be 1 to 20, seconds 0 to 900, and only between rounds')

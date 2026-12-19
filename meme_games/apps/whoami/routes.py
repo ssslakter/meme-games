@@ -29,17 +29,16 @@ def rejected(req, error): return add_toast(req.session, str(error), 'error')
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     u: User = req.state.user
+    options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        u, lobby_id, WHOAMI, persistent=True, **new_lobby_options(req))
+        u, lobby_id, WHOAMI, persistent=True, ip=client_ip(req), **options)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     m = lobby.get_member(u.uid)
     req.session['lobby_id'] = lobby.id
     return (Title(f'Who Am I lobby: {lobby.id}'),
             MainBlock(m or u, lobby))
-
-def redirect(lobby_id: str): return Redirect(index.to(lobby_id=lobby_id))
 
 
 @rt
@@ -151,9 +150,12 @@ async def edit_label_text(sess, label: str, owner_uid: str):
 async def edit_label_position(sess, owner_uid: str, **kwargs):
     lobby, p, owner = _board_member(sess, owner_uid)
     if not lobby: return
-    lobby.state.player(owner.uid).set_label_transform(kwargs)
+    if not lobby.state.player(owner.uid).set_label_transform(kwargs): return
+    tfm = lobby.state.player(owner.uid).label_tfm
     lobby_service.update(lobby)
-    def update(*_): return dict(type='label_position', owner_uid=owner.uid, **kwargs)
+    def update(*_):
+        return dict(type='label_position', owner_uid=owner.uid,
+                    x=tfm.x, y=tfm.y, width=tfm.width, height=tfm.height)
     await notify_all(lobby, update, json=True, but=p)
 
 
@@ -193,7 +195,8 @@ async def _render_whoami_event(event: LobbyChanged, lobby: Lobby):
             owner = lobby.members.get(uid)
             if not owner: continue
             label = lobby.state.player(uid).label_text
-            await notify_all(lobby, lambda *_: dict(type='label_text', owner_uid=uid, label=label), json=True)
+            await notify_all(lobby, lambda *_: dict(type='label_text', owner_uid=uid, label=label),
+                              json=True, but=owner)
             await notify_all(lobby, lambda r, *_: (
                 PlayerLabelText(r, owner, lobby.state.player(uid), lobby)[1](
                     hx_swap_oob=f"innerHTML:[data-label-text='{uid}']") if r == owner else None,

@@ -2,13 +2,14 @@ from enum import Enum
 
 from meme_games.core import *
 from meme_games.domain import *
-from meme_games.apps.word_packs.domain import WordPack, WordPackRepo
+from meme_games.apps.word_packs.domain import RoundViews, WordPack, WordPackRepo
 
 __all__ = ['CODENAMES', 'CardColor', 'TeamColor', 'GamePhase', 'WordCard', 'CodenamesState',
-           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX']
+           'LogEntry', 'COMMIT_SECONDS', 'LOG_MAX', 'SECONDS_MAX']
 
 COMMIT_SECONDS = 2.0
 LOG_MAX = 50
+SECONDS_MAX = 600
 
 
 @dataclass
@@ -63,6 +64,7 @@ school needle orange mouse hospital ring night book engine garden pirate hotel''
 
 @dataclass
 class CodenamesState:
+    reset_on_switch = True
     wordpack: Optional[WordPack] = field(default_factory=lambda: DI.get(WordPackRepo).find('default'))
     phase: GamePhase = GamePhase.WAITING
     players: dict[str, TeamColor] = field(default_factory=dict)
@@ -83,6 +85,9 @@ class CodenamesState:
     votes_version: int = 0
     timer: Timer = field(default_factory=Timer)
     timer_token: int = 0
+    skip_seen: bool = False
+    views: RoundViews = field(default_factory=RoundViews)
+    board_words: list[str] = field(default_factory=list)
 
     def _log(self, kind: str, **facts):
         self.log.append(LogEntry(kind, **facts))
@@ -140,6 +145,8 @@ class CodenamesState:
                 all(any(uid in self.spymasters for uid in self.team_uids(team)) for team in TeamColor))
 
     def _words(self):
+        if self.skip_seen:
+            return DI.get(WordPackRepo).unseen(self.wordpack, self.players) if self.wordpack else []
         pack_words = self.wordpack.words if self.wordpack else []
         def unique(words):
             result, seen = [], set()
@@ -154,7 +161,13 @@ class CodenamesState:
 
     def start(self):
         if not self.can_start(): return False
-        words = random.sample(self._words(), 25)
+        available = self._words()
+        if len(available) < 25: return False
+        words = random.sample(available, 25)
+        self.views = RoundViews(self.wordpack.id if self.wordpack else '')
+        # A small pack may be padded with cards that do not belong to it.
+        source = set(self.wordpack.words) if self.wordpack else set()
+        self.board_words = [word for word in words if word in source]
         self.turn = random.choice(list(TeamColor))
         other = self.turn.other
         colors = [self.turn.card_color] * 9 + [other.card_color] * 8 + [CardColor.NEUTRAL] * 7 + [CardColor.BOMB]
@@ -175,7 +188,7 @@ class CodenamesState:
         if self.phase == GamePhase.CLUE: base = self.clue_seconds
         elif self.phase == GamePhase.GUESSING: base = self.guess_seconds
         else: return 0
-        base = max(0, base)
+        base = min(SECONDS_MAX, max(0, base))
         opening = not any(entry.kind == 'turn' for entry in self.log)
         return base * 2 if base and opening else base
 
@@ -194,6 +207,7 @@ class CodenamesState:
 
     def give_clue(self, member: LobbyMember, clue: str, number: int):
         clue = ' '.join(clue.split())
+        if self.timer.paused: return False
         if (self.phase != GamePhase.CLUE or self.team_of(member) != self.turn or
                 member.uid not in self.spymasters or not clue or not 1 <= number <= 9): return False
         if clue.casefold() in {card.word.casefold() for card in self.board}: return False
@@ -207,6 +221,7 @@ class CodenamesState:
 
     def vote(self, member: LobbyMember, card_id: str) -> bool:
         '''One active pick per operative; picking the same card again retracts it.'''
+        if self.timer.paused: return False
         if (self.phase != GamePhase.GUESSING or self.team_of(member) != self.turn or
                 member.uid in self.spymasters): return False
         if not any(card.id == card_id and not card.revealed for card in self.board): return False
@@ -228,6 +243,7 @@ class CodenamesState:
         return all(card.revealed for card in self.board if card.color == team.card_color)
 
     def reveal(self, member: LobbyMember, card_id: str):
+        if self.timer.paused: return False
         if (self.phase != GamePhase.GUESSING or self.team_of(member) != self.turn or
                 member.uid in self.spymasters): return False
         return self._reveal(card_id)
@@ -270,6 +286,7 @@ class CodenamesState:
     def restart(self):
         self.phase = GamePhase.WAITING
         self.board.clear()
+        self.board_words.clear()
         self.turn = self.winner = self.last_revealed = self.last_revealed_by = None
         self.clue = ''
         self.clue_number = self.guesses_left = 0

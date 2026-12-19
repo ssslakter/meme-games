@@ -34,10 +34,11 @@ def pre_init(req: Request) -> tuple[Lobby, HiveMindState, LobbyMember]:
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     u: User = req.state.user
-    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, **new_lobby_options(req))
+    options = new_lobby_options(req)
+    lobby, was_created = lobby_service.get_or_create(u, lobby_id, HIVEMIND, ip=client_ip(req), **options)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     m = lobby.get_member(u.uid)
     req.session['lobby_id'] = lobby.id
     return (Title(f'Hive Mind lobby: {lobby.id}'),
@@ -111,17 +112,17 @@ def _on(value: str) -> bool: return str(value).lower() in ('1', 'on', 'true')
 @rt
 async def update_settings(req: Request, total_rounds: int = DEFAULT_ROUNDS,
                           seconds: int = DEFAULT_SECONDS, same: str = '',
-                          different: str = '', topics: str = ''):
+                          different: str = '', topics: str = '', skip_seen: str = ''):
     lobby, _, p = pre_init(req)
     try: await hivemind_actions.update_settings(
-        lobby, p, total_rounds, seconds, _on(same), _on(different), _on(topics))
+        lobby, p, total_rounds, seconds, _on(same), _on(different), _on(topics), _on(skip_seen))
     except ActionRejected as error: return rejected(req, error)
 
 
 @rt
 def editor_readonly(req: Request, id: str, slot: str = 'prompts'):
     _, state, member = pre_init(req)
-    return SelectEditor(member, wordpack_manager.get_by_id(id), state, slot)
+    return SelectEditor(member, wordpack_manager.get_by_id(id, HIVEMIND), state, slot)
 
 
 @rt

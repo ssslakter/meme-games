@@ -32,11 +32,8 @@ def SelectEditor(member: LobbyMember, pack, game: gm.GameState) -> FT:
 
 def PackSelectContents(r: LobbyMember, game_state: gm.GameState) -> FT:
     from ..routes import editor_readonly
-    packs = wordpack_manager.get_all()
-    return Div(Div(PacksSelect(packs, editor_readonly, hx_target='#editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-                SelectEditor(r, game_state.config.wordpack, game_state),
-                ModalCloseButton(), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=gm.ALIAS, metadata_only=True), editor_readonly,
+                            SelectEditor(r, game_state.config.wordpack, game_state))
 
 
 def PackSelectButton(game: gm.GameState, oob: bool = False) -> FT:
@@ -50,10 +47,7 @@ def PackSelectButton(game: gm.GameState, oob: bool = False) -> FT:
 
 def PackSelectModal(game_state: gm.GameState) -> FT:
     from ..routes import pack_select
-    return Modal(ModalTitle('Wordpack selection'),
-                 Div(P('Loading wordpacks…', cls=TextT.muted), id='pack-select-content'),
-                 id='pack-select', hx_get=pack_select, hx_trigger='shown',
-                 hx_target='#pack-select-content', hx_swap='innerHTML', cls='mg-pack-select-modal')
+    return PackPickerModal(pack_select)
 
 
 def PackSelect(game_state: gm.GameState) -> FT:
@@ -80,11 +74,12 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
         Form(
              RangeSlider('Time limit', value=str(config.time_limit), min=1, max=120, step=1,
                          name='time_limit', disabled=not editable),
-             Details(
-                 Summary("Advanced", cls='cursor-pointer px-3 py-2 font-medium'),
+             SettingsPopup('Advanced', 'alias-advanced',
                  Div(
                      check('player-words', 'player_words', 'Players write the words',
                            config.player_words, disabled=game_state.in_progress()),
+                     check('skip-seen', 'skip_seen', 'Skip words seen by any player', config.skip_seen,
+                           disabled=game_state.in_progress()) if not config.player_words else None,
                      check('hide-skipped-words', 'hide_skipped_words', 'Hide skipped words from other players',
                            config.hide_skipped_words, shown=game_state.hides_skipped_words(),
                            disabled=config.player_words),
@@ -96,11 +91,10 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
                                  min=10, max=180, step=5, name='word_collection_time', disabled=not editable),
                      LabelInput('Max score', value=str(config.max_score), name='max_score', disabled=not editable),
                      LabelInput('Max teams', value=str(config.max_teams), name='max_teams', disabled=not editable),
-                     cls='mg-more-settings-body space-y-3 p-3 pt-2'),
-                 cls='mg-more-settings rounded border', open=oob
-                 ),
+                     Button('Update settings', cls=(ButtonT.primary, 'w-full'), type='submit', disabled=not editable),
+                     cls='mg-more-settings-body space-y-3 p-3 pt-2')),
              Button("Update settings", cls=(ButtonT.primary, 'w-full'), type='submit', disabled=not editable),
-             cls='space-y-5', **(dict(hx_post=update_settings, hx_swap='none') if editable else {})
+             cls='space-y-3', **(dict(hx_post=update_settings, hx_swap='none') if editable else {})
         ),
         id='alias-config', hx_swap_oob='true' if oob else None,
     )
@@ -108,7 +102,8 @@ def ConfigLobby(r: LobbyMember, game_state: gm.GameState, oob: bool = False) -> 
 
 def HostGameActions(r: LobbyMember, game: gm.GameState):
     from ..routes import pause_game, random_wordpack, shuffle_teams
-    if not is_host(r): return None
+    if not is_host(r) or game is None:
+        return Div(id='alias-host-controls', hx_swap_oob='true', cls='hidden', data_ui='host-game-controls')
     waiting = game.state == gm.StateMachine.WAITING_FOR_PLAYERS
     return Div(
         H5('Host controls'),
@@ -132,7 +127,7 @@ def HostGameActions(r: LobbyMember, game: gm.GameState):
 def RestartConfirmation() -> FT:
     from ..routes import restart_game
     return Modal(
-        ModalCloseButton(),
+        DialogClose(),
         P('This resets the game and every score. Teams stay together.'),
         header=ModalTitle('Restart Alias?'),
         footer=Div(
@@ -154,7 +149,8 @@ def GameContents(r: LobbyMember, game_state: gm.GameState):
         case gm.StateMachine.BETWEEN_WORD_ROUNDS:
             return P('Round 2: explanations may contain only one word.', cls=TextT.muted)
         case gm.StateMachine.FINISHED:
-            return P("The shared word pack is complete.")
+            return P("The shared word pack is complete." if game_state.config.player_words else
+                     "No unseen words left. Restart to choose another pack.")
         case _: return None
 
 
@@ -184,6 +180,7 @@ def GameControls(r: LobbyMember, game_state: gm.GameState):
         return None
 
     return Card(
+        GameArt(gm.ALIAS) if game_state.state == gm.StateMachine.WAITING_FOR_PLAYERS else None,
         Div(
             Div(
                 P("Game state", cls=TextT.muted),
@@ -192,7 +189,10 @@ def GameControls(r: LobbyMember, game_state: gm.GameState):
             Div(
                 P("Word pack", cls=TextT.muted),
                 P('Players write the words') if game_state.config.player_words else
-                (Button(wordpack.name, cls=ButtonT.text) if wordpack else "No pack selected"),
+                (Button(wordpack.name, cls=(ButtonT.default, 'mg-pack-button')) if wordpack else "No pack selected"),
+                P(f'Unseen words · {len(game_state.pack_words())}', cls=TextT.muted)
+                if is_host(r) and game_state.state == gm.StateMachine.WAITING_FOR_PLAYERS
+                and game_state.config.skip_seen and not game_state.config.player_words else None,
                 id='alias-pack-name',
                 data_uk_toggle='target: #pack-select' if game_state.can_change_wordpack() else None),
             cls='grid gap-6 text-center sm:grid-cols-2'),

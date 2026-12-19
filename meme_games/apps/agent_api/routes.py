@@ -9,6 +9,8 @@ from meme_games.apps.shared.agent import AgentGame, agent_games
 from meme_games.apps.shared.chat import say_as
 from meme_games.apps.shared.rules import GAMES_WITH_RULES, game_rules
 from meme_games.apps.shared.utils import register_route
+from meme_games.apps.word_packs.domain import PACK_GAMES, WordPack, WordPackRepo
+from meme_games.apps.wrongchat.domain import WRONGCHAT, parse_pairs
 
 
 rt = APIRouter('/internal/agents')
@@ -17,6 +19,8 @@ register_route(rt)
 lobbies = DI.get(LobbyService)
 users = DI.get(UserManager)
 sessions = DI.get(AgentPlayerSessionService)
+wordpacks = DI.get(WordPackRepo)
+lobbies.on_forget.append(lambda lobby_id: _forget_lobby(lobby_id))
 
 
 def _service_auth(req: Request):
@@ -28,8 +32,10 @@ def _service_auth(req: Request):
 
 async def _body(req: Request) -> dict:
     _service_auth(req)
-    try: return await req.json()
-    except Exception: raise HTTPException(400, 'invalid_request')
+    try: data = await req.json()
+    except ValueError: raise HTTPException(400, 'invalid_request')
+    if not isinstance(data, dict): raise HTTPException(400, 'invalid_request')
+    return data
 
 
 def _name(value) -> str:
@@ -75,8 +81,9 @@ async def join(req: Request):
     return {'player_session': handle, 'lobby_id': lobby.id, 'name': name, 'cursor': lobby.revision}
 
 
-# last snapshot handed to each agent, so a read can answer with what actually moved
-_last_seen: dict[str, dict] = {}
+# last snapshot handed to each agent, keyed by the hash of its bearer handle
+_LAST_SEEN_MAX = 200
+_last_seen: dict[str, tuple[str, dict]] = {}
 
 # What you may do right now is never a delta: an agent that read `changes: {}` had no
 # way to tell "nothing moved" from "nothing is open to me", and sat waiting for a turn
@@ -86,6 +93,25 @@ ALWAYS_SENT = ('phase', 'you', 'available_actions')
 # Chat belongs to the lobby, not to whichever game it is playing, so it is offered
 # and answered here rather than in every game adapter.
 LOBBY_ACTIONS = ('lobby_say',)
+
+
+def _recall(session, lobby: Lobby, snapshot: dict, full: bool) -> dict | None:
+    key = session.handle_hash
+    stored = _last_seen.pop(key, None)
+    _last_seen[key] = (lobby.id, snapshot)
+    while len(_last_seen) > _LAST_SEEN_MAX:
+        oldest = next(iter(_last_seen))
+        if oldest == key: break
+        _last_seen.pop(oldest)
+    if full or not stored or stored[0] != lobby.id: return None
+    previous = stored[1]
+    if previous.get('game') != snapshot.get('game'): return None
+    return previous
+
+
+def _forget_lobby(lobby_id: str) -> None:
+    for key, (seen_lobby, _) in list(_last_seen.items()):
+        if seen_lobby == lobby_id: _last_seen.pop(key, None)
 
 
 def _with_lobby_chat(snapshot: dict, lobby: Lobby) -> dict:
@@ -104,14 +130,111 @@ async def rules(req: Request):
     return {'game': game, 'rules': text}
 
 
+# Packs live in the shared library. Authoring needs a player identity but
+# works even when the current game has no agent gameplay adapter.
+async def _pack_request(req: Request):
+    data = await _body(req)
+    session, _, _ = _player(data.get('player_session'))
+    return data, session.user_uid
+
+
+def _pack_result(pack: WordPack, uid: str, *, include_words=True):
+    author = pack.author or (users.get(pack.author_id) if pack.author_id else None)
+    result = {'pack_id': pack.id, 'name': pack.name, 'games': pack.game_ids, 'tags': pack.tags,
+              'author': author.name if author else None, 'editable': pack.author_id == uid}
+    if include_words:
+        words = pack.words
+        result.update(words=words, word_count=len(words))
+    return result
+
+
+def _pack_by_id(data: dict):
+    pack_id = data.get('pack_id')
+    if not isinstance(pack_id, str) or not pack_id: raise HTTPException(422, 'invalid_pack_id')
+    return wordpacks.get_by_id(pack_id)
+
+
+def _line(value, field: str) -> str:
+    if not isinstance(value, str) or not value.strip() or value.splitlines() != [value]:
+        raise HTTPException(422, f'{field} must be a non-empty single line')
+    return value.strip()
+
+
+def _edit_pack(pack: WordPack, data: dict):
+    if not {'name', 'words', 'games', 'tags'}.intersection(data):
+        raise HTTPException(422, 'Provide name, words, games or tags')
+    if 'name' in data: pack.name = ' '.join(_line(data['name'], 'name').split())
+    if 'words' in data:
+        words = data['words']
+        if not isinstance(words, list) or not words:
+            raise HTTPException(422, 'words must be a non-empty list')
+        pack.words_ = '\n'.join(_line(word, 'Each entry') for word in words)
+    if 'tags' in data:
+        tags = data['tags']
+        if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+            raise HTTPException(422, 'tags must be a list of strings')
+        pack.set_tags(tags)
+    try:
+        if 'games' in data:
+            games = data['games']
+            if not isinstance(games, list) or not games or not all(isinstance(g, str) for g in games):
+                raise HTTPException(422, 'games must be a non-empty list of game IDs')
+            pack.set_games(games)
+        pack.validate_limits()
+        if WRONGCHAT in pack.game_ids: parse_pairs(pack.words_)
+    except ValueError as error: raise HTTPException(422, str(error))
+
+
+@rt('/word_packs/list', methods=['post'])
+async def list_word_packs(req: Request):
+    data, uid = await _pack_request(req)
+    offset, limit = data.get('offset', 0), data.get('limit', 50)
+    if type(offset) is not int or not 0 <= offset < 2**63 or type(limit) is not int or not 1 <= limit <= 100:
+        raise HTTPException(422, 'invalid_offset_or_limit')
+    game = data.get('game', '')
+    if not isinstance(game, str) or game and game not in PACK_GAMES:
+        raise HTTPException(422, 'Unknown pack game')
+    packs = wordpacks.get_all(offset=offset, limit=limit + 1, game=game, metadata_only=True)
+    return {'packs': [_pack_result(pack, uid, include_words=False) for pack in packs[:limit]],
+            'next_offset': offset + limit if len(packs) > limit else None}
+
+
+@rt('/word_packs/get', methods=['post'])
+async def get_word_pack(req: Request):
+    data, uid = await _pack_request(req)
+    pack = _pack_by_id(data)
+    if not pack: return JSONResponse({'detail': 'word_pack_not_found'}, status_code=404)
+    return _pack_result(pack, uid)
+
+
+@rt('/word_packs/create', methods=['post'])
+async def create_word_pack(req: Request):
+    data, uid = await _pack_request(req)
+    if 'name' not in data or 'words' not in data: raise HTTPException(422, 'Provide name and words')
+    pack = WordPack(author_id=uid, games='alias,codenames')
+    _edit_pack(pack, data)
+    wordpacks.insert(pack)
+    return _pack_result(pack, uid)
+
+
+@rt('/word_packs/update', methods=['post'])
+async def update_word_pack(req: Request):
+    data, uid = await _pack_request(req)
+    pack = _pack_by_id(data)
+    if not pack: return JSONResponse({'detail': 'word_pack_not_found'}, status_code=404)
+    if pack.author_id != uid: raise HTTPException(403, 'You can only edit your own wordpacks')
+    _edit_pack(pack, data)
+    wordpacks.update(pack)
+    return _pack_result(pack, uid)
+
+
 @rt('/state', methods=['post'])
 async def state(req: Request):
     data = await _body(req)
     handle = str(data.get('player_session', ''))
-    _, lobby, member = _player(handle)
+    session, lobby, member = _player(handle)
     snapshot = _with_lobby_chat(_adapter(lobby).snapshot(lobby, member), lobby)
-    previous = None if data.get('full') else _last_seen.get(handle)
-    _last_seen[handle] = snapshot
+    previous = _recall(session, lobby, snapshot, bool(data.get('full')))
     # the same envelope either way, so a reader never has to branch on `full`
     response = {'full': previous is None, 'revision': snapshot['revision'],
                 'state': snapshot if previous is None else None,
@@ -145,19 +268,17 @@ async def events(req: Request):
     timeout_seconds = min(max(timeout_seconds, 1), 25)
     repo = DI.get(LobbyEventRepo)
 
-    adapter = agent_games.get(lobby.current_game)
-
     def payload():
         found = repo.after(lobby.id, after)
-        return {'events': [
-            {'sequence': event.revision, 'revision': event.revision,
-             'topics': event.topic_list(),
-             'happened': adapter.render(member, set(event.topic_list()), event.facts()) if adapter else []}
-            for event in found],
-            'next_cursor': found[-1].revision if found else after}
+        events = []
+        for event in found:
+            adapter = agent_games.get(event.game)
+            events.append({'sequence': event.revision, 'revision': event.revision,
+                           'topics': event.topic_list(),
+                           'happened': adapter.render(member, set(event.topic_list()), event.facts())
+                           if adapter else []})
+        return {'events': events, 'next_cursor': found[-1].revision if found else after}
 
-    result = payload()
-    if result['events']: return result
     queue = asyncio.Queue(maxsize=1)
 
     def enqueue(event: LobbyChanged, changed_lobby):
@@ -166,9 +287,9 @@ async def events(req: Request):
     unsubscribe = lobby_events.subscribe(enqueue)
     try:
         result = payload()
-        if not result['events']:
-            try: await asyncio.wait_for(queue.get(), timeout_seconds)
-            except TimeoutError: pass
+        if result['events']: return result
+        try: await asyncio.wait_for(queue.get(), timeout_seconds)
+        except TimeoutError: return result
         return payload()
     finally: unsubscribe()
 
@@ -179,7 +300,7 @@ async def leave(req: Request):
     session, lobby, member = _player(data.get('player_session'))
     if lobby.locked: raise HTTPException(409, 'game_in_progress')
     sessions.close(data['player_session'])
-    _last_seen.pop(str(data.get('player_session', '')), None)
+    _last_seen.pop(session.handle_hash, None)
     if lobbies.leave(lobby, member.uid) is not None:
         await lobby_events.publish(lobby, 'roster', 'game')
     return {'ok': True, 'message': 'Left lobby', 'revision': lobby.revision}

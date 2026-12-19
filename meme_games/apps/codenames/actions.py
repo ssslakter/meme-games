@@ -18,13 +18,11 @@ class CodenamesActions(GameActions):
     def __init__(self, lobbies: LobbyService, wordpacks: WordPackRepo):
         super().__init__(lobbies)
         self.wordpacks = wordpacks
-        self._watched: dict[str, int] = {}
 
     def _watch_turn(self, lobby: Lobby):
         '''One watcher per armed turn timer; the token keeps stale ones from firing.'''
         state = lobby.state
-        if not state.turn_seconds() or self._watched.get(lobby.id) == state.timer_token: return
-        self._watched[lobby.id] = state.timer_token
+        if not state.turn_seconds() or not self._claim_timer(state, state.timer_token): return
         asyncio.create_task(self._turn_timeout(lobby, state, state.timer_token))
 
     async def _turn_timeout(self, lobby: Lobby, state: CodenamesState, token: int):
@@ -62,7 +60,7 @@ class CodenamesActions(GameActions):
             rejected='Choose a team first, or use its available spymaster seat')
 
     async def select_pack(self, lobby: Lobby, member: LobbyMember, pack_id: str):
-        pack = self.wordpacks.get_by_id(pack_id)
+        pack = self.wordpacks.get_by_id(pack_id, CODENAMES)
         def mutate():
             if not is_host(member) or lobby.state.phase != GamePhase.WAITING or not pack: return False
             lobby.state.wordpack = pack
@@ -70,13 +68,14 @@ class CodenamesActions(GameActions):
         return await self._change(lobby, mutate, 'Wordpack selected', 'settings', 'Cannot select that wordpack')
 
     async def update_settings(self, lobby: Lobby, member: LobbyMember, clue_seconds: int,
-                              guess_seconds: int, unlimited_guesses: bool):
+                              guess_seconds: int, unlimited_guesses: bool, skip_seen: bool = False):
         def mutate():
             if not is_host(member): return False
             state = lobby.state
-            state.clue_seconds = max(0, clue_seconds)
-            state.guess_seconds = max(0, guess_seconds)
+            state.clue_seconds = min(domain.SECONDS_MAX, max(0, clue_seconds))
+            state.guess_seconds = min(domain.SECONDS_MAX, max(0, guess_seconds))
             state.unlimited_guesses = unlimited_guesses
+            if state.phase == GamePhase.WAITING: state.skip_seen = skip_seen
             state._arm_timer()
             if (not unlimited_guesses and state.phase == GamePhase.GUESSING
                     and state.guesses_left <= 0):
@@ -103,11 +102,13 @@ class CodenamesActions(GameActions):
     async def start(self, lobby: Lobby, member: LobbyMember):
         self.require_free(member, lobby)
         def mutate():
-            if not is_host(member) or not lobby.state.start(): return False
+            if not is_host(member) or not lobby.state.can_start(): return False
+            if not lobby.state.start():
+                raise ActionRejected('Need 25 unseen words. Choose another pack or allow repeats.')
             lobby.lock()
             return True
         result = await self._change(lobby, mutate, 'Game started', ('game', 'start'),
-                                    rejected='Game is not ready to start')
+                                    rejected='Each team needs two players and a spymaster')
         self._watch_turn(lobby)
         return result
 

@@ -386,3 +386,52 @@ def test_a_collapsed_label_transform_is_floored_on_write_and_on_load():
     old = {'players': {'u1': {'label_tfm': {'x': 0, 'y': 0, 'width': 3, 'height': 4}}}}
     restored = spec.from_dict(old).player('u1').label_tfm
     assert restored.width == LABEL_MIN_W and restored.height == LABEL_MIN_H
+
+
+def test_label_position_drops_style_text_and_old_rows_load_as_numbers():
+    lobby, host, _ = _lobby('wai-css')
+    assert not lobby.state.player(host.uid).set_label_transform(
+        {'x': '0px; display:none', 'y': '0', 'width': 120, 'height': 80})
+    assert lobby.state.player(host.uid).label_tfm is None
+
+    spec = GAME_REGISTRY[WHOAMI]
+    loaded = spec.from_dict({'players': {'u1': {'label_tfm': {
+        'x': '0px; display:none', 'y': '4', 'width': 120, 'height': 80}}}})
+    tfm = loaded.player('u1').label_tfm
+    assert tfm.x == 0 and tfm.y == 4 and isinstance(tfm.x, int)
+
+
+def test_card_text_is_not_sent_to_its_owner():
+    from meme_games.apps.whoami import routes
+    from meme_games.domain.events import LobbyChanged
+
+    lobby, host, other = _lobby('wai-secret-wire')
+    lobby.state.player(other.uid).set_label('Secret Word')
+    seen = {'host': [], 'other': []}
+
+    class _Sock:
+        def __init__(self, bucket): self.bucket = bucket
+        async def send_json(self, message): self.bucket.append(message)
+
+    async def host_send(message): seen['host'].append(message)
+    async def other_send(message): seen['other'].append(message)
+
+    host.send, host.ws = host_send, _Sock(seen['host'])
+    other.send, other.ws = other_send, _Sock(seen['other'])
+    event = LobbyChanged(lobby.id, WHOAMI, 1, frozenset({f'card:{other.uid}'}))
+    asyncio.run(routes._render_whoami_event(event, lobby))
+
+    assert any('Secret Word' in str(message) for message in seen['host'])
+    assert all('Secret Word' not in str(message) for message in seen['other'])
+
+
+def test_unmarking_the_last_guess_resumes_that_turn():
+    lobby, first, second = _lobby('wai-unmark')
+    lobby.state.player(first.uid).set_label('A')
+    lobby.state.player(second.uid).set_label('B')
+    assert lobby.state.start([first.uid, second.uid])
+    lobby.state.set_guessed(first.uid, True)
+    lobby.state.set_guessed(second.uid, True)
+    assert lobby.state.current_turn_uid is None
+    lobby.state.set_guessed(second.uid, False)
+    assert lobby.state.current_turn_uid == second.uid

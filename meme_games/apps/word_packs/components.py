@@ -1,144 +1,175 @@
+import json
+import fasthtml.common as fh
+
 from meme_games.core import *
-from .domain import WordPackRepo, UserManager, WordPack
+from .domain import PACK_GAMES, PACK_NAME_MAX, WordPackRepo, UserManager, WordPack
 from ..shared import *
-
-
-logger = logging.getLogger(__name__)
 
 wordpack_manager = DI.get(WordPackRepo)
 user_manager = DI.get(UserManager)
 
-def ListCard(title, *content, cls='', **kwargs):
-    "A card with list of something."
-    return Div(cls="mg-content-card col-span-2 lg:col-span-3 xl:col-span-2", data_ui='content-card')(
-        Card(H3(title),
-             Div(*content, cls=f'lg:min-h-80 uk-background-muted {cls}', **kwargs)))
-    
-def SideBar():
-    from .routes import new_creation, search, upload
+
+def LibraryFilters() -> FT:
+    from .routes import search
+
+    return Form(
+        Input(type='search', name='title', placeholder='Search by name, author or tag',
+              aria_label='Search by name, author or tag', autocomplete='off'),
+        Div(fh.Select(fh.Option('All games', value=''),
+                      *[fh.Option(title, value=key) for key, title in PACK_GAMES.items()],
+                      name='game', aria_label='Game', cls='uk-select'),
+            fh.Select(fh.Option('All authors', value=''), fh.Option('Community', value='community'),
+                      fh.Option('My packs', value='mine'), fh.Option('Built-in', value='builtin'),
+                      name='source', aria_label='Author', cls='uk-select'),
+            cls='grid grid-cols-2 gap-3'),
+        id='packs_search', hx_post=search, hx_target='#packs_list', hx_swap='outerHTML',
+        hx_trigger='input changed delay:200ms, change, submit', hx_sync='this:replace', cls='space-y-3')
+
+
+def PackUpload() -> FT:
+    from .routes import upload
+
+    return Form(
+        fh.Label(UkIcon('upload-cloud', width=30, height=30),
+                 Span(Span('Import .txt', cls='font-semibold'),
+                      Span('Drop a file here or click to browse', cls='text-sm text-muted-foreground'),
+                      cls='grid gap-1'),
+                 fh.Input(type='file', name='file', accept='.txt,text/plain', aria_label='Import .txt'),
+                 cls='mg-wordpack-upload'),
+        hx_trigger='change', hx_swap='none', hx_post=upload, enctype='multipart/form-data',
+        hx_on__after_request='this.reset()')
+
+
+def CustomTags(pack: WordPack) -> FT | None:
+    if not pack.tags: return None
+    return Span(*[Span(f'#{tag}', cls='mg-pack-tag mg-custom-tag') for tag in pack.tags],
+                cls='flex flex-wrap gap-1')
+
+
+def GameTags(pack: WordPack) -> FT:
+    labels = ['All games'] if not pack.games else [PACK_GAMES[g] for g in pack.game_ids if g in PACK_GAMES]
+    return Span(*[Span(label, cls='mg-pack-tag') for label in labels], CustomTags(pack),
+                cls='flex flex-wrap gap-1')
+
+
+def SkipSeen(checked: bool, editable: bool, **kwargs: Any) -> FT:
+    return fh.Label(CheckboxX(name='skip_seen', value='1', checked=checked, disabled=not editable,
+                              cls='shrink-0', **kwargs),
+                    'Skip words seen by any player', cls='flex items-center gap-2 text-sm')
+
+
+def PackHistory(pack_id: str, words: list[str]) -> tuple:
+    from .routes import forget_word, clear_history
+    return (
+        Summary(f'My history · {len(words)}', cls='cursor-pointer font-medium'),
+        Div(*[Div(Span(word, cls='min-w-0 break-words'),
+                  Button('Forget', type='button', hx_post=forget_word.to(id=pack_id),
+                         hx_vals=json.dumps({'word': word}), hx_target='closest details',
+                         cls=(ButtonT.ghost, 'shrink-0 text-sm')),
+                  cls='flex items-center justify-between gap-2') for word in words],
+            cls='max-h-60 overflow-y-auto divide-y') if words else None,
+        Button('Clear my history for this pack', type='button', hx_post=clear_history.to(id=pack_id),
+               hx_target='closest details', hx_confirm='Forget all words you have seen in this pack?',
+               cls=(ButtonT.default, 'my-2 text-sm')) if words else None)
+
+
+def PackRow(pack: WordPack, author_id: str, count: int) -> FT:
+    from .routes import editor, delete, history
+    mine = bool(author_id and pack.author_id == author_id)
+
     return Div(
-        H3("Wordpack options"),
-        Form(onsubmit="return false", id='packs_search')(
-            LabelInput("Search", placeholder="Filter by name", name='title'),
-            LabelCheckboxX("Show only my wordpacks", name="my_only"),
-            hx_trigger="change, input changed delay:500ms, keyup[key==='Enter']",
-            hx_post=search, hx_target='#packs_list'),
-        DividerSplit(), 
-        H4("Create custom wordpack"),
-        Form(FormLabel("Upload from text file ('\\n' separated list)"),
-            UploadZone(DivCentered(Span("Upload Zone"), UkIcon("upload")),
-            name='file', accept='.txt,text/plain', cls='mg-wordpack-upload',
-            ondragover='event.preventDefault()',
-            ondrop="event.preventDefault(); const i = this.querySelector('input[type=file]'); if (!i || !event.dataTransfer.files.length) return; i.files = event.dataTransfer.files; i.dispatchEvent(new Event('change', {bubbles: true}))"),
-            hx_trigger='change', hx_swap='none',
-            _='on htmx:afterRequest trigger change on #packs_search then get first <[name="file"]/> in me then set its value to ""',
-            hx_post=upload),
-        Button("Create empty", hx_post=new_creation, hx_swap='none'),
-        cls = 'row-span-2 space-y-5 md:border-r-2 pr-4'
-    )
+        fh.Button(Span(Span(pack.name, cls='font-semibold'), GameTags(pack), cls='flex flex-wrap items-center gap-2'),
+                  Span(pack.get_author_name() or 'Built-in', cls='text-sm text-muted-foreground'),
+                  type='button', hx_post=editor.to(id=pack.id), hx_swap='none', cls='mg-pack-row-main'),
+        Button(UkIcon('trash', width=17, height=17), type='button', aria_label=f'Delete {pack.name}',
+               hx_post=delete.to(id=pack.id), hx_swap='none', hx_include='#packs_search, #editor [name=editing]',
+               hx_confirm=f'Delete “{pack.name}”? This cannot be undone.',
+               cls=(ButtonT.ghost, 'shrink-0')) if mine else None,
+        Details(Summary(f'My history · {count}', cls='cursor-pointer font-medium'),
+                hx_get=history.to(id=pack.id), hx_trigger='toggle once', hx_target='this',
+                cls='w-full min-w-0 px-3 pb-3 text-sm') if count else None,
+        cls='mg-pack-row')
 
 
-def WordPackRef(wp: WordPack):
-    from .routes import editor
-    return Button(wp.name, hx_get=editor.to(id=wp.id), hx_target="#editor", id=wp.id)
-
-def ActionBtn(icon, **kwargs):
-    return Button(UkIcon(icon), **kwargs)
-
-
-def DeleteConfirmation(wp: WordPack) -> FT:
-    from .routes import delete
-    modal_id = f'wordpack-delete-{wp.id}'
-    return Modal(
-        ModalCloseButton(),
-        P(f'Delete “{wp.name}”? This cannot be undone.'),
-        header=ModalTitle('Delete wordpack?'),
-        footer=Div(
-            Button('Cancel', type='button', cls=(ButtonT.default, 'uk-modal-close')),
-            Button('Delete', type='button', hx_post=delete.to(id=wp.id), hx_target='closest tr', hx_swap='delete',
-                   cls=ButtonT.destructive,
-                   _=f"on htmx:afterRequest call UIkit.modal('#{modal_id}').hide()"),
-            cls='flex justify-end gap-3'),
-        id=modal_id, dialog_cls='max-w-md')
+def Packs(wordpacks: list[WordPack], author_id: str = '') -> FT:
+    counts = wordpack_manager.seen_counts(author_id)
+    return Div(*[PackRow(pack, author_id, counts.get(pack.id, 0)) for pack in wordpacks],
+               P('No matching packs. Try another name or filter.', cls=TextT.muted) if not wordpacks else None,
+               id='packs_list', aria_live='polite')
 
 
-def render_pack(col, wp: WordPack, author_id: str):
-    from .routes import editor
-    def _Td(*args, cls='', shrink=True, **kwargs): 
-        return Td(*args, cls=f'!p-0 md:!p-2 {cls}',shrink=shrink, **kwargs)
-    match col:
-        case "Name": return _Td(Div(wp.name, data_pack=wp.id, cls='truncate'))
-        case "Author": return _Td(Div(wp.author.name if wp.author else ''))
-        case "edit":
-            return _Td(ActionBtn('pencil'), hx_swap='none', hx_post=editor.to(id=wp.id), shrink=True) if wp.author_id == author_id else _Td(ActionBtn('eye'), hx_swap='none', hx_post=editor.to(id=wp.id), shrink=True)
-        case "delete":
-            return _Td(ActionBtn('trash', type='button', data_uk_toggle=f'target: #wordpack-delete-{wp.id}',
-                                 cls=ButtonT.destructive), DeleteConfirmation(wp), shrink=True) if wp.author_id == author_id else _Td(shrink=True)
-        case _: raise ValueError(f"Unknown column: {col}")
+def TagField(name: str, title: str, options: dict[str, str], selected: list[str], placeholder: str) -> FT:
+    return Div(
+        fh.Label(title, fr=f'pack-{name}', cls='font-medium'),
+        Div(Div(*[fh.Input(type='hidden', name=name, value=value) for value in selected],
+                cls='mg-tag-chips'),
+            fh.Input(id=f'pack-{name}', type='text', autocomplete='off', placeholder=placeholder,
+                     role='combobox', aria_autocomplete='list', aria_expanded='false',
+                     aria_controls=f'pack-{name}-choices'),
+            UkIcon('chevron-down', width=16, height=16),
+            cls='mg-tag-control'),
+        Div(role='listbox', id=f'pack-{name}-choices', hidden=True, cls='mg-tag-menu'),
+        cls='mg-tag-field', data_field=name, data_options=json.dumps(list(options.items())))
 
-def Packs(wordpacks: list[WordPack], author_id: str = ''):
-    cols2w = dict([("Name", 40), ("Author", 30), ("edit",15), ("delete",15)])
-    return TableFromDicts(
-        header_data=cols2w.keys(),
-        body_data=[dict.fromkeys(cols2w.keys(), wp) for wp in wordpacks],
-        body_cell_render=partial(render_pack, author_id=author_id),
-        header_cell_render=lambda col: Th('' if col in ["edit", "delete"] else col, cls=f'w-[{cols2w[col]}%]'),
-        cls=(TableT.middle, TableT.divider, TableT.hover, TableT.sm, 'table-fixed'),
-        id='packs_list'
-    )
 
-def WordPackEditor(wp: Optional[WordPack] = None,
-                   readonly: bool = False,
-                   disable_submit: bool = False,
-                   submit_button = None,
-                   form_kwargs = None,
-                   **kwargs):
+def GameOptions(pack: WordPack) -> FT:
+    tags = wordpack_manager.tag_names()
+    return Div(
+        TagField('games', 'Available in', PACK_GAMES, pack.game_ids if pack.games else [], 'All games'),
+        TagField('tags', 'Tags', {t: t for t in tags}, pack.tags, 'Find or create a tag'),
+        P('Wrong Chat needs two questions per line separated by |.', cls='text-sm text-muted-foreground'),
+        cls='grid gap-3')
+
+
+def WordPackEditor(wp: WordPack | None = None, readonly: bool = False, disable_submit: bool = False,
+                   submit_button: FT | None = None, form_kwargs: dict | None = None, **kwargs: Any) -> FT:
     from .routes import save
-    # A default Button() is one mutable object. disable_submit used to set
-    # disabled on it, and every later editor in the process kept that Save.
-    button = submit_button or Button("Save", cls=(ButtonT.primary, 'w-full'))
-    editor_cls = kwargs.pop('cls', '')
-    editor = Div(id="editor", cls=stringify(('mg-word-pack-editor', editor_cls)),
+    button = submit_button or Button('Save', cls=(ButtonT.primary, 'w-full'), disabled=disable_submit)
+    editor = Div(id=kwargs.pop('id', 'editor'), cls=classes('mg-word-pack-editor', kwargs.pop('cls', '')),
                  data_ui='word-pack-editor', **kwargs)
-    if not wp: return editor
-    
-    head = DivFullySpaced(
-        Div(H4("Pack name: ", cls='inline'), Span(wp.name, data_pack=wp.id), cls='w-full truncate'),
-        DivRAligned(H4("Words: ", cls='inline'), Span(len(wp.words))))
-    
-    return editor(head,
-        Form(**(form_kwargs or dict(hx_post=save)),
-            _='on htmx:afterRequest trigger change on #packs_search' if not readonly else None)(
-            Input(type="hidden", name="id", value=wp.id),
-            Input(type="text", name="name", value=wp.name, required=True, placeholder="pack name",
-            _=f'on input repeat for el in <[data-pack="{wp.id}"]/> set el.innerText to me.value end') if not readonly else None,
-            TextArea(wp.words_ , cls='resize-y whitespace-pre', name="words", 
-                     placeholder='words', rows=min(max(len(wp.words), 5), 25), readonly=readonly),
-            Div(
-                button(disabled=True) if disable_submit else button,
-                style="display: flex; flex-direction: row; gap: 10px;",
-            ),
-            style="display: flex; flex-direction: column; gap: 10px; align-items: stretch; width: 100%;",
-        ),
-    )
-    
-def render_pack_select(col, wp: WordPack, route, **kwargs):
-    def _Td(*args, cls='',):
-        return Td(*args, cls=f'!p-0 md:!p-2 cursor-pointer {cls}', hx_get=route.to(id=wp.id), **kwargs)
-    match col:
-        case "Name": return _Td(Div(wp.name, data_pack=wp.id, cls='truncate'))
-        case "Author": return _Td(Div(wp.author.name if wp.author else ''))
-        case _: raise ValueError(f"Unknown column: {col}")
+    if not wp:
+        return editor(P('Select a pack to view its words, or create one.', cls=TextT.muted))
 
-def PacksSelect(wordpacks: list[WordPack], route_with_id=None, **kwargs):
-    from .routes import editor
-    route_with_id = route_with_id or editor
-    cols2w = dict([("Name", 50), ("Author", 50)])
-    return TableFromDicts(
-        header_data=cols2w.keys(),
-        body_data=[dict.fromkeys(cols2w.keys(), wp) for wp in wordpacks],
-        body_cell_render=partial(render_pack_select, route=route_with_id, **kwargs),
-        header_cell_render=lambda col: Th(col, cls=f'w-[{cols2w[col]}%]'),
-        cls=(TableT.middle, TableT.divider, TableT.hover, TableT.sm, 'table-fixed'),
-        id='packs_select'
-    )
+    return editor(
+        Div(H4(wp.name or 'New pack', cls='truncate'), Span(f'Entries · {len(wp.words)}', cls='shrink-0 text-sm mg-pack-count'),
+            cls='flex items-center justify-between gap-2 mb-3'),
+        Form(
+            fh.Input(type='hidden', name='id', value=wp.id),
+            fh.Input(type='hidden', name='editing', value=wp.id) if not form_kwargs else None,
+            Input(type='text', name='name', value=wp.name, required=True, aria_label='Pack name',
+                  placeholder='Pack name', maxlength=PACK_NAME_MAX) if not readonly else None,
+            GameTags(wp) if readonly else GameOptions(wp),
+            TextArea(wp.words_, cls='resize-y whitespace-pre', name='words', required=True,
+                     aria_label='Words', placeholder='One entry per line', rows=9, readonly=readonly),
+            button, cls='flex flex-col gap-3',
+            **(form_kwargs or dict(hx_post=save, hx_swap='none', hx_include='#packs_search'))))
+
+
+def PackPickerModal(route: Any, title: str = 'Wordpack selection', modal_id: str = 'pack-select') -> FT:
+    return Modal(
+        Div(ModalTitle(title), DialogClose(), cls='pr-10'),
+        Div(P('Loading wordpacks…', cls=TextT.muted), id=f'{modal_id}-content'),
+        id=modal_id, hx_get=route, hx_trigger='shown', hx_target=f'#{modal_id}-content',
+        hx_swap='innerHTML', cls='mg-pack-select-modal', body_cls='space-y-4')
+
+
+def PickerSearch(*rows: FT, list_id: str = 'packs_select') -> FT:
+    return Div(Input(type='search', placeholder='Search by name, author or tag',
+                     aria_label='Search by name, author or tag', cls='mg-picker-search'),
+               *rows, P('No matching packs', cls='mg-no-packs text-sm'), cls='mg-picker-results', id=list_id)
+
+
+def PackSelectLayout(packs: list[WordPack], route: Any, editor: FT, *,
+                     list_id: str = 'packs_select', target: str = '#editor') -> FT:
+    '''Pack list beside the readonly editor. Each game decides when a pick is allowed.'''
+    return Div(Div(PacksSelect(packs, route, list_id=list_id, hx_target=target, hx_swap='outerHTML'),
+                   cls='mg-pack-select-list overflow-auto'),
+               editor, cls='mg-pack-select-layout')
+
+
+def PacksSelect(wordpacks: list[WordPack], route_with_id: Any, list_id: str = 'packs_select', **kwargs: Any) -> FT:
+    return PickerSearch(*[
+        fh.Button(Span(pack.name, cls='font-semibold'),
+                  Span(pack.get_author_name() or 'Built-in', cls='text-sm text-muted-foreground'),
+                  CustomTags(pack), type='button', hx_get=route_with_id.to(id=pack.id), cls='mg-pack-row-main', **kwargs)
+        for pack in wordpacks], list_id=list_id)

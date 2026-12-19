@@ -1,3 +1,7 @@
+from collections.abc import Callable
+
+import fasthtml.common as fh
+
 from meme_games.core import *
 
 
@@ -22,6 +26,28 @@ def Panel(*c, cls=(), rounded='lg', **kwargs) -> FT:
     return Div(*c, cls=cls, data_ui='panel', **kwargs)
 
 
+def GameArt(game: str, cls: str = '') -> FT:
+    return Img(src=f'/static/images/{game}.svg', alt='', width=300, height=216,
+               cls=classes('mg-game-art', cls))
+
+
+def DialogClose() -> FT:
+    return fh.Button(type='button', aria_label='Close', data_uk_close=True,
+                     cls='uk-modal-close mg-dialog-close')
+
+
+def WaitingCard(game: str, title: str, status: str, start: Callable | None, *,
+                ready: bool, include: str | None = None, **kwargs: Any) -> FT:
+    action = Button('Start game', hx_post=start, hx_swap='none', hx_include=include,
+                    disabled=not ready, cls=(ButtonT.primary, 'w-full max-w-xs'),
+                    data_ui=f'{game}-start') if start else None
+    if ready and not start:
+        action = P('Waiting for the host', cls=TextT.muted)
+
+    return Card(GameArt(game), H3(title), P(status, cls=TextT.muted, role='status'), action,
+                cls='mg-game-controls text-center', body_cls='space-y-4 p-6', **kwargs)
+
+
 def GameRail(*content, cls=(), data_ui='game-rail', **kwargs):
     return Div(
         *content,
@@ -29,6 +55,21 @@ def GameRail(*content, cls=(), data_ui='game-rail', **kwargs):
         data_ui=data_ui,
         **kwargs,
     )
+
+
+def PlayerRail(receiver: Any, lobby: Any, roster: FT, cls: str = '', **kwargs: Any) -> FT:
+    from .chat import ChatPanel
+
+    return GameRail(roster, ChatPanel(receiver, lobby),
+                    cls=classes('mg-player-rail lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden', cls), **kwargs)
+
+
+def RosterCard(title: str, rows: list[FT], join: FT | None, **kwargs: Any) -> FT:
+    return Card(
+        Div(H4(title, cls='mg-team-name'), Span(len(rows), cls='text-sm tabular-nums'),
+            cls='flex items-center justify-between'),
+        *rows, join,
+        cls='mg-game-card mg-team-card min-w-0', body_cls='space-y-3 p-4', **kwargs)
 
 
 def GameShell(main, tools, cls=(), **kwargs):

@@ -3,7 +3,8 @@ from meme_games.domain import *
 from meme_games.apps.shared import *
 from meme_games.apps.shared.spectators import register_game_view
 from meme_games.apps.user import UserInfo
-from meme_games.apps.word_packs.components import PacksSelect, WordPackEditor, wordpack_manager
+from meme_games.apps.word_packs.components import (PackPickerModal, PackSelectLayout, SkipSeen,
+                                                   WordPackEditor, wordpack_manager)
 
 from ..domain import *
 
@@ -36,7 +37,7 @@ def TeamPanel(reciever: LobbyMember | User, lobby: Lobby, team: TeamColor):
             Div(
                 UserInfo(reciever, member.user,
                          member.is_connected, member.is_host,
-                         avatar_cls='h-11 w-11'),
+                         avatar_cls='h-12 w-12'),
                 Span('Spymaster', cls='rounded-full border px-2 py-1 text-xs') if member.uid in state.spymasters else None,
                 cls='flex items-center justify-between gap-2')
             for member in members], cls='space-y-3'),
@@ -66,22 +67,24 @@ def LogLine(entry: LogEntry):
     return P(*body, cls='mg-log-line', data_team=entry.team, data_ui='codenames-log-line')
 
 
-def EventLog(state: CodenamesState):
+def EventLog(state: CodenamesState, **kwargs: Any) -> FT:
     '''The public sequence of play. Only cards already turned over are named with a colour.'''
     return Card(
         H5('Event log'),
         Div(*([LogLine(entry) for entry in reversed(state.log)]
               or [P('Nothing yet.', cls=TextT.muted)]),
             cls='mg-codenames-log overflow-y-auto', data_ui='codenames-log'),
-        cls='mg-panel mg-codenames-log-panel', body_cls='space-y-2 p-4')
+        id='codenames-log', cls='mg-panel mg-codenames-log-panel', body_cls='space-y-2 p-4',
+        hidden=state.phase == GamePhase.WAITING, **kwargs)
 
 
-def TeamsRail(reciever, lobby):
-    return GameRail(
-        H3('Teams'),
-        TeamPanel(reciever, lobby, TeamColor.RED),
-        TeamPanel(reciever, lobby, TeamColor.BLUE),
-        EventLog(lobby.state),
+def TeamsRail(reciever: LobbyMember | User, lobby: Lobby) -> FT:
+    return PlayerRail(
+        reciever, lobby,
+        Div(H3('Teams'),
+            TeamPanel(reciever, lobby, TeamColor.RED),
+            TeamPanel(reciever, lobby, TeamColor.BLUE),
+            cls='space-y-4'),
         cls='mg-codenames-teams', data_ui='codenames-teams')
 
 
@@ -120,12 +123,11 @@ def CluePanel(reciever: LobbyMember | User, state: CodenamesState):
         return Card(H2(f'{state.winner.value.title()} team wins!'), P('The host can restart from game settings.'),
                     cls='mg-panel text-center', body_cls='space-y-3 p-5', data_ui='game-result')
     if state.phase == GamePhase.WAITING:
-        return Card(H3('Assemble two field teams'),
-                    P('Each team needs at least two players and exactly one spymaster.', cls=TextT.muted),
-                    Button(UkIcon('play', cls='mr-2'), 'Start game', hx_post=start_game, hx_swap='none',
-                           disabled=not state.can_start(), cls=(ButtonT.primary, 'px-8'))
-                        if is_host(reciever) else None,
-                    cls='mg-panel', body_cls='space-y-3 p-5')
+        status = 'Each team needs at least two players and exactly one spymaster.'
+        if state.skip_seen and is_host(reciever):
+            status += f' Unseen words · {len(state._words())} (25 required).'
+        return WaitingCard(CODENAMES, 'Codenames', status,
+                           start_game if is_host(reciever) else None, ready=state.can_start())
     mine = state.team_of(reciever)
     is_spymaster = reciever.uid in state.spymasters
     if state.phase == GamePhase.CLUE:
@@ -148,6 +150,7 @@ def CluePanel(reciever: LobbyMember | User, state: CodenamesState):
 
 
 def Board(reciever, state):
+    state.views.record(reciever, state.board_words)
     if state.phase == GamePhase.WAITING: return CluePanel(reciever, state)
     remaining = {team: sum(not card.revealed and card.color == team.card_color for card in state.board)
                  for team in TeamColor}
@@ -184,14 +187,11 @@ def SelectEditor(member: LobbyMember | User, pack, state: CodenamesState) -> FT:
 
 def PackSelectContents(member: LobbyMember | User, state: CodenamesState) -> FT:
     from ..routes import editor_readonly
-    return Div(Div(PacksSelect(wordpack_manager.get_all(), editor_readonly,
-                               hx_target='#editor', hx_swap='outerHTML'),
-                   cls='mg-pack-select-list overflow-auto'),
-               SelectEditor(member, state.wordpack, state),
-               ModalCloseButton(), cls='mg-pack-select-layout')
+    return PackSelectLayout(wordpack_manager.get_all(game=CODENAMES, metadata_only=True), editor_readonly,
+                            SelectEditor(member, state.wordpack, state))
 
 
-def PackSelectButton(state: CodenamesState) -> FT:
+def PackSelectButton(state: CodenamesState, **kwargs: Any) -> FT:
     '''Opens the pack browser for every member. Picking one stays host-only, inside the modal.'''
     name = state.wordpack.name if state.wordpack else 'No pack selected'
     return Div(
@@ -199,15 +199,12 @@ def PackSelectButton(state: CodenamesState) -> FT:
                cls=(ButtonT.default, 'w-full justify-start'),
                data_uk_toggle='target: #pack-select'),
         P(name, cls=(TextT.muted, 'truncate text-sm'), data_ui='codenames-wordpack'),
-        cls='space-y-1', data_ui='codenames-pack-select')
+        id='codenames-pack-select', cls='space-y-1', data_ui='codenames-pack-select', **kwargs)
 
 
 def PackSelectModal() -> FT:
     from ..routes import pack_select
-    return Modal(ModalTitle('Wordpack selection'),
-                 Div(P('Loading wordpacks…', cls=TextT.muted), id='pack-select-content'),
-                 id='pack-select', hx_get=pack_select, hx_trigger='shown',
-                 hx_target='#pack-select-content', hx_swap='innerHTML', cls='mg-pack-select-modal')
+    return PackPickerModal(pack_select)
 
 
 def HostSettings(reciever, lobby, oob=False):
@@ -217,21 +214,27 @@ def HostSettings(reciever, lobby, oob=False):
     waiting = state.phase == GamePhase.WAITING
     post = (dict(enctype='application/x-www-form-urlencoded', hx_post=update_settings, hx_swap='none')
             if host else {})
+    timing = ' · '.join(f'{name} {value}s' if value else f'{name} untimed'
+                        for name, value in [('Clue', state.clue_seconds), ('Guess', state.guess_seconds)])
+    guesses = 'Unlimited guesses' if state.unlimited_guesses else 'Limited guesses'
     return Div(
-        Form(
-            LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=600,
-                       value=str(state.clue_seconds), disabled=not host),
-            LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=600,
-                       value=str(state.guess_seconds), disabled=not host),
-            Div(
-                CheckboxX(id='unlimited-guesses', name='unlimited_guesses', value='1',
-                          checked=state.unlimited_guesses, cls='shrink-0', disabled=not host),
-                FormLabel('Unlimited guesses', fr='unlimited-guesses', cls='m-0 cursor-pointer'),
-                cls='flex items-center gap-2'),
-            P('Off: guessing stops after the clue number, plus one. First round runs twice as long.',
-              cls=(TextT.muted, 'text-sm')),
-            Button('Update settings', cls=(ButtonT.primary, 'w-full'), disabled=not host),
-            cls='space-y-3', **post),
+        Div(SettingsPopup('Turn settings', 'codenames-turn-options',
+            Form(
+                LabelInput('Clue seconds (0 = no limit)', name='clue_seconds', type='number', min=0, max=SECONDS_MAX,
+                           value=str(state.clue_seconds), disabled=not host),
+                LabelInput('Guess seconds (0 = no limit)', name='guess_seconds', type='number', min=0, max=SECONDS_MAX,
+                           value=str(state.guess_seconds), disabled=not host),
+                Div(
+                    CheckboxX(id='unlimited-guesses', name='unlimited_guesses', value='1',
+                              checked=state.unlimited_guesses, cls='shrink-0', disabled=not host),
+                    FormLabel('Unlimited guesses', fr='unlimited-guesses', cls='m-0 cursor-pointer'),
+                    cls='flex items-center gap-2'),
+                P('Off: guessing stops after the clue number, plus one. First round runs twice as long.',
+                  cls=(TextT.muted, 'text-sm')),
+                SkipSeen(state.skip_seen, host and waiting),
+                Button('Update settings', cls=(ButtonT.primary, 'w-full'), disabled=not host),
+                cls='space-y-3', **post)),
+            P(f'{timing} · {guesses}', cls=(TextT.muted, 'text-sm mt-1'))),
         H5('Host controls') if host else None,
         Div(
             Button(UkIcon('play' if state.timer.paused else 'pause', cls='mr-2 shrink-0'),
@@ -254,7 +257,7 @@ def Game(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
     return Div(
         TeamsRail(reciever, lobby),
         Board(reciever, state),
-        id='game', cls=stringify(('mg-game mg-game-codenames grid min-w-0 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]', kwargs.pop('cls', ''))),
+        id='game', cls=stringify(('mg-game mg-player-layout mg-game-codenames grid min-w-0 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]', kwargs.pop('cls', ''))),
         data_ui='game', data_game=CODENAMES, data_phase=state.phase.value, **kwargs)
 
 
@@ -263,7 +266,8 @@ def Page(reciever: LobbyMember | User, lobby: Lobby):
     # the modal sits beside the page: .mg-page's stacking context paints it under the navbar
     return (*LobbyPage(
         GameShell(Game(reciever, lobby),
-                  LobbyTools(reciever, lobby, PackSelectButton(lobby.state), HostSettings(reciever, lobby))),
+                  LobbyTools(reciever, lobby, PackSelectButton(lobby.state), HostSettings(reciever, lobby),
+                             show_chat=False, extra=EventLog(lobby.state))),
         hx_ext='ws', ws_connect=ws_url, no_image=True, user=reciever,
         title=f'Codenames lobby: {lobby.id}', page='codenames'),
         PackSelectModal())

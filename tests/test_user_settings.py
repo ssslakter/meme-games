@@ -28,7 +28,7 @@ def test_user_settings_page_and_nickname_update():
         assert 'id="identity-settings"' in page.text
         assert 'id="custom-css-editor"' in page.text
         assert 'id="custom-css-enabled"' in page.text
-        assert 'Cyberpunk 2077' in page.text
+        assert 'Retro Web' in page.text
         assert 'Sakura' in page.text
         assert 'id="custom-css-template"' in page.text
         assert 'onsubmit=' not in page.text
@@ -99,6 +99,20 @@ def test_single_save_updates_name_and_avatar_together():
         assert not avatar_path.exists()
 
 
+def test_avatar_rejects_svg_and_quotes_the_background_url():
+    from fasthtml.common import to_xml
+    from meme_games.apps.user.components.general import AvatarBig
+    from meme_games.domain.user import User
+
+    html = to_xml(AvatarBig(User('u', 'Painter', avatar='a.png);background:red;(')))
+    assert 'url("' in html and ');background' not in html
+    with TestClient(app, client=('10.0.1.4', 1)) as client:
+        client.get('/me/', headers=HEADERS)
+        rejected = client.post('/me/profile', data={'name': 'Painter'}, headers=HEADERS,
+                               files={'file': ('face.svg', b'<svg><script>alert(1)</script></svg>', 'image/svg+xml')})
+        assert rejected.status_code == 400
+
+
 def test_lobby_settings_no_longer_edit_identity():
     with TestClient(app, client=('10.0.1.3', 1)) as client:
         alias = client.get('/alias/settings-test', headers=HEADERS)
@@ -108,7 +122,8 @@ def test_lobby_settings_no_longer_edit_identity():
         assert 'Save nickname' not in alias.text
         assert 'accept="image/*"' not in alias.text
         assert 'accept="image/*"' not in whoami.text
-        for page in (alias.text, whoami.text):
+        literallyme = client.get('/literallyme/settings-test-lm', headers=HEADERS)
+        for page in (alias.text, whoami.text, literallyme.text):
             assert 'data-ui="game-shell"' in page
             assert 'mg-page-content px-4 py-6 sm:px-6 lg:px-8' in page
             assert 'data-ui="settings-panel"' in page

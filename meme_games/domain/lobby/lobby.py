@@ -75,9 +75,12 @@ class Lobby(Model, Generic[StateT]):
     persistent: bool = False # whether the lobby should be saved in the database
     revision: int = 0
     allow_agents: bool = False
+    hidden_from_monitor: bool = False
     chat: list[ChatMessage] = field(default_factory=list)
 
     def __post_init__(self):
+        # Existing rows have NULL when the visibility column is first added.
+        self.hidden_from_monitor = bool(self.hidden_from_monitor)
         if isinstance(self.last_active, str):
             self.last_active = dt.datetime.fromisoformat(self.last_active)
         if isinstance(self.game_started_at, str):
@@ -191,6 +194,11 @@ class Lobby(Model, Generic[StateT]):
         for name, data in json.loads(self.states_json or '{}').items():
             spec = GAME_REGISTRY.get(name)
             if spec and spec.state_cls: self.states[name] = spec.from_dict(data)
+        if self.current_game in self.states: return
+        spec = GAME_REGISTRY.get(self.current_game)
+        if not spec: return
+        state = spec.new_state()
+        if state is not None: self.states[self.current_game] = state
 
 
 class LobbyRepo(DataRepository[Lobby]):
@@ -237,6 +245,8 @@ class LobbyRepo(DataRepository[Lobby]):
 
     def delete_stale(self, cutoff: dt.datetime, keep: set[str] = frozenset()) -> int:
         '''Deletes lobbies (and their members) that were last active before `cutoff`.'''
+        if 'lobby_events' in self.db.t:
+            self.db.q('DELETE FROM lobby_events WHERE created_at < ?', [cutoff.isoformat()])
         ids = [r['id'] for r in self.db.q(f'select id from {self.lobbies} where last_active < ?',
                                           [cutoff.isoformat()]) if r['id'] not in keep]
         if not ids: return 0

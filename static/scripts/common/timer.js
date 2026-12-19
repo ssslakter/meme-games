@@ -33,10 +33,6 @@ function walkTimers(renderType, fn) {
       el.dispatchEvent(new CustomEvent('timer:expired', { bubbles: true }));
     }
 
-    if (diff <= 0) {
-        // TODO remove this
-      el.closest('li')?.remove();
-    }
   }
 }
 
@@ -49,7 +45,7 @@ const renderers = {
     if (!Number.isFinite(diff)) return;
     const remaining = Math.max(0, diff);
     const ratio = Number.isFinite(duration) && duration > 0 ? Math.min(1, remaining / duration) : 0;
-    el.style.setProperty('--mg-timer-remaining', ratio.toFixed(5));
+    (el.querySelector('.mg-visual-timer') || el).style.setProperty('--mg-timer-remaining', ratio.toFixed(5));
 
     const fg    = htmx.find(el, '[ring-fg]');
     const C     = parseFloat(fg.getAttribute('stroke-dasharray'));
@@ -71,6 +67,8 @@ const renderers = {
 
     const urgent = String(remaining <= 10000);
     if (el.dataset.urgent !== urgent) el.dataset.urgent = urgent;
+    const alert = String(ratio > 0 && ratio <= .12 && el.dataset.paused !== 'true');
+    if (el.dataset.timerAlert !== alert) el.dataset.timerAlert = alert;
     if (!usesDigitalTimer(el)) return;
 
     const ticks = Math.ceil(remaining / 10);
@@ -131,17 +129,43 @@ new MutationObserver(() => timerThemeVersion++).observe(document.documentElement
   attributeFilter: ['class', 'data-theme-timers']
 });
 
-setInterval(renderTextTimers, 2000);
-setInterval(renderElapsedTimers, 1000);
-
+let textTick = 0;
+let elapsedTick = 0;
 let lastTimerFrame = 0;
+let visualFrame = 0;
 
 function animateVisuals(timestamp) {
+  if (!htmx.find('[timer][data-render="circle"]')) {
+    visualFrame = 0;
+    return;
+  }
   if (!document.hidden && timestamp - lastTimerFrame >= 1000 / 30) {
     lastTimerFrame = timestamp;
     walkTimers('circle', renderers.circle);
   }
-
-  requestAnimationFrame(animateVisuals);
+  visualFrame = requestAnimationFrame(animateVisuals);
 }
-requestAnimationFrame(animateVisuals);
+
+function ensureTimers() {
+  if (typeof htmx === 'undefined' || !htmx.find) return;
+  const text = htmx.find('[timer][data-render="text"]');
+  const elapsed = htmx.find('[data-elapsed]');
+  if (text && !textTick) textTick = setInterval(renderTextTimers, 2000);
+  if (!text && textTick) { clearInterval(textTick); textTick = 0; }
+  if (elapsed && !elapsedTick) elapsedTick = setInterval(renderElapsedTimers, 1000);
+  if (!elapsed && elapsedTick) { clearInterval(elapsedTick); elapsedTick = 0; }
+  if (!visualFrame && htmx.find('[timer][data-render="circle"]')) {
+    visualFrame = requestAnimationFrame(animateVisuals);
+  }
+}
+
+function watchTimers() {
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', watchTimers, {once: true});
+    return;
+  }
+  new MutationObserver(ensureTimers).observe(document.body, {childList: true, subtree: true});
+  ensureTimers();
+}
+
+watchTimers();

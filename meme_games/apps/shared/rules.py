@@ -18,6 +18,15 @@ starts the lobby is locked: teams and roles are fixed for the round.
 The board is 25 words. The team that moves first has 9 cards, the other has 8,
 7 are neutral, and 1 is the assassin (also called the bomb).
 
+## Writing a word pack
+
+Use one short, familiar word per line. Include at least 25 distinct words to
+keep the board entirely on theme. Capitalization does not distinguish words,
+and a shorter list normally brings in fallback words. If the host skips seen
+words, you need 25 distinct words that nobody playing has seen in this pack.
+Mix categories so a clue can link several cards without fitting the whole
+board. For example, "port" could connect "ship" and "wine".
+
 ## Playing
 
 On your team's turn the spymaster gives a clue plus a number. The clue must not
@@ -68,6 +77,15 @@ least one team and every team needs its minimum members. The host picks the word
 pack. Default settings: 60 seconds per round, first to 40 points, +1 per correct
 guess, no penalty for a mistake.
 
+## Writing a word pack
+
+Put one guessable word or short phrase on each line. Pick things players
+can describe quickly without saying any part of the answer, such as "ladder"
+or "traffic light". Mix easy and harder entries. The game shuffles the list
+and normally reuses it when it runs out. Include enough for several timed
+turns, especially if the host skips words anyone has seen in this pack.
+In player-submitted mode, players supply the words instead.
+
 ## The round
 
 Every member of the active team votes to start; the round begins when all of
@@ -115,6 +133,7 @@ written on yours.
 
 ## Setup
 
+Who Am I uses player-written cards and does not draw from word packs.
 The lobby may set a topic (for example "cartoon characters", "scientists",
 "things in a kitchen"). Each player writes the card for the next player in
 order. The game starts when there are at least two players and every player has
@@ -194,12 +213,26 @@ pays for a shared word. Different pays for a word nobody else wrote. Topics
 deals six lines from its own deck and pays when somebody else wrote the same
 word on that same line. The topic deck is shuffled once when the match starts, and again if the host
 picks another deck between rounds. Each topics round takes the next six lines,
-so a line is not repeated until the deck runs out. The prompt deck is shuffled
+reshuffling when fewer than six lines remain. The prompt deck is shuffled
 at the start, again when the host picks another one between rounds, and again
 once every question has been dealt.
 
 At least two players join the game, then the host starts it. The lobby locks
 while a match is running.
+
+## Writing word packs
+
+Make two separate packs. For same and different rounds, write one open-ended
+prompt per line, such as "Name something you pack for a picnic". Include at
+least one prompt, ideally one per planned prompt round. Each should have
+enough familiar answers for a player to give six.
+
+For topics rounds, write one short category per line, such as "Pizza topping"
+or "Ocean animal". Include at least six topics to start and aim for six per
+topics round to avoid repeats. Players give one answer per topic. In both
+packs, leave out answers, numbering and headings. Every line can be dealt.
+If the host skips seen entries, each deal needs enough fresh lines for
+everyone playing. Include extras for returning players.
 
 ## A round
 
@@ -238,11 +271,109 @@ and it is often not what people in general would say. Scores reset when a new
 game starts.'''
 
 
+WRONGCHAT_RULES = '''# Wrong Chat
+
+One person gets a different question. Even that person has to figure out who
+it is. Play with 3–12 players. The host chooses the number of rounds, up to
+the number of available pairs. The default is 5.
+
+## Choose a question deck
+
+The host can change decks before a match. To make your own, open **Word Packs**
+and write one pair per line, like `What would you say at a wedding? | What would you say at a funeral?`
+Use a single | between two different questions that invite similar replies.
+Either question can go to the outsider. Reversing the questions still counts
+as a duplicate pair. Include at least one unique pair per round. If the host
+skips seen questions, both questions must be new to everyone playing, so avoid
+reusing a question across pairs.
+
+## Send a reply
+
+Read your question privately and write one short answer. Keep the question
+to yourself. Once you send your reply, it is locked. Spectators can follow
+the discussion, but they never get a question or a vote.
+
+## Find the outsider
+
+Everyone's replies appear together with their names. Read them, talk it over
+out loud or in the lobby chat, and defend your own answer. Avoid quoting the
+question. If you think you got the odd question, try to blend in.
+
+Choose another player and lock in your vote. Everyone votes, even the outsider.
+Ballots stay private. The last vote reveals both questions, the outsider and
+the number of votes each player received.
+
+## Score
+
+- Earn **1 point** for guessing the outsider.
+- The outsider is caught only if they get more votes than anyone else.
+  Otherwise they escape and earn **2 points**. A tie lets them escape.
+
+The host deals the next round. The highest total wins, and players who tie
+share the win. If someone loses their connection they can reopen the same
+link on the same browser. The host can also end a match and clear the scores.
+When the host resets the match, disconnected players return to the spectator
+list and can join again.'''
+
+
+LITERALLYME_RULES = '''# Literally Me
+
+One player is in the spotlight each round. Everyone answers the same question
+as that person. Can you tell which answer they actually wrote?
+
+## Setup
+
+At least three players join. The host chooses a question deck and how many
+times each player gets the spotlight. Everyone gets a turn before anyone goes
+twice. The default is one turn each.
+
+The host can change decks between rounds. Make your own in **Word Packs**
+with one question per line. Put `{name}` where the featured player's name
+should go. This lobby remembers which questions it has seen in each deck,
+even across new games. Normally questions come around again once the deck
+runs out. Turn on **Skip words seen by any player** in Round settings to
+exclude questions that any seated player has seen in this pack across lobbies.
+If none are left, change decks or turn off that setting. You can review or
+clear your own history in Word Packs.
+
+## Write an answer
+
+For example, “What would Greg text if he were an hour late to his own wedding?”
+Greg might put “5 min”. Everyone else tries to sound like Greg too. Think
+about his choice of words, punctuation and favourite excuses.
+
+Write privately and press **Submit answer**. If someone already wrote the
+same thing, try a different reply so the choices are distinct.
+
+## Find the real answer
+
+Once everyone has answered, the replies appear in random order without
+names. Greg knows his own answer, so he watches this part. Everyone else
+chooses the reply they think Greg wrote. You get one guess and you can't
+pick your own reply.
+
+## Score
+
+The last guess reveals the authors and who picked each reply.
+
+- Earn **1 point** for guessing the real answer.
+- Earn **1 point** for each person who picked your impersonation.
+
+You can score both ways in one round. The host deals the next question.
+The highest score wins, and players who tie for first share the win.
+
+If a player disconnects, they can rejoin the same round. The host can also
+choose **New game** to clear the scores and move offline players to the
+spectators.'''
+
+
 RULES: dict[str, str] = {
     'codenames': CODENAMES_RULES,
     'alias': ALIAS_RULES,
     'whoami': WHOAMI_RULES,
     'hivemind': HIVEMIND_RULES,
+    'wrongchat': WRONGCHAT_RULES,
+    'literallyme': LITERALLYME_RULES,
 }
 
 GAMES_WITH_RULES: list[str] = list(RULES)

@@ -6,7 +6,7 @@ from collections import defaultdict
 
 from ...core import *
 from ...domain import *
-from ..word_packs.domain import WordPack, WordPackRepo
+from ..word_packs.domain import RoundViews, WordPack, WordPackRepo
 
 
 ANSWERS_PER_ROUND, ANSWER_MAX = 6, 60
@@ -40,6 +40,7 @@ class HiveRound:
     answers: dict[str, list[str]] = field(default_factory=dict)  # uid -> words as typed
     kind: str = 'same'
     topics: list[str] = field(default_factory=list)
+    pack_id: str = ''
 
     def words(self, uid: str) -> list[str]:
         """This player's non-empty words, in cell order."""
@@ -70,11 +71,14 @@ class HiveRound:
         """Cells that earn a point. Same and topics pay for a shared word, different
         pays for a word nobody else wrote. Topics only compare a cell with that same row."""
         owners = self.owners()
-        scored = set()
+        scored, seen = set(), set()
         for uid, words in self.answers.items():
             for index, word in enumerate(words):
                 normalized = normalize_answer(word)
                 if not normalized: continue
+                if self.kind != 'topics':
+                    if (uid, normalized) in seen: continue
+                    seen.add((uid, normalized))
                 shared = len(owners[self._key(index, normalized)]) > 1
                 if shared != (self.kind == 'different'): scored.add((uid, index))
         return scored
@@ -121,6 +125,8 @@ class HiveMindState:
     revealed: list[HiveRound] = field(default_factory=list)
     timer: Timer = field(default_factory=Timer)
     timer_token: int = 0
+    skip_seen: bool = False
+    views: RoundViews = field(default_factory=RoundViews)
 
     @property
     def finished(self) -> bool:
@@ -175,15 +181,33 @@ class HiveMindState:
 
     def start(self, uids: list[str]) -> bool:
         if not self.can_start(uids): return False
+        if self.skip_seen and not self._prepare_unseen(uids): return False
         self.players = set(uids)
         self.round_number = 0
         self.revealed.clear()
-        if self._plays_prompts(): self._reshuffle()
-        else: self.order, self.dealt = [], 0
-        if self.topics: self._shuffle_topics()
+        if not self.skip_seen:
+            if self._plays_prompts(): self._reshuffle()
+            else: self.order, self.dealt = [], 0
+            if self.topics: self._shuffle_topics()
         self._deal()
         self.phase = HivePhase.WRITING
         self.arm_timer()
+        return True
+
+    def _prepare_unseen(self, players) -> bool:
+        """Check the next deal before leaving the lobby or the scored round.
+        Both the deck and the enabled round types can change between deals."""
+        kinds = self.enabled_kinds()
+        topics = kinds[self.round_number % len(kinds)] == 'topics'
+        pack = self.topicpack if topics else self.wordpack
+        if not pack: return False
+        dealt = (word for r in self.revealed if r.pack_id == pack.id
+                 for word in (r.topics or [r.question]))
+        words = DI.get(WordPackRepo).unseen(pack, players, dealt)
+        if len(words) < (ANSWERS_PER_ROUND if topics else 1): return False
+        random.shuffle(words)
+        if topics: self.topic_order, self.topic_dealt = words, 0
+        else: self.order, self.dealt = words, 0
         return True
 
     def _reshuffle(self):
@@ -211,6 +235,8 @@ class HiveMindState:
         self.round_number += 1
         self.answers.clear()
         self.ready.clear()
+        pack = self.topicpack if self.round_kind() == 'topics' else self.wordpack
+        self.views = RoundViews(pack.id if pack else '')
         if self.round_kind() == 'topics':
             self.question = ''
             self.round_topics = self._take_topics()
@@ -248,7 +274,7 @@ class HiveMindState:
         seated = set(self.players) | set(self.answers)
         self.revealed.append(HiveRound(
             self.question, {uid: self._six(self.answers.get(uid, [])) for uid in seated},
-            kind=self.round_kind(), topics=list(self.round_topics)))
+            kind=self.round_kind(), topics=list(self.round_topics), pack_id=self.views.pack_id))
         self.answers.clear()
         self.ready.clear()
         self.phase = HivePhase.REVEAL
@@ -279,6 +305,7 @@ class HiveMindState:
 
     def next_round(self) -> bool:
         if self.phase != HivePhase.REVEAL or self.finished: return False
+        if self.skip_seen and not self._prepare_unseen(self.players): return False
         self._deal()
         self.phase = HivePhase.WRITING
         self.arm_timer()

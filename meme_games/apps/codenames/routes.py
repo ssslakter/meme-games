@@ -26,6 +26,8 @@ def pre_init(req: Request): return lobby_state(req, CODENAMES)
 def game_update(reciever: LobbyMember, lobby: Lobby):
     return (Spectators(reciever, lobby, hx_swap_oob='true'),
             Game(reciever, lobby, hx_swap_oob='true'),
+            EventLog(lobby.state, hx_swap_oob='true'),
+            PackSelectButton(lobby.state, hx_swap_oob='true'),
             HostSettings(reciever, lobby, oob=True))
 
 
@@ -34,8 +36,11 @@ async def update_all(lobby):
 
 
 async def _render_game_event(event: LobbyChanged, lobby: Lobby):
-    if event.game == CODENAMES and event.topics & {'game', 'settings'}:
+    if event.game != CODENAMES: return
+    if event.topics & {'game', 'settings'}:
         await update_all(lobby)
+    elif 'roster' in event.topics:
+        await notify_all(lobby, lambda receiver, *_: HostSettings(receiver, lobby, oob=True))
 
 
 lobby_events.subscribe(_render_game_event)
@@ -48,8 +53,9 @@ def rejected(req, error): return add_toast(req.session, str(error), 'error')
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     user: User = req.state.user
+    options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        user, lobby_id, CODENAMES, **new_lobby_options(req))
+        user, lobby_id, CODENAMES, ip=client_ip(req), **options)
     # Switching games deliberately returns everyone to spectator mode. Drop any
     # Codenames seat left in the in-memory state when a lobby comes back later.
     for uid in list(lobby.state.players):
@@ -57,12 +63,9 @@ def index(req: Request, lobby_id: str = None):
             lobby.state.remove_player(uid)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
     req.session['lobby_id'] = lobby.id
     return Page(lobby.get_member(user.uid) or user, lobby)
-
-
-def redirect(lobby_id: str): return Redirect(index.to(lobby_id=lobby_id))
 
 
 @rt
@@ -83,7 +86,7 @@ async def toggle_spymaster(req: Request):
 @rt
 def editor_readonly(req: Request, id: str):
     _, state, member = pre_init(req)
-    return SelectEditor(member, wordpack_manager.get_by_id(id), state)
+    return SelectEditor(member, wordpack_manager.get_by_id(id, CODENAMES), state)
 
 
 @rt
@@ -101,10 +104,10 @@ async def select_pack(req: Request, id: str):
 
 @rt
 async def update_settings(req: Request, clue_seconds: int = 0, guess_seconds: int = 0,
-                          unlimited_guesses: bool = False):
+                          unlimited_guesses: bool = False, skip_seen: bool = False):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.update_settings(
-        lobby, member, clue_seconds, guess_seconds, unlimited_guesses)
+        lobby, member, clue_seconds, guess_seconds, unlimited_guesses, skip_seen)
     except ActionRejected as error: return rejected(req, error)
 
 
@@ -126,7 +129,7 @@ async def pause_game(req: Request):
 async def start_game(req: Request):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.start(lobby, member)
-    except ActionRejected: return add_toast(req.session, 'Each team needs two players and a spymaster', 'error')
+    except ActionRejected as error: return rejected(req, error)
 
 
 @rt
@@ -155,12 +158,6 @@ async def restart_game(req: Request):
     lobby, _, member = pre_init(req)
     try: await codenames_actions.restart(lobby, member)
     except ActionRejected as error: return rejected(req, error)
-
-
-@rt
-def show_host_settings(req: Request):
-    lobby, _, member = pre_init(req)
-    return HostSettings(member, lobby)
 
 
 ws_url = lobby_ws('/codenames')

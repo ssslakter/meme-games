@@ -1,9 +1,11 @@
 from itertools import cycle
 from meme_games.domain import *
 from meme_games.core import *
-from meme_games.apps.word_packs.domain import WordPackRepo
+from meme_games.apps.word_packs.domain import RoundViews, WordPackRepo
 from .team import *
 from .config import GameConfig
+
+PLAYER_WORD_MAX, PLAYER_WORDS_MAX = 60, 50
 
 class StateMachine(Enum):
     def _generate_next_value_(name: str, start, count, last_values): return name.lower()
@@ -35,6 +37,7 @@ class GuessEntry:
 
 @dataclass
 class GameState:
+    reset_on_switch = True
     config: GameConfig = field(default_factory=GameConfig)
     state: StateMachine = field(default=StateMachine.WAITING_FOR_PLAYERS)
     teams: Dict[int, Team] = field(default_factory=dict)
@@ -55,6 +58,7 @@ class GameState:
     guess_log: List[GuessEntry] = field(default_factory=list)
     votes: set[str] = field(default_factory=set)
     timer: Timer = field(default_factory=Timer)
+    views: RoundViews = field(default_factory=RoundViews)
 
     def has_voted(self, player: LobbyMember) -> bool: return player.uid in self.votes
 
@@ -86,7 +90,9 @@ class GameState:
 
     def change_config(self, config: GameConfig):
         config.wordpack = self.config.wordpack
-        if self.in_progress(): config.player_words = self.config.player_words
+        if self.in_progress():
+            config.player_words = self.config.player_words
+            config.skip_seen = self.config.skip_seen
         self.config = config
 
     def can_start(self) -> bool:
@@ -127,7 +133,9 @@ class GameState:
                     self.review_team.points += points
                 self.review_team = self.review_player = self.review_guesser = None
                 self.guess_log.clear()
-                if self.config.player_words and not self.word_pool and not self.skipped_words and self.active_word is None:
+                if self.config.skip_seen and not self.config.player_words and not self.word_pool:
+                    self.state = StateMachine.FINISHED
+                elif self.config.player_words and not self.word_pool and not self.skipped_words and self.active_word is None:
                     self.state = (StateMachine.FINISHED if self.word_round == 2 else
                                   StateMachine.BETWEEN_WORD_ROUNDS)
                     if self.state == StateMachine.BETWEEN_WORD_ROUNDS: self.reset_votes()
@@ -136,6 +144,7 @@ class GameState:
         if reset_votes: self.reset_votes()
 
     def start_round(self) -> None:
+        self.views = RoundViews('' if self.config.player_words else self.config.wordpack.id)
         self.state = StateMachine.ROUND_PLAYING
         self.active_word = self.next_word()
         self.timer.set(self.config.time_limit)
@@ -157,6 +166,7 @@ class GameState:
             return (len(team) and team.times_played >= len(team) and
                     team.times_played % len(team) == 0 and
                     max(self.player_points(member) for member in team.members) >= self.config.max_score)
+        if self.active_team is None: return False
         return (any(self.team_points(t) >= self.config.max_score for t in self.teams.values()) and
                 all(t.times_played == self.active_team.times_played for t in self.teams.values()))
 
@@ -170,15 +180,24 @@ class GameState:
         return (len(self.teams) == 1 and self.check_win_condition() and
                 self.player_points(player) == max(self.player_points(member) for member in self.active_team.members))
 
-    def start_game(self):
+    def pack_words(self) -> list[str]:
+        pack = self.config.wordpack
+        if not pack: return []
+        if not self.config.skip_seen: return pack.words
+        return DI.get(WordPackRepo).unseen(pack, (p.uid for p in self.players()))
+
+    def start_game(self) -> bool:
+        words = [] if self.config.player_words else self.pack_words()
+        if not self.config.player_words and not words: return False
         self.turn = 0
         self.assign_turn()
         if self.config.player_words:
             self.state = StateMachine.COLLECTING_WORDS
             self.timer.set(self.config.word_collection_time)
-            return
-        self.start_word_round(self.config.wordpack.words)
+            return True
+        self.start_word_round(words)
         self.state = StateMachine.VOTING_TO_START
+        return True
 
     def start_word_round(self, words: List[str], round_number: int = 1) -> None:
         self.word_round = round_number
@@ -190,6 +209,7 @@ class GameState:
     def next_word(self, recycle_skipped: bool = True) -> Optional[str]:
         if self.word_pool: return self.word_pool.pop()
         if not self.config.player_words:
+            if self.config.skip_seen: return None
             self.word_pool = random.sample(self.all_words, len(self.all_words))
         elif recycle_skipped and self.skipped_words:
             self.word_pool, self.skipped_words = self.skipped_words, []
@@ -205,7 +225,13 @@ class GameState:
     def submit_words(self, player: LobbyMember, words: str, finalized: bool = False) -> bool:
         if (self.state != StateMachine.COLLECTING_WORDS or not self.team_by_player(player) or
                 player.uid in self.submitted_players): return False
-        self.submitted_words[player.uid] = [word.strip() for word in words.splitlines() if word.strip()]
+        cleaned = []
+        for word in words.splitlines():
+            word = word.strip()
+            if not word: continue
+            if len(word) > PLAYER_WORD_MAX or len(cleaned) >= PLAYER_WORDS_MAX: return False
+            cleaned.append(word)
+        self.submitted_words[player.uid] = cleaned
         if finalized: self.submitted_players.add(player.uid)
         return True
 
@@ -287,11 +313,15 @@ class GameState:
         self.guess_log.append(GuessEntry(self.active_word, self.config.correct_guess_score
                                          if correct else self.config.mistake_penalty, skipped=not correct))
         if self.config.player_words and not correct: self.skipped_words.append(self.active_word)
+        if not self.config.player_words and self.timer.finished:
+            # The last answer goes straight to review. Leave the next word for the next turn.
+            self.active_word = None
+            return not self.word_pool
         self.active_word = self.next_word(recycle_skipped=correct)
         return self.active_word is None
 
     def change_guess_points(self, guess_id: str, delta: int) -> Optional[GuessEntry]:
-        if self.state != StateMachine.REVIEWING: return None
+        if delta not in (-1, 1) or self.state != StateMachine.REVIEWING: return None
         guess = next((g for g in self.guess_log if g.id == guess_id), None)
         if not guess: return
         guess.points += delta

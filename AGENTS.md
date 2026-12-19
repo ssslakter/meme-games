@@ -1,11 +1,18 @@
-This file provides guidance to Agents when working with code in this repository. Always test in `dev` environment as it has all needed dependencies.
+This file provides guidance to Agents when working with code in this repository. Always test in `dev` environment as it has all needed dependencies. This project is a website for different social games that also allows for customizable themes and games with agents (only for certain games).
+
+## Organizational
+
+This `AGENTS.md` file should be in sync with the codebase, after you apply changes, go and check that concents of this file reflect the actual state of the project and update it if neccessary.
+All games on the site should be consistent with each other, reuse shared ui elements, classes and interfaces.
+
 
 ## Commands
 
 ```sh
 pixi run app                          # serve on 0.0.0.0:8000
 pixi run app --host 127.0.0.1 --port 9000   # use this instead of hand-rolling uvicorn
-pixi run test                         # full suite (the task lives in the dev feature)
+pixi run test                         # web app suite (the task lives in the dev feature)
+(cd mcp_gateway && uv run --locked --group dev pytest -q)  # separate MCP gateway suite
 pixi run -e dev pytest tests/test_whoami.py::test_name -q   # one test
 DEV=TRUE pixi run app                 # autoreload on meme_games/**
 DB_PATH=/tmp/x.db pixi run app        # defaults to data/data.db; data_dir is its parent
@@ -32,6 +39,42 @@ wire a game in, and a new game touches all of them:
 `main.py` sorts each router so `/{lobby_id}` is matched last — otherwise
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
 
+Both the web editor and MCP use `WordPack.set_games` and `set_tags`. The app
+validates game IDs against `PACK_GAMES` and `apps/shared/rules.py` so the
+separately packaged MCP gateway can handle new games. Pack tools use an
+active player session independently of the current game's action adapter.
+
+Lobby ids are ASCII and at most 32 characters. One client IP may hold at most
+5 lobbies with nobody connected. `/metrics` skips session and user creation.
+Unused users older than 30 days are pruned if they are in no lobby, authored
+no pack, and have no word history or agent session. New user ids are
+`secrets.token_urlsafe(12)`.
+
+Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
+when necessary and chat fills the remaining height. Who Am I keeps its draggable
+board. Use `SettingsPopup` for additional options and render the current values
+for guests with editing disabled.
+Hive Mind and Literally Me share the ranked player rail and results in
+`apps/shared/scoreboard.py` through `ScoreGame` and `Result`.
+
+Word-based games are listed in `PACK_GAMES` in `apps/word_packs/domain.py`.
+An empty or null `WordPack.games` means all games. Pass the game ID to both
+`get_all` and `get_by_id` for in-game selection. Use `metadata_only=True` for
+listings that do not need the word list. Wrong Chat also validates question pairs.
+User-defined tags live in `WordPack.tags_`, one per line. They affect search only.
+Server caps: nickname 32 characters, pack name 40, pack entry 200, 2000 entries
+per pack, upload 256 KiB. Alias player words: 50 per player, 60 characters each.
+Codenames clue/guess timers are clamped to 0–600 seconds.
+Word history lives in `seen_words`, keyed by user, pack and normalized text.
+Use `RoundViews.record` where a player receives pack content, including partial
+updates. Reset it on each deal. With `skip_seen` enabled, filter by the union of
+the seated players' histories. Wrong Chat tracks each question separately.
+Literally Me records the original `{name}` template so the same question
+counts once across different featured players.
+Use `GameArt(game)` for the home card and lobby, with `static/images/<game>.svg`.
+Use `WaitingCard` for lobbies with a single start button. Pass the start route
+for the host and `None` for guests.
+
 **Rendering is per-receiver.** `notify_all(lobby, fn)` calls `fn(member, lobby)`
 for every connected member, so the same update renders differently per person —
 this is what keeps a Who Am I player from seeing their own label. Push updates
@@ -57,7 +100,11 @@ plausible, so this fails silently.
 
 **Themes are not stylesheets.** `static/styles/themes/*.css` are loaded by the
 user through Settings into `localStorage['meme-games.custom-css']` and injected
-as `<style id="custom-css">`. Editing a theme file changes nothing in an open
+as `<style id="custom-css">`. Sakura, Christmas, and Autumn Grove paint landscape
+art on `.mg-background` for every page. The default theme, with no custom CSS,
+uses a quiet Wada combination (ivory ground, cobalt point, tyrian ink). The optional Live2D companion lives in
+`static/scripts/common/live2d_companion.js` and stays off the 404 page, which
+still mounts the large model. Editing a theme file changes nothing in an open
 browser until it is re-imported:
 
 ```js
@@ -91,6 +138,9 @@ Tailwind's JIT `uk-theme-yellow` block is injected later still, so a theme's
   never fires. Open with hyperscript `init ... call UIkit.modal(me).show()`.
 - A modal rendered inside `.mg-page` is trapped by its `isolate` stacking
   context and paints under the navbar; `LobbyPage` returns it as a sibling.
+- Use `DialogClose()` for the close icon. Themes can reposition regular
+  `.uk-btn` elements. `PackPickerModal` keeps the icon outside the content
+  that htmx replaces.
 
 **HTML responses are `no-store`** (`core/middleware/no_store.py`). These pages are
 per-user and live, and a cached one replayed on Back resurrects state the server

@@ -235,7 +235,8 @@ def test_alias_host_gets_game_management_controls():
     assert 'hx-confirm' not in html
     assert 'data-uk-toggle="target: #alias-restart-confirm"' in html
     assert 'hx-post="/alias/restart_game"' in to_xml(RestartConfirmation())
-    assert HostGameActions(guest, GameState()) is None
+    guest_html = to_xml(HostGameActions(guest, GameState()))
+    assert 'Shuffle teams' not in guest_html and 'alias-host-controls' in guest_html
 
 
 def test_player_written_words_block_wordpack_selection():
@@ -633,3 +634,41 @@ def test_lobby_rules_are_shared_by_buttons_and_state():
     assert not game.can_change_wordpack()
     assert 'disabled' in to_xml(PackSelectButton(game))
     assert 'Game in progress' in to_xml(PackSelectContents(host, game))
+
+
+def test_last_answer_does_not_spend_an_unshown_word_and_player_words_have_no_pack_history():
+    from meme_games.apps.word_packs.domain import WordPackRepo
+    from meme_games.core import DI
+    player = LobbyMember(user=User('alias-timer', 'Host'), is_player=True)
+    pack = WordPack(words_=['apple', 'pear'])
+    game = GameState(config=GameConfig(wordpack=pack, skip_seen=True))
+    game.create_team().append(player)
+    assert game.start_game()
+    game.start_round()
+    CurrentWord(game)
+    first = game.active_word
+    game.timer.finished = True
+    assert not game.guess_word(player, True)
+    game.next_state()
+    game.next_state()
+    assert game.state == StateMachine.VOTING_TO_START and len(game.word_pool) == 1
+    game.restart()
+    game.config.player_words = True
+    assert game.start_game()
+    assert game.submit_words(player, 'custom', finalized=True)
+    assert game.finish_word_collection()
+    game.start_round()
+    CurrentWord(game)
+    assert DI.get(WordPackRepo).seen_words(pack.id, player.uid) == [first]
+
+
+def test_zero_max_score_does_not_crash_and_score_edits_are_one_point():
+    game = GameState(config=GameConfig(max_score=0), teams={'a': Team(), 'b': Team()})
+    assert game.config.max_score == 1
+    game.config.max_score = 0
+    assert game.check_win_condition() is False
+    game.state = StateMachine.REVIEWING
+    game.guess_log = [GuessEntry('cat', 1, id='g')]
+    assert game.change_guess_points('g', 99999) is None
+    assert game.guess_log[0].points == 1
+    assert game.change_guess_points('g', 1).points == 2

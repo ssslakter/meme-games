@@ -42,4 +42,4 @@ test = "pytest tests/ -q"
 
 
 [dependency-groups]
-dev = ["ipykernel>=6.29.5,<7", "pip-tools", "pytest"]
+dev = ["ipykernel>=6.29.5,<7", "pytest"]

@@ -1,4 +1,4 @@
-from ..shared.utils import register_route, lobby_state
+from ..shared.utils import register_route, lobby_state, client_ip
 from ..shared.ws_route import lobby_ws
 from ..shared.spectators import notify_roster_changed
 from meme_games.core import *
@@ -37,6 +37,15 @@ async def broadcast(lobby: Lobby, settings: bool = False) -> None:
     await notify_all(lobby, lambda r, *_: game_update(r, lobby, settings))
 
 
+async def _render_alias_roster(event: LobbyChanged, lobby: Lobby):
+    if event.game != ALIAS or 'roster' not in event.topics or not lobby.state: return
+    await notify_all(lobby, lambda receiver, *_: (
+        HostGameActions(receiver, lobby.state), ConfigLobby(receiver, lobby.state, oob=True)))
+
+
+lobby_events.subscribe(_render_alias_roster)
+
+
 def still_running(lobby: Lobby, game_state: GameState, state: gm.StateMachine) -> bool:
     '''A background timer outlives restarts and game switches; it may only act on the game that started it.'''
     return lobby.current_game == ALIAS and lobby.state is game_state and game_state.state == state
@@ -45,7 +54,7 @@ def still_running(lobby: Lobby, game_state: GameState, state: gm.StateMachine) -
 @rt
 def editor_readonly(req: Request, id:str):
     _, game, p = pre_init(req)
-    return SelectEditor(p, wordpack_manager.get_by_id(id), game)
+    return SelectEditor(p, wordpack_manager.get_by_id(id, ALIAS), game)
 
 @rt
 def pack_select(req: Request) -> FT:
@@ -57,7 +66,7 @@ async def select_pack(req: Request, id: str):
     lobby, game, p = pre_init(req)
     if not is_host(p) or not game.can_change_wordpack():
         return add_toast(req.session, 'Cannot select a wordpack now', 'error')
-    pack = wordpack_manager.get_by_id(id)
+    pack = wordpack_manager.get_by_id(id, ALIAS)
     if not pack: return add_toast(req.session, "Wordpack not found", "error")
     lobby.state.config.wordpack = pack
     await broadcast(lobby)
@@ -68,8 +77,12 @@ async def new_team(req: Request):
     if game_state.team_by_player(p): return
     if lobby.locked or not game_state.can_add_team():
         return add_toast(req.session, "Cannot create a team now", "error")
+    if lobby_service.elsewhere(p.uid, lobby.id):
+        return add_toast(req.session, ELSEWHERE, 'error')
     team = game_state.create_team()
-    await join_team(req, team.id)
+    result = await join_team(req, team.id)
+    if p not in team: game_state.delete_team(team.id)
+    return result
 
 @rt
 async def join_team(req: Request, team_id: str):
@@ -106,16 +119,25 @@ async def update_settings(req: Request, config: gm.GameConfig):
 def index(req: Request, lobby_id: str = None):
     if not lobby_id: return fresh_lobby_redirect(index.to(lobby_id=random_id()), req)
     u: User = req.state.user
+    options = new_lobby_options(req)
     lobby, was_created = lobby_service.get_or_create(
-        u, lobby_id, ALIAS, persistent=False, **new_lobby_options(req))
+        u, lobby_id, ALIAS, persistent=False, ip=client_ip(req), **options)
     if was_created:
         lobby_service.update(lobby)
-        if 'allow_agents' in req.query_params: return Redirect(index.to(lobby_id=lobby.id))
+        if options: return Redirect(index.to(lobby_id=lobby.id))
+    _drop_benched(lobby)
     m = lobby.get_member(u.uid)
     req.session['lobby_id'] = lobby.id
     return Page(m or u, lobby)
 
-def redirect(lobby_id: str): return Redirect(index.to(lobby_id=lobby_id))
+
+def _drop_benched(lobby: Lobby) -> None:
+    '''Seats left behind when a switch unseated everyone, before anyone can rejoin.'''
+    game = lobby.state
+    if not game or game.in_progress(): return
+    for team_id, team in list(game.teams.items()):
+        team.members[:] = [member for member in team.members if member.is_player]
+        if not team.members: game.delete_team(team_id)
 
 
 @rt
@@ -125,7 +147,8 @@ async def start_game(req: Request):
         return add_toast(req.session, ELSEWHERE, 'error')
     if not is_host(p) or not game.can_start():
         return add_toast(req.session, "Cannot start game", "error")
-    game.start_game()
+    if not game.start_game():
+        return add_toast(req.session, 'No words left. Choose another pack or allow repeats.', 'error')
     lobby.lock()
     await broadcast(lobby, settings=True)
     if game.state == gm.StateMachine.COLLECTING_WORDS:
@@ -164,7 +187,7 @@ async def random_wordpack(req: Request):
     lobby, game, p = pre_init(req)
     if not is_host(p) or not game.can_change_wordpack():
         return add_toast(req.session, 'Cannot change the wordpack now', 'error')
-    packs = wordpack_manager.get_all()
+    packs = wordpack_manager.get_all(game=ALIAS)
     if not packs: return add_toast(req.session, 'No wordpacks available', 'error')
     game.config.wordpack = random.choice(packs)
     await broadcast(lobby)
@@ -248,14 +271,16 @@ async def submit_words(req: Request, words: str = '', finalized: bool = False) -
     lobby, game_state, p = pre_init(req)
     if game_state.state != gm.StateMachine.COLLECTING_WORDS or not is_player(p):
         return add_toast(req.session, 'Cannot add words now', 'error')
-    game_state.submit_words(p, words, finalized)
+    if not game_state.submit_words(p, words, finalized):
+        return add_toast(req.session, 'Use at most 50 words of 60 characters each', 'error')
     return WordCollectionPanel(p, game_state) if finalized else WordCollectionStatus(p, game_state)
 
 
 @rt
 async def change_guess_points(req: Request, guess_id: str, delta: int):
     lobby, game_state, p = pre_init(req)
-    if not is_player(p): return add_toast(req.session, "You cannot change score", "error")
+    if not is_player(p) or delta not in (-1, 1):
+        return add_toast(req.session, "You cannot change score", "error")
     entry = game_state.change_guess_points(guess_id, delta)
     if not entry: return add_toast(req.session, "Guess not found", "error")
     def update(r: LobbyMember, *_):

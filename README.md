@@ -1,6 +1,12 @@
 # meme-games
 Random social games to have fun with friends
 
+## Private games
+
+Check **Hide new lobby from Monitor** on the home page before choosing a game.
+Anyone with the lobby link can still join. The host can change visibility in
+**Game settings** at any time. Switching games keeps the same visibility.
+
 ## How to run
 1. Run locally
 ```sh
@@ -32,13 +38,14 @@ Deep Sea, Evangelion, or Retro Web. Press **Save changes** to keep a theme. Exis
 saved copies remain editable; choose a theme again to load its newest version.
 Theme CSS and effect preferences stay in the current browser.
 
-Background effects, pointer interaction, the Christmas companion, and themed timers
+Background effects, pointer interaction, the corner companion, and themed timers
 have independent switches. Motion follows the device's reduced-motion preference
-by default; choose **Still** to stop decorative animation. Click the Christmas
-companion for a snowfall burst, or use her close button to hide her until enabled
-again in Settings.
+by default; choose **Still** to stop decorative animation. The companion is the
+animated girl from the 404 page: she sits in the corner and follows the pointer.
+Use her close button to hide her until enabled again in Settings.
 
-The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
+The default look, before a theme is chosen, uses a quiet palette: ivory paper,
+cobalt buttons, and dark blue ink. The CSS editor accepts ordinary CSS without `@import`. Themes can customize shared
 components through `.mg-navbar`, `.mg-game-card`, `.mg-round-center`, `.mg-label`,
 and the existing color variables. These additional hooks control atmosphere and timers:
 
@@ -89,6 +96,8 @@ MCP_GATEWAY_SECRET=replace-private MCP_AUTH_TOKEN=replace-public docker compose 
 Configure shared-token clients with the gateway URL and `Authorization: Bearer <MCP_AUTH_TOKEN>`.
 
 In either mode, a host must enable **Allow agents to join** before clients call `join_lobby`. Each call returns an independent opaque `player_session`. Agents use that handle for state, actions, events, and leaving. The `wait_for_events` cursor preserves ordered invalidations across reconnects.
+
+Agents can read `get_game_rules` for any registered game before joining. With an active player session they can browse the shared library and create or edit their own packs. See [MCP word pack tools](mcp_gateway/README.md#word-packs) for game formats and examples.
 
 Game actions are namespaced (`codenames_*` and `whoami_*`). `get_game_state` returns the receiver-specific state and the exact actions currently available. Who Am I agents join the player circle automatically; human-only question turns stay verbal, while turns involving an agent use structured questions and yes/no/not-sure answers.
 

@@ -1,0 +1,74 @@
+.mg-game-wrongchat {
+  overflow-wrap: anywhere;
+  --wc-tint: color-mix(in srgb, hsl(var(--primary)) 11%, hsl(var(--card)));
+}
+
+.wc-header h1, .wc-stage :is(h2, p) { margin: 0; }
+.mg-game-wrongchat h1 { font-size: 1.35rem; letter-spacing: -.035em; font-weight: 750; }
+.mg-game-wrongchat h2 { font-size: 1.13rem; font-weight: 650; }
+.mg-game-wrongchat .wc-stage {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px hsl(var(--foreground) / .04);
+  min-width: 0;
+}
+
+.wc-heading, .wc-row, .wc-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.wc-heading, .wc-row { flex-wrap: wrap; }
+.wc-heading, .wc-option { justify-content: space-between; }
+.wc-meta {
+  color: hsl(var(--muted-foreground));
+  font-size: .875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.wc-stage { display: grid; gap: 1.2rem; padding: clamp(1rem, 2vw, 1.5rem); }
+.wc-deck-choice { padding: .35rem .5rem; font-size: 1rem; line-height: 1.25; border-top: 1px solid hsl(var(--border)); overflow-wrap: anywhere; }
+.wc-deck-choice button { flex-shrink: 0; }
+.wc-deck-choice p { margin: 0; }
+.wc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+
+.wc-gain { color: hsl(var(--muted-foreground)); font-size: .82rem; }
+.wc-header .wc-art { width: 3.6rem; height: auto; }
+.wc-round, .wc-result {
+  background: var(--wc-tint);
+  border-radius: .5rem;
+  padding: .35rem .7rem;
+  font-weight: 600;
+  font-size: .85rem;
+}
+.wc-private, .wc-pair > div, .wc-bubble {
+  padding: 1rem 1.2rem;
+  border-radius: .8rem .8rem .8rem .15rem;
+  background: var(--wc-tint);
+}
+.wc-kicker { font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.wc-private .wc-question, .wc-pair p { margin-top: .5rem; font-weight: 550; line-height: 1.45; }
+[data-phase="writing"] .wc-question { font-size: 1.35rem; }
+.wc-bubble { background: hsl(var(--muted)); margin: 0 0 .85rem auto !important; width: fit-content; border-radius: .8rem .8rem .15rem; }
+.wc-list { display: grid; gap: .6rem; }
+.wc-option { padding: .75rem 1rem; border: 1px solid hsl(var(--border)); border-radius: .8rem; }
+.wc-option > :last-child { flex-shrink: 0; }
+.wc-option .wc-reply { margin: .25rem 0 0 2.5rem; line-height: 1.45; }
+label.wc-option { cursor: pointer; }
+.wc-option input { width: 1.1rem; height: 1.1rem; accent-color: hsl(var(--foreground)); }
+label.wc-option:is(:hover, :focus-within), .wc-option:has(:checked), .wc-option[data-outsider] { border-color: hsl(var(--primary)); }
+.wc-option:has(:checked), .wc-option[data-outsider] { background: var(--wc-tint); }
+.wc-pair > div:first-child { background: hsl(var(--muted)); }
+.wc-result { justify-content: center; padding: .85rem; font-size: 1.125rem; }
+
+@media (max-width: 640px) {
+  .wc-pair { grid-template-columns: minmax(0, 1fr); }
+  .wc-header .wc-art { display: none; }
+  .wc-header h1 { font-size: 1.1rem; }
+  .wc-header .uk-btn { padding-inline: .5rem; }
+  .wc-option { padding: .7rem; }
+  .wc-option .wc-reply { margin-left: 0; }
+  .wc-option > .wc-meta { max-width: 5rem; }
+}

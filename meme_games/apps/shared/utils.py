@@ -14,13 +14,6 @@ def Statics(ext: str ='css', static_path: str|Path = 'static', wc: str = None, *
             for f in static_path.rglob(wc)]
 
 
-def int2css(value: int, unit: str = 'px'):
-    return f'{value}{unit}'
-
-def int2px(value: int):
-    return int2css(value, 'px')
-
-
 ROUTES: list[APIRouter] = []
 def register_route(rt):
     if rt not in ROUTES: ROUTES.append(rt)
@@ -41,19 +34,16 @@ def lobby_state(req, game: str = None):
 
 # page name -> url, or a callable building one from a lobby id
 PAGES_REGISTRY: dict[str, str | Callable[[str], str]] = {}
-# lucide names, shared by the home cards and the "select game" menu
 GAME_ICONS = {
     'Alias': 'megaphone',
     'Codenames': 'fingerprint',
     'Who Am I': 'venetian-mask',
+    'Wrong Chat': 'messages-square',
     'Hive Mind': 'brain-circuit',
+    'Literally Me': 'copy-check',
 }
 # game key -> (display name, url builder), for switching the game of an existing lobby
 GAME_PAGES: dict[str, tuple[str, Callable[[str], str]]] = {}
-
-
-def register_page(name: str, url: str | Callable[[str], str]):
-    PAGES_REGISTRY[name] = url
 
 
 def register_game_page(game: str, name: str, url: Callable[[str], str]):
@@ -69,14 +59,17 @@ def page_url(url: str | Callable[[str], str], lobby_id: str = None) -> str:
 
 def new_lobby_options(req: Request) -> dict:
     """Preferences attached by the creating browser; ignored for existing lobbies."""
-    value = req.query_params.get('allow_agents')
-    return {'allow_agents': value in ('1', 'true')} if value is not None else {}
+    return {key: req.query_params[key] in ('1', 'true')
+            for key in ('allow_agents', 'hidden_from_monitor') if key in req.query_params}
+
+
+def client_ip(req: Request) -> str:
+    return req.client.host if req.client else ''
 
 
 def fresh_lobby_redirect(url: str, req: Request):
-    value = req.query_params.get('allow_agents')
-    if value is None: return Redirect(url)
-    return Redirect(f"{url}?allow_agents={'1' if value in ('1', 'true') else '0'}")
+    query = '&'.join(f'{key}={int(value)}' for key, value in new_lobby_options(req).items())
+    return Redirect(f'{url}?{query}' if query else url)
 
 
 def game_url(game: str, lobby_id: str) -> Optional[str]:
