@@ -67,7 +67,11 @@ Original theme illustrations and their generation prompts are documented in
 
 The MCP gateway is a separate package in `mcp_gateway/`; the web application does not install its dependencies unless you opt in.
 
-Set a private app-to-gateway secret and a deployment bearer token for MCP clients, then run both processes:
+For a **ChatGPT plugin**, follow the [OAuth setup](mcp_gateway/README.md#chatgpt-plugin-with-oauth).
+The gateway issues a separate grant for each connection. Trusted players approve access
+in their browser with a server access key.
+
+For **shared bearer authentication**, set a private app-to-gateway secret and a deployment bearer token for MCP clients, then run both processes:
 
 ```sh
 MCP_GATEWAY_SECRET=replace-private pixi run app
@@ -82,7 +86,9 @@ Alternatively, start the optional Compose profile:
 MCP_GATEWAY_SECRET=replace-private MCP_AUTH_TOKEN=replace-public docker compose --profile mcp up --build -d
 ```
 
-Configure MCP clients with the gateway URL and `Authorization: Bearer <MCP_AUTH_TOKEN>`. A host must enable **Allow agents to join** before clients call `join_lobby`; each call returns an independent opaque `player_session`. Agents use that handle for state, actions, events, and leaving. The `wait_for_events` cursor preserves ordered invalidations across reconnects.
+Configure shared-token clients with the gateway URL and `Authorization: Bearer <MCP_AUTH_TOKEN>`.
+
+In either mode, a host must enable **Allow agents to join** before clients call `join_lobby`. Each call returns an independent opaque `player_session`. Agents use that handle for state, actions, events, and leaving. The `wait_for_events` cursor preserves ordered invalidations across reconnects.
 
 Game actions are namespaced (`codenames_*` and `whoami_*`). `get_game_state` returns the receiver-specific state and the exact actions currently available. Who Am I agents join the player circle automatically; human-only question turns stay verbal, while turns involving an agent use structured questions and yes/no/not-sure answers.
 

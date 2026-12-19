@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import httpx
 
@@ -14,10 +14,26 @@ class GameAPIError(RuntimeError):
 @dataclass(frozen=True)
 class Settings:
     app_url: str
-    gateway_secret: str
-    auth_token: str
+    gateway_secret: str = field(repr=False)
+    auth_token: str = field(repr=False)
     allowed_hosts: tuple[str, ...]
     allowed_origins: tuple[str, ...]
+    oauth_issuer: str = ''
+    oauth_access_key: str = field(default='', repr=False)
+    oauth_db: str = 'oauth.db'
+
+    def __post_init__(self):
+        if not self.gateway_secret:
+            raise ValueError('MCP_GATEWAY_SECRET is required')
+        if self.oauth_issuer or self.oauth_access_key:
+            if self.auth_token:
+                raise ValueError('Unset MCP_AUTH_TOKEN when enabling OAuth')
+            if not self.oauth_issuer or not self.oauth_access_key:
+                raise ValueError('OAuth requires MCP_OAUTH_ISSUER and MCP_OAUTH_ACCESS_KEY')
+            if self.gateway_secret == self.oauth_access_key:
+                raise ValueError('MCP_OAUTH_ACCESS_KEY must differ from MCP_GATEWAY_SECRET')
+        elif not self.auth_token:
+            raise ValueError('MCP_AUTH_TOKEN or OAuth configuration is required')
 
 
 class GameClient:

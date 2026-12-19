@@ -10,6 +10,7 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Mount
 
 from .client import GameClient, Settings
+from .oauth import OAuth, SCOPE
 
 
 @dataclass
@@ -68,25 +69,29 @@ class BearerMiddleware:
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http': return await self.app(scope, receive, send)
         headers = {key.lower(): value for key, value in scope['headers']}
-        scheme, _, token = headers.get(b'authorization', b'').decode().partition(' ')
-        if scheme.lower() != 'bearer' or not hmac.compare_digest(token, self.auth_token):
+        scheme, _, token = headers.get(b'authorization', b'').partition(b' ')
+        if scheme.lower() != b'bearer' or not hmac.compare_digest(token, self.auth_token.encode()):
             return await PlainTextResponse('Invalid MCP credential', 401)(scope, receive, send)
         await self.app(scope, receive, send)
 
 
 def build_gateway(settings: Settings, client=None):
+    oauth = OAuth(settings.oauth_issuer, settings.oauth_access_key, settings.oauth_db) if settings.oauth_issuer else None
     client = client or GameClient(settings)
-    mcp = MCPServer('Meme Games', instructions=(
+    mcp = MCPServer('Meme Games', auth=oauth.auth if oauth else None, token_verifier=oauth, instructions=(
         'Join an existing lobby to receive a private player_session. Keep that handle secret and pass it '
         'to every state, event, leave, and game-action tool. Read state before acting; state reads return '
         'only what changed since your previous read.'))
 
-    @mcp.tool()
+    meta = {'securitySchemes': [{'type': 'oauth2', 'scopes': [SCOPE]}]} if oauth else None
+    tool = mcp.tool(meta=meta)
+
+    @tool
     async def join_lobby(lobby_code: str, name: str) -> JoinResult:
         """Join an agent-enabled existing lobby as a new spectator with a unique name."""
         return JoinResult(**await client.join(lobby_code, name))
 
-    @mcp.tool()
+    @tool
     async def get_game_rules(game: Literal['codenames', 'alias', 'whoami']) -> RulesResult:
         """Return the full rules for one game: 'codenames', 'alias' or 'whoami'. The text
         covers what winning looks like, the exact mechanics as this app implements them,
@@ -96,7 +101,7 @@ def build_gateway(settings: Settings, client=None):
         needed."""
         return RulesResult(**await client.rules(game))
 
-    @mcp.tool()
+    @tool
     async def get_game_state(player_session: str, full: bool = False) -> StateResult:
         """Read game state. Returns only what changed since your last read
         ({full: false, revision, changes}); pass full=true to re-read everything
@@ -106,7 +111,7 @@ def build_gateway(settings: Settings, client=None):
         to you. Anything listed in `available_actions` can be done right now."""
         return StateResult(**await client.state(player_session, full))
 
-    @mcp.tool()
+    @tool
     async def wait_for_events(player_session: str, cursor: int = 0, timeout_seconds: int = 25) -> EventResult:
         """Wait up to 25 seconds for changes. Reuse next_cursor on the next call.
         Each event's `happened` lines carry the content of what occurred - the question
@@ -117,7 +122,7 @@ def build_gateway(settings: Settings, client=None):
         return EventResult(events=[GameEvent(**event) for event in payload['events']],
                            next_cursor=payload['next_cursor'])
 
-    @mcp.tool()
+    @tool
     async def leave_lobby(player_session: str) -> ToolResult:
         """Close this player session and remove its player from the lobby."""
         return ToolResult(**await client.leave(player_session))
@@ -125,44 +130,44 @@ def build_gateway(settings: Settings, client=None):
     async def act(player_session: str, name: str, arguments=None):
         return ToolResult(**await client.action(player_session, name, arguments))
 
-    @mcp.tool()
+    @tool
     async def lobby_say(player_session: str, text: str) -> ToolResult:
         """Say something to everyone in the lobby, humans and agents alike. Available at
         any time in any game. Use it to tell a player their guess was right, to agree on
         something, or just to talk - what you say arrives in everyone's event stream."""
         return await act(player_session, 'lobby_say', {'text': text})
 
-    @mcp.tool()
+    @tool
     async def codenames_join_team(player_session: str, team: str) -> ToolResult:
         """Join the red or blue Codenames team while the lobby is waiting."""
         return await act(player_session, 'codenames_join_team', {'team': team})
 
-    @mcp.tool()
+    @tool
     async def codenames_set_role(player_session: str, role: str) -> ToolResult:
         """Choose operative or spymaster after joining a Codenames team."""
         return await act(player_session, 'codenames_set_role', {'role': role})
 
-    @mcp.tool()
+    @tool
     async def codenames_give_clue(player_session: str, clue: str, number: int) -> ToolResult:
         """As the active Codenames spymaster, give a one-word clue and target count."""
         return await act(player_session, 'codenames_give_clue', {'clue': clue, 'number': number})
 
-    @mcp.tool()
+    @tool
     async def codenames_reveal_card(player_session: str, card_id: str) -> ToolResult:
         """As an active Codenames operative, reveal an unrevealed card by ID."""
         return await act(player_session, 'codenames_reveal_card', {'card_id': card_id})
 
-    @mcp.tool()
+    @tool
     async def codenames_end_turn(player_session: str) -> ToolResult:
         """End your Codenames team's guessing turn."""
         return await act(player_session, 'codenames_end_turn')
 
-    @mcp.tool()
+    @tool
     async def codenames_spectate(player_session: str) -> ToolResult:
         """Leave your current game seat and become a spectator when legal."""
         return await act(player_session, 'codenames_spectate')
 
-    @mcp.tool()
+    @tool
     async def whoami_write_card(player_session: str, text: str) -> ToolResult:
         """Write or revise the hidden identity card for your next Who Am I player.
         Allowed at any point in the game, including during another player's turn.
@@ -170,18 +175,18 @@ def build_gateway(settings: Settings, client=None):
         the current topic and no longer fits - rewrite it rather than waiting."""
         return await act(player_session, 'whoami_write_card', {'text': text})
 
-    @mcp.tool()
+    @tool
     async def whoami_ask_question(player_session: str, question: str) -> ToolResult:
         """Ask up to three yes/no questions on your turn. A no answer ends further questioning."""
         return await act(player_session, 'whoami_ask_question', {'question': question})
 
-    @mcp.tool()
+    @tool
     async def whoami_answer_question(
             player_session: str, answer: Literal['yes', 'no', 'not_sure']) -> ToolResult:
         """Answer the current Who Am I question with yes, no, or not_sure."""
         return await act(player_session, 'whoami_answer_question', {'answer': answer})
 
-    @mcp.tool()
+    @tool
     async def whoami_write_notes(player_session: str, text: str) -> ToolResult:
         """Replace your own Who Am I notes - the scratchpad shown beside your card.
         Only write notes when a player has asked you to keep them, or when you were
@@ -191,7 +196,7 @@ def build_gateway(settings: Settings, client=None):
         include anything you want to keep."""
         return await act(player_session, 'whoami_write_notes', {'text': text})
 
-    @mcp.tool()
+    @tool
     async def whoami_end_turn(player_session: str) -> ToolResult:
         """Advance after a no answer, three questions, or whenever you choose to end your turn."""
         return await act(player_session, 'whoami_end_turn')
@@ -206,5 +211,6 @@ def build_gateway(settings: Settings, client=None):
             try: yield
             finally: await client.close()
 
-    app = Starlette(routes=[Mount('/', app=mcp_app)], lifespan=lifespan)
-    return BearerMiddleware(app, settings.auth_token), mcp, client
+    routes = oauth.routes() if oauth else []
+    app = Starlette(routes=[*routes, Mount('/', app=mcp_app)], lifespan=lifespan)
+    return (app if oauth else BearerMiddleware(app, settings.auth_token)), mcp, client
