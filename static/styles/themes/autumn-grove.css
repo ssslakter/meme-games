@@ -395,38 +395,24 @@ summary:focus-visible {
 }
 
 body {
-  background-color: hsl(var(--background)) !important;
-  background-image: none !important;
+  background-image: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
 }
 
-html.dark body { background-image: none !important; }
+html.dark body {
+  background-image: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') !important;
+}
 
 .mg-background {
-  background-color: hsl(var(--background)) !important;
-  background-image:
-    radial-gradient(ellipse at 16% 0, #fcc79b55, transparent 52%),
-    radial-gradient(ellipse at 84% 18%, #b2b73e28, transparent 46%) !important;
+  background: linear-gradient(110deg, #f3e5cbdd, #eac99488 55%, #c48c4e55), url('/static/images/themes/autumn-forest.webp') center / cover !important;
   filter: none !important;
 }
 
 html.dark .mg-background {
-  background-color: hsl(var(--background)) !important;
-  background-image:
-    radial-gradient(ellipse at 16% 0, #65351455, transparent 52%),
-    radial-gradient(ellipse at 84% 18%, #b2b73e22, transparent 46%) !important;
+  background: linear-gradient(110deg, #1d170fee, #251c15bb 55%, #24181099), url('/static/images/themes/autumn-forest.webp') center / cover !important;
 }
-
-.mg-background::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: max(min(16rem, 36vh), 24vw);
-  background: url("/static/images/themes/autumn-grove.webp") center 62% / cover no-repeat;
-  opacity: .92;
-  pointer-events: none;
-}
-
-html.dark .mg-background::after { opacity: .55; }
 
 .mg-background > div { background: transparent !important; backdrop-filter: none !important; }
 
