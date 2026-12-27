@@ -1,0 +1,51 @@
+static/styles/app.css
+  s_5d24addc4033bf::t_0f777f2b3cd190 54
+  s_5d24addc4033bf::t_2adfaae1f21e9f 40
+  s_5d24addc4033bf::t_24c2c42b9ff37d 31-33,65-67
+  s_5d24addc4033bf::t_981c7296c856bf 43-44,57,60-61
+  s_5d24addc4033bf::t_e24ef709417f5f 34,46-49,51-53,55-56,58-59
+  s_5d24addc4033bf::t_ba1b0829c516dd 45
+static/styles/themes/sakura.css
+  s_5d24addc4033bf::t_94a55f279685eb 245-247,250-252,255-257,260-261
+static/styles/codenames.css
+  s_5d24addc4033bf::t_3bf05b8c150159 144-147
+  s_5d24addc4033bf::t_0cffa679c0398d 151-153,157-159,163-165,168-169,171,173-176
+static/styles/themes/deep-sea.css
+  s_5d24addc4033bf::t_cfedd5c7b9ff98 317-319,323-325,329-331,335
+static/styles/themes/retro.css
+  s_5d24addc4033bf::t_cbe5772455e41f 431-433,437-439,443-445,449
+  s_5d24addc4033bf::t_f541e4c8469ad4 632
+static/styles/themes/autumn-grove.css
+  s_5d24addc4033bf::t_9a748e3e9b5091 312-314,318-320,324-326,330-331
+static/styles/themes/evangelion.css
+  s_5d24addc4033bf::t_702bd755835125 290-292,295-297,300-302,305-306,308
+static/styles/themes/christmas.css
+  s_5d24addc4033bf::t_0933d3f2e9db39 205
+  s_5d24addc4033bf::t_fb08c6b9f9b41f 234-236,239-241,244-246,249-250,252
+static/styles/theme-timers.css
+  s_5d24addc4033bf::t_06d95273a7440c 24
+AGENTS.md
+  s_5d24addc4033bf::t_81bfa1c492f9a3 57
+  s_5d24addc4033bf::t_9aca6e70edc5dc 58-59
+static/scripts/common/socket.js
+  s_5d24addc4033bf::t_a30b5a79a08129 68,72
+  s_5d24addc4033bf::t_8597afeff69a6a 155-156
+  s_5d24addc4033bf::t_698705f3825cff 55
+  s_5d24addc4033bf::t_e77ae8a0943211 140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5ac56b575d4b4cab7c41dee0259242059f9d01e2",
+  "prompts": {},
+  "sessions": {
+    "s_5d24addc4033bf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a706b545-f95e-4ab4-b568-73125daad0a0",
+        "model": "headless"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
