@@ -21,7 +21,7 @@
 .mg-art-readout {
   position: relative;
   min-width: 0;
-  font-size: 1.15rem;
+  font-size: var(--mg-timer-readout-size, 1.5rem);
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;

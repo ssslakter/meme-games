@@ -287,25 +287,25 @@ summary:focus-visible {
 
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #c43c1c !important;
-  background: #f3c2b4 !important;
-  color: #4a160c !important;
+  border-color: #8a2814 !important;
+  background: #c44a2c !important;
+  color: #fff6f2 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #3d6b8a !important;
-  background: #c9dce8 !important;
-  color: #163044 !important;
+  border-color: #2a516c !important;
+  background: #3d6f90 !important;
+  color: #f3f8fb !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #8a7a62 !important;
-  background: #e6dcc8 !important;
-  color: #2f281c !important;
+  border-color: #7a6a52 !important;
+  background: #c2b294 !important;
+  color: #241e16 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  border-color: #18130f !important;
-  background: #18130f !important;
+  border-color: #ff922b !important;
+  background: #100e0c !important;
   color: #ff922b !important;
-  box-shadow: 0 0 0 1px #18130f, 0 0 18px #ff780033 !important;
+  box-shadow: 0 0 18px #ff780033 !important;
 }
 
 ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }

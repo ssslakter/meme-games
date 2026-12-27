@@ -309,26 +309,26 @@ h1, h2, h3, h4, h5,
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #a8422a !important;
-  background: #f6d3c4 !important;
-  color: #4a1a0f !important;
+  border-color: #7e2e1c !important;
+  background: #b84a32 !important;
+  color: #fff6f1 !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #4a6f86 !important;
-  background: #d3e2ea !important;
-  color: #16303e !important;
+  border-color: #2f5368 !important;
+  background: #3f6d86 !important;
+  color: #f3f8fb !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #a89372 !important;
-  background: #ece0cb !important;
-  color: #43372a !important;
+  border-color: #8a7454 !important;
+  background: #c4ae8c !important;
+  color: #2c2418 !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  border-color: #1e150e !important;
-  background: #1e150e !important;
+  border-color: #f7ead6 !important;
+  background: #16100c !important;
   color: #f7ead6 !important;
   box-shadow: 0 10px 26px rgba(30, 21, 14, .38) !important;
 }

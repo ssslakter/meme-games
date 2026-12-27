@@ -202,7 +202,7 @@ html.dark .mg-background::after { opacity: .58; }
 }
 
 .mg-art-heading, .mg-art-caption { display: none; }
-.mg-art-readout { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1; font-variant-numeric: tabular-nums; color: #194b5b; text-shadow: 0 2px 0 #fff; }
+.mg-art-readout { font-family: Georgia, serif; font-size: var(--mg-timer-readout-size, 1.5rem); line-height: 1; font-variant-numeric: tabular-nums; color: #194b5b; text-shadow: 0 2px 0 #fff; }
 
 .mg-art-track {
   width: 100%;
@@ -231,25 +231,25 @@ html.dark .mg-background::after { opacity: .58; }
 
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #b32c43 !important;
-  background: #f8d0d4 !important;
-  color: #5a1420 !important;
+  border-color: #8e2234 !important;
+  background: #b43348 !important;
+  color: #fff6f4 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #2a6f8f !important;
-  background: #d4eef4 !important;
-  color: #143848 !important;
+  border-color: #1d5a74 !important;
+  background: #2a7394 !important;
+  color: #f3fbfe !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #b7a48a !important;
-  background: #f3ead8 !important;
-  color: #3d3428 !important;
+  border-color: #8d7a5c !important;
+  background: #c2ae8e !important;
+  color: #2c2418 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  border-color: #1a2e24 !important;
-  background: #1a2e24 !important;
+  border-color: #f3efe6 !important;
+  background: #101614 !important;
   color: #f4efe4 !important;
-  box-shadow: 0 10px 24px rgba(26, 46, 36, .28) !important;
+  box-shadow: 0 10px 24px rgba(8, 12, 10, .4) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

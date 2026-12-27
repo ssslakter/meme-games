@@ -428,25 +428,25 @@ html.dark .mg-word-entry[data-result="skipped"] { background-color: rgba(255, 60
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #800000 !important;
-  background: #ffcccc !important;
-  color: #400000 !important;
+  border-color: #5a0000 !important;
+  background: #c43c3c !important;
+  color: #fff4f4 !important;
   box-shadow: 3px 3px 0 #800000 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #000080 !important;
-  background: #ccccff !important;
-  color: #000040 !important;
+  border-color: #00005a !important;
+  background: #3d4db8 !important;
+  color: #f4f4ff !important;
   box-shadow: 3px 3px 0 #000080 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #666 !important;
-  background: #eee !important;
-  color: #222 !important;
+  border-color: #555 !important;
+  background: #c8c4b4 !important;
+  color: #1c1c1c !important;
   box-shadow: 3px 3px 0 #666 !important;
 }
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  border-color: #000 !important;
+  border-color: #ff0 !important;
   background: #000 !important;
   color: #ff0 !important;
   box-shadow: 3px 3px 0 #ff0 !important;
@@ -629,7 +629,7 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
   border: 3px inset #eee;
   background: repeating-linear-gradient(#ffce7509 0 1px, transparent 1px 3px), #151710;
   color: #ffce75;
-  font: 700 1.15rem/1 'Courier New', monospace;
+  font: 700 var(--mg-timer-readout-size, 1.5rem)/1 'Courier New', monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.08em;
   text-align: center;

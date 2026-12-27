@@ -54,8 +54,9 @@ Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scro
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
 board. The lobby shell keeps the tools rail beside the game from 1440px; below
 that the tools stack above the board. Timer size lives in `--mg-timer-ring-size`,
-`--mg-timer-bar-width`, and `--mg-timer-digital-width`. Codenames columns follow
-the board container, not the viewport. Use `SettingsPopup` for additional options
+`--mg-timer-bar-width`, `--mg-timer-digital-width`, and `--mg-timer-readout-size`.
+The Codenames bomb keeps a light outline so a dark fill stays visible on a dark page.
+Codenames columns follow the board container, not the viewport. Use `SettingsPopup` for additional options
 and render the current values for guests with editing disabled.
 Hive Mind and Literally Me share the ranked player rail and results in
 `apps/shared/scoreboard.py` through `ScoreGame` and `Result`.

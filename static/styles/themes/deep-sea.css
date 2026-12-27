@@ -314,25 +314,25 @@ html:not(.dark) .mg-timer {
 [data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
 
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #d4586a !important;
-  background: #ffe0e2 !important;
-  color: #4d1420 !important;
+  border-color: #9a3040 !important;
+  background: #c44d5c !important;
+  color: #fff6f7 !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #3f9fb8 !important;
-  background: #d3f0f6 !important;
-  color: #0b3844 !important;
+  border-color: #1f6d82 !important;
+  background: #2d86a0 !important;
+  color: #f3fbfd !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #8fa3a8 !important;
-  background: #e6eef0 !important;
-  color: #2f3d41 !important;
+  border-color: #6d8086 !important;
+  background: #b7c6ca !important;
+  color: #1d2a2e !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  border-color: #02121a !important;
+  border-color: #d7f4ef !important;
   background: #02121a !important;
   color: var(--mg-sea-foam) !important;
   box-shadow: 0 10px 28px rgba(2, 18, 26, .5), inset 0 0 24px rgba(79, 227, 208, .18) !important;

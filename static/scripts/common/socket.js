@@ -52,6 +52,7 @@
     awaitingSnapshot = false;
     retries = 0;
     clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
     hideSplash();
   }
 
@@ -64,11 +65,11 @@
 
   function scheduleReconnect() {
     const api = live() && live().publicInterface;
-    if (!api || typeof api.reconnect !== "function") return;
-    clearTimeout(reconnectTimer);
+    if (!api || typeof api.reconnect !== "function" || reconnectTimer) return;
     const delay = Math.min(8000, 400 * 2 ** Math.min(retries, 4));
     retries += 1;
     reconnectTimer = setTimeout(() => {
+      reconnectTimer = 0;
       if (!socketElt() || !down) return;
       const sock = live() && live().socket;
       if (sock && (sock.readyState === WebSocket.OPEN || sock.readyState === WebSocket.CONNECTING)) return;
@@ -136,6 +137,7 @@
     if (!elt || elt.nodeType !== 1 || !elt.hasAttribute("ws-connect")) return;
     lastBeat = Date.now();
     clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
     watch();
     if (!down) return;
     awaitingSnapshot = true;
@@ -150,6 +152,8 @@
   window.addEventListener("online", () => {
     if (!socketElt() || !down) return;
     retries = 0;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
     scheduleReconnect();
   });
 

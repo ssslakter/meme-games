@@ -141,33 +141,39 @@ html.dark {
   filter: none !important;
 }
 
+[data-page="codenames"] .mg-word-card[data-color] .text-xs {
+  opacity: .82;
+}
+
 /* Themes paint `.mg-game-card` with `!important`, which wipes Tailwind fills and
    leaves only the colour label. These fills have to survive that. */
 [data-page="codenames"] .mg-word-card[data-color="red"] {
-  border-color: #ef4444 !important;
-  background: #fee2e2 !important;
-  color: #450a0a !important;
+  border-color: #9f1d32 !important;
+  background: #c44558 !important;
+  color: #fff7f8 !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="blue"] {
-  border-color: #3b82f6 !important;
-  background: #dbeafe !important;
-  color: #172554 !important;
+  border-color: #1d4f86 !important;
+  background: #2f6fad !important;
+  color: #f4f8ff !important;
 }
 
 [data-page="codenames"] .mg-word-card[data-color="neutral"] {
-  border-color: #a8a29e !important;
-  background: #f5f5f4 !important;
-  color: #1c1917 !important;
+  border-color: #8a7b64 !important;
+  background: #c4b49a !important;
+  color: #2a241c !important;
 }
 
-/* Default theme only: bundled themes restyle this afterwards. On a dark page a
-   slate-900 bomb is the same colour as the table, so it needs a light ring. */
+/* Bomb contrast is game state. Themes repaint the fill, so the ring lives here
+   as outline: a later theme box-shadow cannot wipe it. */
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
-  background: #070707 !important;
+  background: #0b0b0b !important;
   color: #fff !important;
-  border-color: #fff !important;
-  box-shadow: 0 0 0 1px #070707, 0 0 0 3px #fff !important;
+  border-color: #f3efe6 !important;
+  box-shadow: 0 0 0 1px #0b0b0b !important;
+  outline: 2px solid #f3efe6 !important;
+  outline-offset: 1px;
 }
 
 /*-------------------------------- Event log ---------------------------------*/
