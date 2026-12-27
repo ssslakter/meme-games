@@ -1,0 +1,76 @@
+meme_games/apps/whoami/routes.py
+  s_5d24addc4033bf::t_7c5110d27e4c44 60
+static/styles/themes/autumn-grove.css
+  s_5d24addc4033bf::t_4d1210495295e2 488-489,491
+  s_5d24addc4033bf::t_94867bd5e2b71d 501
+  s_5d24addc4033bf::t_84f4ce59aed2a5 506-507
+  s_5d24addc4033bf::t_8fa86d66c6606b 510-511
+  s_5d24addc4033bf::t_028aee52711c87 479-480
+meme_games/apps/shared/ws_route.py
+  s_5d24addc4033bf::t_c8cee12457098d 1-2,20-30,35-42
+static/styles/theme-timers.css
+  s_5d24addc4033bf::t_93281426633b00 5,8-9
+  s_5d24addc4033bf::t_f05b81a0f98bc9 17,24,32
+static/styles/themes/christmas.css
+  s_5d24addc4033bf::t_bba8fda83bbb63 209
+  s_5d24addc4033bf::t_b1418743e258fe 182
+  s_5d24addc4033bf::t_6d50dcefa7d5e1 188,190-191
+  s_5d24addc4033bf::t_311de7e3918649 204-205
+static/styles/codenames.css
+  s_5d24addc4033bf::t_56d98a66f16ed7 14,19
+  s_5d24addc4033bf::t_ba7a4013d8afca 15-18,22-33,35-37
+static/styles/themes/deep-sea.css
+  s_5d24addc4033bf::t_b83f3227ed7e48 499-500
+  s_5d24addc4033bf::t_53dca39ca958a5 509-510,512
+  s_5d24addc4033bf::t_42e2397f672804 527-529
+meme_games/apps/codenames/components/game.py
+  s_5d24addc4033bf::t_2b61eb9aa6a208 101
+  s_5d24addc4033bf::t_fb0c421198c6cc 276-283
+  s_5d24addc4033bf::t_eeb0e3938c9298 168
+meme_games/apps/hivemind/components.py
+  s_5d24addc4033bf::t_37bb0a2a366371 43
+meme_games/apps/hivemind/routes.py
+  s_5d24addc4033bf::t_2b2b2b125f8531 146
+static/styles/app.css
+  s_5d24addc4033bf::t_115ae2b81f782b 31-32,35-56
+  s_5d24addc4033bf::t_7ff1287fa45a75 57
+static/styles/themes/sakura.css
+  s_5d24addc4033bf::t_80b09e41817b2d 250
+  s_5d24addc4033bf::t_b07366b95cd0cb 232,234-235
+  s_5d24addc4033bf::t_1bf15fcdfa4236 244-245
+  s_5d24addc4033bf::t_aef457d8cd05dc 226
+static/styles/themes/evangelion.css
+  s_5d24addc4033bf::t_6c9864d69ea876 276-277
+  s_5d24addc4033bf::t_1b837ba14118a7 200,202
+  s_5d24addc4033bf::t_1d29e4fe635744 194
+  s_5d24addc4033bf::t_6824bc3e769fe2 273-275,278
+static/styles/themes/retro.css
+  s_5d24addc4033bf::t_1ccc378abb1bc0 601,603-604
+  s_5d24addc4033bf::t_930ef136375869 641
+  s_5d24addc4033bf::t_021f6246038e8e 614
+  s_5d24addc4033bf::t_40c395ad33fa7e 628,632
+  s_5d24addc4033bf::t_c2472492b51744 593-594
+AGENTS.md
+  s_5d24addc4033bf::t_bd767b8bdd5a8a 85-91
+static/scripts/common/socket.js
+  s_5d24addc4033bf::t_f1be6ceec0a1bf 17-21,66-67,69,73-75,80,86-89,105,158,160-162
+  s_5d24addc4033bf::t_2c0dfaa518f694 3-14,22-62,65,68,70-72,76-79,81-85,90-104,106-123,125-128,131,135-157
+meme_games/apps/alias/components/game.py
+  s_5d24addc4033bf::t_cced4242008b98 49-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c8afd7a2a47f25d8d95f4cd794540040eb764d17",
+  "prompts": {},
+  "sessions": {
+    "s_5d24addc4033bf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a706b545-f95e-4ab4-b568-73125daad0a0",
+        "model": "headless"
+      },
+      "human_author": "Slava Chaunin <67190162+Ssslakter@users.noreply.github.com>"
+    }
+  }
+}
