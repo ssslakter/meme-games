@@ -590,7 +590,7 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 .uk-btn:focus-visible { outline: 1px dotted currentColor !important; outline-offset: -5px; }
 
 .mg-timer {
-  width: 5.75rem;
+  width: var(--mg-timer-bar-width);
   flex: 0 0 auto;
   color: #ffce75 !important;
   filter: none;
@@ -598,7 +598,7 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 
 .mg-timer-art {
   position: relative;
-  width: 5.75rem;
+  width: var(--mg-timer-bar-width);
   min-width: 0;
   padding: .25rem;
   gap: .2rem;
@@ -647,9 +647,9 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 
 .mg-art-progress {
   height: 100%;
-  width: 100%;
+  width: calc(var(--mg-timer-remaining, 1) * 100%);
   background: repeating-linear-gradient(90deg, #000080 0 10px, #3e61a2 10px 12px, transparent 12px 14px);
-  transform-origin: left;
+  transform: none;
 }
 
 .mg-art-caption {

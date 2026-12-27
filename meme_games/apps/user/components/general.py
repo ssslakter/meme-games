@@ -96,9 +96,9 @@ def IdentitySettings(u: User) -> FT:
 def CustomCssSettings() -> FT:
     themes = (
         ('christmas', 'Christmas', 'Candy canes, frosted glass & snowfall'),
-        ('sakura', 'Sakura', 'Blossoms, paper & a sushi countdown'),
-        ('autumn-grove', 'Autumn Grove', 'Golden woodland & drifting leaves'),
-        ('deep-sea', 'Deep Sea', 'Bioluminescence & a diving instrument'),
+        ('sakura', 'Sakura', 'Blossoms, paper & a petal ring'),
+        ('autumn-grove', 'Autumn Grove', 'Golden woodland & a wreath ring'),
+        ('deep-sea', 'Deep Sea', 'Bioluminescence & a porthole ring'),
         ('evangelion', 'Evangelion', 'Reactive A.T. field & a NERV clock'),
         ('retro', 'Retro Web', 'Pixel stars & an arcade countdown'),
     )

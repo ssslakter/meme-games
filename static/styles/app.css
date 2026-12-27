@@ -27,13 +27,32 @@
   fill: var(--mg-timer-progress) !important;
 }
 
-.mg-visual-timer { min-width: 0; max-width: 100%; }
-.mg-timer { flex: 0 0 auto; }
-.mg-timer-circle { display: var(--mg-timer-circle-display, block); width: 5rem; height: 5rem; }
-.mg-timer-digital { display: var(--mg-timer-digital-display, none); }
+:root {
+  --mg-timer-ring-size: clamp(3.35rem, 6.5vw, 5rem);
+  --mg-timer-bar-width: clamp(6.5rem, 16vw, 8.75rem);
+  --mg-timer-digital-width: clamp(6.75rem, 16vw, 8.25rem);
+}
 
-.mg-codenames-status, .mg-hivemind-head { min-width: 0; }
+.mg-visual-timer { min-width: 0; max-width: 100%; }
+.mg-timer { flex: 0 0 auto; max-width: 100%; }
+.mg-timer-circle { display: var(--mg-timer-circle-display, block); width: var(--mg-timer-ring-size) !important; height: var(--mg-timer-ring-size) !important; }
+.mg-timer-digital { display: var(--mg-timer-digital-display, none); width: 100%; }
+
+.mg-codenames-status, .mg-hivemind-head {
+  min-width: 0;
+  flex-wrap: wrap;
+  container-type: inline-size;
+}
 .mg-codenames-status .mg-timer, .mg-hivemind-head .mg-timer { margin-left: auto; }
+
+@container (max-width: 26rem) {
+  .mg-codenames-status .mg-timer,
+  .mg-hivemind-head .mg-timer {
+    --mg-timer-ring-size: 3.35rem;
+    --mg-timer-bar-width: 6.5rem;
+    --mg-timer-digital-width: 6.75rem;
+  }
+}
 
 .mg-connection-splash {
   position: fixed; inset: 0; z-index: 1200;
@@ -360,7 +379,7 @@ html.dark .mg-theme-toggle-thumb {
   padding-inline: 0;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   [data-page="whoami"] .mg-lobby-tools {
     position: fixed;
     top: 4.75rem;
@@ -684,7 +703,7 @@ html.dark .mg-theme-toggle-thumb {
    float over, the board's 11rem head room is empty space to scroll past, and a
    full-height rail with justify-between parked the spectator card a screen
    below the settings. */
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .mg-whoami-header {
     position: static;
     padding: 0 1rem .5rem;

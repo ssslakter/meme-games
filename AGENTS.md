@@ -52,8 +52,11 @@ no pack, and have no word history or agent session. New user ids are
 
 Games with a roster use `PlayerRail` inside `.mg-player-layout`. The roster scrolls
 when necessary and chat fills the remaining height. Who Am I keeps its draggable
-board. Use `SettingsPopup` for additional options and render the current values
-for guests with editing disabled.
+board. The lobby shell keeps the tools rail beside the game from 1440px; below
+that the tools stack above the board. Timer size lives in `--mg-timer-ring-size`,
+`--mg-timer-bar-width`, and `--mg-timer-digital-width`. Codenames columns follow
+the board container, not the viewport. Use `SettingsPopup` for additional options
+and render the current values for guests with editing disabled.
 Hive Mind and Literally Me share the ranked player rail and results in
 `apps/shared/scoreboard.py` through `ScoreGame` and `Result`.
 
@@ -128,7 +131,9 @@ file loads with no registration — and a deleted one 404s until restart.
 injected after `app.css`. Themes restyle `.uk-textarea`/`.uk-btn` wholesale with
 `!important`, which will repaint a component over the colour its own tokens just
 set — scope such rules (`.mg-label .mg-label-input`, not `.mg-label-input`).
-Tailwind's JIT `uk-theme-yellow` block is injected later still, so a theme's
+Codenames card fills live in `codenames.css` with `!important` for the same
+reason: a theme's `.mg-game-card` paint would otherwise leave only the colour
+label. Tailwind's JIT `uk-theme-yellow` block is injected later still, so a theme's
 `--primary` and friends need `!important` to stick.
 
 **Franken UI / MonsterUI sharp edges**

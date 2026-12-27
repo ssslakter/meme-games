@@ -76,7 +76,7 @@ def GameShell(main, tools, cls=(), **kwargs):
     return Div(
         main,
         tools,
-        cls=classes('mg-game-shell grid w-full items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]', cls),
+        cls=classes('mg-game-shell grid w-full items-start gap-6', cls),
         data_ui='game-shell',
         **kwargs,
     )

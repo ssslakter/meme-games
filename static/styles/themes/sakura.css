@@ -1,7 +1,7 @@
 :root {
   --mg-theme-scene: sakura;
-  --mg-timer-circle-display: none;
-  --mg-timer-art-display: grid;
+  --mg-timer-circle-display: block;
+  --mg-timer-art-display: none;
   --mg-sakura: #f27291;
   --mg-sakura-deep: #005b8d;
   --mg-plum: #091f44;
@@ -223,65 +223,18 @@ html.dark .uk-btn.uk-btn-primary {
 .uk-range { accent-color: hsl(var(--primary)); }
 ::selection { background: #f27291; color: #091f44; }
 
-.mg-timer { width: 5.75rem; flex: 0 0 auto; color: hsl(var(--primary)) !important; filter: none !important; }
+.mg-timer {
+  --mg-timer-progress: #f27291;
+  --mg-timer-track: #f5ecc2;
+  width: var(--mg-timer-ring-size);
+  flex: 0 0 auto;
+  color: #c45a78 !important;
+  filter: none !important;
+}
 .mg-visual-timer { width: 100%; }
-
-.mg-timer-art {
-  position: relative;
-  justify-items: center;
-  gap: .2rem;
-  min-width: 0;
-  width: 5.75rem;
-  padding: .35rem .4rem .4rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: .9rem;
-  background:
-    radial-gradient(ellipse at 0 0, #f2729130, transparent 60%),
-    hsl(var(--card));
-  box-shadow: 0 8px 20px #091f4415;
-}
-
-.mg-art-heading, .mg-art-caption { display: none; }
-.mg-art-readout { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1; color: hsl(var(--primary)); font-variant-numeric: tabular-nums; }
-
-.mg-art-track {
-  position: relative;
-  width: 100%;
-  height: .45rem;
-  overflow: hidden;
-  border: 3px solid #005b8d;
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse, #c67828 0 1px, transparent 1.3px) 0 0 / 5px 4px,
-    #f5ecc2;
-  box-shadow: 0 3px 0 #005b8d18;
-}
-
-.mg-art-progress {
-  width: 100%;
-  height: 100%;
-  transform: scaleX(var(--mg-timer-remaining, 1));
-  transform-origin: left;
-  border-radius: .8rem;
-  background:
-    repeating-linear-gradient(100deg, transparent 0 16px, #f5ecc285 16px 18px),
-    linear-gradient(#f7a0b6, #f27291);
-  box-shadow: inset 0 2px 0 #fff4;
-}
-
-.mg-art-track::after {
-  content: "";
-  position: absolute;
-  inset: -1px 17%;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 3px), #005b8d 0 25%);
-  pointer-events: none;
-}
-
-.mg-art-caption { font-size: 0 !important; line-height: 1.4; }
-.mg-art-caption::before { content: none; }
-.mg-art-caption::after { content: "Salmon roll · made to share"; font-family: Georgia, serif; font-style: italic; font-size: .68rem; color: hsl(var(--muted-foreground)); }
-[data-paused='true'] .mg-art-caption::after { content: "A moment to pause"; }
-[data-urgent='true']:not([data-paused='true']) .mg-art-readout { color: hsl(var(--destructive)); }
+.mg-timer-circle { width: var(--mg-timer-ring-size); height: var(--mg-timer-ring-size); }
+.mg-timer [timer-text] { font-family: Georgia, "Yu Mincho", serif; }
+[data-urgent='true']:not([data-paused='true']) .mg-timer { --mg-timer-progress: hsl(var(--destructive)); color: hsl(var(--destructive)) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .uk-btn { transition: none !important; }

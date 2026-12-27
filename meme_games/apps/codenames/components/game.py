@@ -149,7 +149,7 @@ def CluePanel(reciever: LobbyMember | User, state: CodenamesState):
         cls='flex flex-wrap items-center justify-center gap-5')
 
 
-def Board(reciever, state):
+def Board(reciever: LobbyMember | User, state: CodenamesState):
     state.views.record(reciever, state.board_words)
     if state.phase == GamePhase.WAITING: return CluePanel(reciever, state)
     remaining = {team: sum(not card.revealed and card.color == team.card_color for card in state.board)
@@ -168,8 +168,8 @@ def Board(reciever, state):
                 cls='mg-codenames-status flex items-center justify-between gap-3'),
             CluePanel(reciever, state), cls='mg-panel', body_cls='space-y-5 p-5'),
         Div(*[BoardCard(reciever, state, card) for card in state.board],
-            cls='mg-codenames-board grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5', data_ui='codenames-board'),
-        cls='min-w-0 space-y-5')
+            cls='mg-codenames-board grid gap-3', data_ui='codenames-board'),
+        cls='mg-codenames-stage min-w-0 space-y-5')
 
 
 def SelectEditor(member: LobbyMember | User, pack, state: CodenamesState) -> FT:

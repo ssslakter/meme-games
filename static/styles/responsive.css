@@ -39,7 +39,7 @@
    shell's breakpoint; unbounded it stretched to the viewport on a phone.
    `!important` because min-h-[calc(100vh-7rem)] and justify-between are Tailwind
    utilities, and the JIT injects its sheet after every static stylesheet. */
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .mg-game-rail {
     width: 100%;
     max-width: 34rem;
@@ -61,6 +61,19 @@
   .mg-player-layout .mg-player-rail {
     height: max(28rem, calc(100dvh - 7rem));
     min-height: 0 !important;
+  }
+
+  /* A short or stacked lobby cannot keep the rail locked to the viewport:
+     overflow:hidden then cuts the second team off under the chat. */
+  @media (max-width: 1439px), (max-height: 820px) {
+    .mg-player-layout .mg-player-rail {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    .mg-player-rail > :first-child { overflow: visible; }
+    .mg-player-rail .mg-chat { min-height: 10rem; }
   }
 
   .mg-player-rail > :first-child {
@@ -129,7 +142,7 @@
 .mg-settings-popup > :first-child { margin-bottom: .75rem; }
 .mg-more-settings-body { padding: 0 !important; }
 
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .mg-page .mg-page-content:has(.mg-player-layout) { padding-bottom: .5rem; }
   .mg-game-shell .mg-lobby-tools {
     height: calc(100dvh - 7rem);
@@ -286,7 +299,7 @@
 .mg-lobby-tools .mg-settings-summary { border-bottom-color: transparent; }
 .mg-lobby-tools .mg-settings-panel[open] > summary { border-bottom-color: hsl(var(--border)); }
 
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .mg-game-shell,
   [data-page="whoami"] .mg-page-content {
     display: flex;
@@ -357,7 +370,11 @@
   [data-page="codenames"] .mg-codenames-log { height: 8rem; }
 }
 
-@media (max-height: 650px) and (min-width: 1280px) {
+@media (min-width: 1440px) {
+  .mg-game-shell { grid-template-columns: minmax(0, 1fr) 23rem; }
+}
+
+@media (max-height: 650px) and (min-width: 1440px) {
   [data-page="whoami"] .mg-lobby-talk .mg-chat { max-height: 40dvh; }
   [data-page="whoami"] .mg-lobby-talk .mg-chat-messages { min-height: 3rem; }
 }

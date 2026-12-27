@@ -1,10 +1,8 @@
 /* July shore from Wada's seasonal combinations */
 :root {
   --mg-theme-scene: deep-sea;
-  --mg-timer-circle-display: none;
-  --mg-timer-art-display: grid;
-  --mg-timer-heading: 'STILL WATER';
-  --mg-timer-caption: 'TAKE YOUR TIME';
+  --mg-timer-circle-display: block;
+  --mg-timer-art-display: none;
   --mg-sea-glow: #00939b;
   --mg-sea-lume: #96d1aa;
   --mg-sea-deep: #644b1e;
@@ -496,39 +494,21 @@ html.dark .uk-btn.uk-btn-primary {
 }
 
 .mg-timer {
-  width: 5.75rem;
+  --mg-timer-progress: #0d7277;
+  --mg-timer-track: #96d1aa;
+  width: var(--mg-timer-ring-size);
   flex: 0 0 auto;
   color: #0d7277 !important;
   filter: none !important;
 }
 
-html.dark .mg-timer { color: #96d1aa !important; }
-
-.mg-timer-art {
-  position: relative;
-  gap: .2rem;
-  width: 5.75rem;
-  min-width: 0;
-  padding: .35rem .4rem .4rem;
-  border: 1px solid #7eb8b4;
-  border-radius: .9rem;
-  background: linear-gradient(180deg, #ffffff, #e7f6f0);
-  color: #644b1e;
-  box-shadow: inset 0 1px 0 #fff, 0 8px 20px #644b1e14;
-  text-align: center;
+html.dark .mg-timer {
+  --mg-timer-progress: #96d1aa;
+  --mg-timer-track: #1a4548;
+  color: #96d1aa !important;
 }
 
-html.dark .mg-timer-art {
-  background: linear-gradient(180deg, #1a4548, #12352f);
-  color: #96d1aa;
-  border-color: #00939b;
-}
-
-.mg-art-heading, .mg-art-caption { display: none; }
-.mg-art-readout { font: 1.15rem/1 Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: -.03em; text-shadow: none; }
-.mg-art-track { height: .4rem; overflow: hidden; border-radius: 1rem; background: #96d1aa55; border: 0; }
-.mg-art-progress { height: 100%; width: 100%; background: linear-gradient(90deg, #96d1aa, #0d7277); transform-origin: left; }
-
-[data-urgent='true'] .mg-art-readout { color: #644b1e; text-shadow: none; }
-[data-urgent='true'] .mg-art-progress { background: #644b1e; }
-[data-paused='true'] .mg-art-readout { color: #7a6848; text-shadow: none; }
+.mg-timer-circle { width: var(--mg-timer-ring-size); height: var(--mg-timer-ring-size); }
+.mg-timer [timer-text] { font-family: Georgia, serif; }
+[data-urgent='true']:not([data-paused='true']) .mg-timer { --mg-timer-progress: #644b1e; color: #644b1e !important; }
+html.dark [data-urgent='true']:not([data-paused='true']) .mg-timer { --mg-timer-progress: #e0b15a; color: #e0b15a !important; }

@@ -141,6 +141,26 @@ html.dark {
   filter: none !important;
 }
 
+/* Themes paint `.mg-game-card` with `!important`, which wipes Tailwind fills and
+   leaves only the colour label. These fills have to survive that. */
+[data-page="codenames"] .mg-word-card[data-color="red"] {
+  border-color: #ef4444 !important;
+  background: #fee2e2 !important;
+  color: #450a0a !important;
+}
+
+[data-page="codenames"] .mg-word-card[data-color="blue"] {
+  border-color: #3b82f6 !important;
+  background: #dbeafe !important;
+  color: #172554 !important;
+}
+
+[data-page="codenames"] .mg-word-card[data-color="neutral"] {
+  border-color: #a8a29e !important;
+  background: #f5f5f4 !important;
+  color: #1c1917 !important;
+}
+
 /* Default theme only: bundled themes restyle this afterwards. On a dark page a
    slate-900 bomb is the same colour as the table, so it needs a light ring. */
 [data-page="codenames"] .mg-word-card[data-color="bomb"] {
@@ -155,7 +175,26 @@ html.dark {
 /* Fixed height, not a growing max-height. Once the log is tall enough to bring
    in a scrollbar, a flexible track reflows the board on every new line and the
    words jitter. The gutter stays reserved so the width does not jump either. */
-.mg-codenames-teams { min-width: 0; overflow-x: clip; }
+.mg-codenames-teams { min-width: 0; }
+
+.mg-codenames-stage { container-type: inline-size; }
+
+.mg-codenames-board {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 26rem) {
+  .mg-codenames-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 42rem) {
+  .mg-codenames-board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@container (max-width: 36rem) {
+  .mg-codenames-board .mg-word-card { padding: .55rem .4rem; }
+  .mg-codenames-board .mg-word-label { font-size: .95rem; }
+}
 
 .mg-codenames-log-panel { flex: 0 0 auto; min-height: 0; }
 

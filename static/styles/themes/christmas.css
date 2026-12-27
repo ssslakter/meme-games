@@ -179,16 +179,16 @@ html.dark .mg-background::after { opacity: .58; }
   transform: rotate(45deg);
 }
 
-.mg-timer { width: 5.75rem; flex: 0 0 auto; filter: none !important; }
+.mg-timer { width: var(--mg-timer-bar-width); flex: 0 0 auto; filter: none !important; }
 .mg-visual-timer { width: 100%; }
 
 .mg-timer-art {
   position: relative;
   justify-items: center;
-  gap: .2rem;
+  gap: .25rem;
   min-width: 0;
-  width: 5.75rem;
-  padding: .35rem .4rem .4rem;
+  width: var(--mg-timer-bar-width);
+  padding: .4rem .5rem .45rem;
   border: 1px solid #96c3cb;
   border-radius: 2.5rem 2.5rem 1rem 1rem;
   background:
@@ -206,7 +206,7 @@ html.dark .mg-background::after { opacity: .58; }
 
 .mg-art-track {
   width: 100%;
-  height: .4rem;
+  height: .72rem;
   overflow: hidden;
   border: 1px solid #afcad0;
   border-radius: 1rem;
@@ -215,9 +215,8 @@ html.dark .mg-background::after { opacity: .58; }
 }
 
 .mg-art-progress {
-  width: 100%;
-  transform: scaleX(var(--mg-timer-remaining, 1));
-  transform-origin: left;
+  width: calc(var(--mg-timer-remaining, 1) * 100%);
+  transform: none;
   height: 100%;
   border-radius: inherit;
   background: repeating-linear-gradient(120deg, #b32c43 0 9px, #fff8f1 9px 18px);
@@ -229,6 +228,29 @@ html.dark .mg-background::after { opacity: .58; }
 .mg-art-caption::after { content: "A little winter magic"; color: #466c77; font-family: Georgia, serif; font-size: .68rem; font-style: italic; }
 [data-paused='true'] .mg-art-caption::after { content: "Snow day · paused"; }
 [data-urgent='true']:not([data-paused='true']) .mg-art-readout { color: #a52c39; }
+
+[data-page="codenames"] .mg-word-card:not([data-commit])::after { display: none; }
+[data-page="codenames"] .mg-word-card[data-color="red"] {
+  border-color: #b32c43 !important;
+  background: #f8d0d4 !important;
+  color: #5a1420 !important;
+}
+[data-page="codenames"] .mg-word-card[data-color="blue"] {
+  border-color: #2a6f8f !important;
+  background: #d4eef4 !important;
+  color: #143848 !important;
+}
+[data-page="codenames"] .mg-word-card[data-color="neutral"] {
+  border-color: #b7a48a !important;
+  background: #f3ead8 !important;
+  color: #3d3428 !important;
+}
+[data-page="codenames"] .mg-word-card[data-color="bomb"] {
+  border-color: #1a2e24 !important;
+  background: #1a2e24 !important;
+  color: #f4efe4 !important;
+  box-shadow: 0 10px 24px rgba(26, 46, 36, .28) !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .uk-btn { transition: none !important; }
