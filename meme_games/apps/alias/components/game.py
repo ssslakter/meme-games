@@ -46,4 +46,10 @@ def Page(reciever: LobbyMember | User, lobby: Lobby) -> Any:
     ), PackSelectModal(lobby.state), RestartConfirmation())
 
 
-register_game_view(ALIAS, Game)
+def AliasView(reciever: LobbyMember | User, lobby: Lobby, **kwargs: Any):
+    return (Game(reciever, lobby, **kwargs),
+            HostGameActions(reciever, lobby.state),
+            PackSelectButton(lobby.state, oob=True))
+
+
+register_game_view(ALIAS, AliasView)

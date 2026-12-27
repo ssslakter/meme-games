@@ -82,6 +82,13 @@ land as htmx OOB swaps (`hx_swap_oob`) or, for high-frequency board moves, as
 JSON handled in JS. `lobby_state(req, GAME)` is the standard handler preamble and
 raises if the session's lobby is playing something else.
 
+A dropped network can leave the lobby WebSocket `OPEN` with no `close` event.
+`static/scripts/common/socket.js` pings every 5s, treats 16s without a pong or
+board message as a drop, shows a client splash, and reconnects until the next
+snapshot arrives. The lobby socket answers `{type:'ping'}` with `{type:'pong'}`.
+On reconnect the member gets `GameView` with `hx_swap_oob`, so the board is
+replaced from the server instead of staying frozen.
+
 `LobbyMember` forwards unknown attributes to its `User` (fastcore `GetAttr`), so
 `member.name` and `member.needs_name` work on either type. State classes get
 `remove_player(uid)` called automatically when someone leaves or spectates.

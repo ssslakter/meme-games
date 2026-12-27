@@ -143,7 +143,7 @@ async def select_pack(req: Request, id: str, slot: str = 'prompts'):
 #------------------------------#
 
 def HiveMindView(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
-    return Game(reciever, lobby, **kwargs)
+    return Game(reciever, lobby, **kwargs), HiveMindSettings(reciever, lobby, hx_swap_oob='outerHTML')
 
 
 register_game_view(HIVEMIND, HiveMindView)

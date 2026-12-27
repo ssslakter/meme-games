@@ -11,14 +11,30 @@
   opacity: 1;
 }
 
-.mg-word-card[data-revealed='true']::before {
+[data-page="codenames"] .mg-word-card[data-revealed='true'] .mg-word-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.14em;
+}
+
+[data-page="codenames"] .mg-word-card[data-revealed='true']::before {
   content: '✓';
   position: absolute;
-  top: 0.25rem;
-  right: 0.4rem;
-  font-size: 0.85rem;
+  top: 0.3rem;
+  right: 0.3rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
   line-height: 1;
-  opacity: 0.85;
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / .92);
+  pointer-events: none;
 }
 
 .mg-vote-dots {

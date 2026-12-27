@@ -98,7 +98,7 @@ def BoardCard(reciever: LobbyMember | User, state: CodenamesState, card: WordCar
     classes = CARD_STYLE[visible_color] if visible_color else 'border-border bg-card hover:border-primary/60'
     voters = state.voters(card.id)
     committing = state.consensus() == card.id
-    content = (Span(card.word, cls='text-lg font-semibold'),
+    content = (Span(card.word, cls='mg-word-label text-lg font-semibold'),
                Span(visible_color.value if visible_color else '', cls='text-xs uppercase opacity-60'),
                Div(*[Span(cls='mg-vote-dot', data_mine=str(voter == uid).lower()) for voter in voters],
                    cls='mg-vote-dots') if voters else None)
@@ -165,7 +165,7 @@ def Board(reciever, state):
                 Div(*[Span(f'{team.value.title()} {remaining[team]}',
                            cls='mg-codenames-remaining', data_team=team.value) for team in TeamColor],
                     cls='flex gap-4'),
-                cls='flex flex-wrap items-center justify-between gap-4'),
+                cls='mg-codenames-status flex items-center justify-between gap-3'),
             CluePanel(reciever, state), cls='mg-panel', body_cls='space-y-5 p-5'),
         Div(*[BoardCard(reciever, state, card) for card in state.board],
             cls='mg-codenames-board grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5', data_ui='codenames-board'),
@@ -273,4 +273,11 @@ def Page(reciever: LobbyMember | User, lobby: Lobby):
         PackSelectModal())
 
 
-register_game_view(CODENAMES, Game)
+def CodenamesView(reciever: LobbyMember | User, lobby: Lobby, **kwargs):
+    return (Game(reciever, lobby, **kwargs),
+            EventLog(lobby.state, hx_swap_oob='true'),
+            PackSelectButton(lobby.state, hx_swap_oob='true'),
+            HostSettings(reciever, lobby, oob=True))
+
+
+register_game_view(CODENAMES, CodenamesView)

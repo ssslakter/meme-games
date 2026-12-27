@@ -40,7 +40,7 @@ def Question(lobby: Lobby):
                  cls='text-xs uppercase tracking-wide opacity-60'),
             goal,
             CircleTimer(state.timer.time, total=state.timer.total) if ticking else None,
-            cls='flex items-center justify-between gap-3'),
+            cls='mg-hivemind-head flex items-center justify-between gap-3'),
         H2(state.question, cls='m-0 text-center') if state.question else None,
         topics,
         id='hivemind-question', cls='space-y-2', data_ui='hivemind-question')

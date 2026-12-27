@@ -28,8 +28,32 @@
 }
 
 .mg-visual-timer { min-width: 0; max-width: 100%; }
-.mg-timer-circle { display: var(--mg-timer-circle-display, block); }
+.mg-timer { flex: 0 0 auto; }
+.mg-timer-circle { display: var(--mg-timer-circle-display, block); width: 5rem; height: 5rem; }
 .mg-timer-digital { display: var(--mg-timer-digital-display, none); }
+
+.mg-codenames-status, .mg-hivemind-head { min-width: 0; }
+.mg-codenames-status .mg-timer, .mg-hivemind-head .mg-timer { margin-left: auto; }
+
+.mg-connection-splash {
+  position: fixed; inset: 0; z-index: 1200;
+  display: grid; place-items: center;
+  padding: 1.5rem;
+  background: rgb(0 0 0 / .45);
+}
+.mg-connection-splash[hidden] { display: none; }
+.mg-connection-card {
+  width: min(24rem, 100%);
+  padding: 1.25rem 1.4rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius, .75rem);
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 16px 40px rgb(0 0 0 / .28);
+  text-align: center;
+}
+.mg-connection-title { margin: 0 0 .35rem; font-size: 1.2rem; font-weight: 700; }
+.mg-connection-text { margin: 0; color: hsl(var(--muted-foreground)); }
 
 .mg-anim {
   transition: left .5s ease-in-out, top .5s ease-in-out, width .5s ease-in-out, height .5s ease-in-out;

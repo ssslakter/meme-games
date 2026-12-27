@@ -590,17 +590,18 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 .uk-btn:focus-visible { outline: 1px dotted currentColor !important; outline-offset: -5px; }
 
 .mg-timer {
-  width: min(100%, 22rem);
+  width: 5.75rem;
+  flex: 0 0 auto;
   color: #ffce75 !important;
   filter: none;
 }
 
 .mg-timer-art {
   position: relative;
-  width: 100%;
+  width: 5.75rem;
   min-width: 0;
-  padding: .4rem;
-  gap: .6rem;
+  padding: .25rem;
+  gap: .2rem;
   border: 3px solid;
   border-color: #fff #777 #777 #fff;
   border-radius: 0;
@@ -610,18 +611,7 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
   font-family: 'Courier New', monospace;
 }
 
-.mg-art-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  padding: .2rem .3rem;
-  background: linear-gradient(90deg, #000080, #517aa8);
-  color: #fff;
-  font: 700 .65rem/1.5 'Courier New', monospace;
-  letter-spacing: .06em;
-  text-align: left;
-}
+.mg-art-heading, .mg-art-caption { display: none; }
 
 .mg-art-heading::after {
   flex: none;
@@ -635,11 +625,11 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 
 .mg-art-readout {
   margin: 0 .25rem;
-  padding: .65rem .5rem;
+  padding: .25rem .2rem;
   border: 3px inset #eee;
   background: repeating-linear-gradient(#ffce7509 0 1px, transparent 1px 3px), #151710;
   color: #ffce75;
-  font: 700 4.25rem/1 'Courier New', monospace;
+  font: 700 1.15rem/1 'Courier New', monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.08em;
   text-align: center;
@@ -648,7 +638,7 @@ html.dark .uk-btn:not(.mg-theme-toggle) { border-color: #68b174 #1a5228 #1a5228 
 
 .mg-art-track {
   margin: 0 .25rem;
-  height: 1rem;
+  height: .4rem;
   border: 2px inset #eee;
   border-radius: 0;
   background: #a6a59e;

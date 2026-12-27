@@ -223,15 +223,16 @@ html.dark .uk-btn.uk-btn-primary {
 .uk-range { accent-color: hsl(var(--primary)); }
 ::selection { background: #f27291; color: #091f44; }
 
-.mg-timer { width: min(100%, 22rem); color: hsl(var(--primary)) !important; filter: none !important; }
+.mg-timer { width: 5.75rem; flex: 0 0 auto; color: hsl(var(--primary)) !important; filter: none !important; }
 .mg-visual-timer { width: 100%; }
 
 .mg-timer-art {
   position: relative;
   justify-items: center;
-  gap: .6rem;
+  gap: .2rem;
   min-width: 0;
-  padding: 1rem 1.25rem 1.2rem;
+  width: 5.75rem;
+  padding: .35rem .4rem .4rem;
   border: 1px solid hsl(var(--border));
   border-radius: .9rem;
   background:
@@ -240,15 +241,13 @@ html.dark .uk-btn.uk-btn-primary {
   box-shadow: 0 8px 20px #091f4415;
 }
 
-.mg-art-heading { text-align: center; font-size: 0 !important; line-height: 1.3; }
-.mg-art-heading::before { content: "花見"; display: block; margin-bottom: .2rem; font-family: Georgia, serif; font-size: 1rem; color: hsl(var(--primary)); letter-spacing: .2em; }
-.mg-art-heading::after { content: "A MOMENT IN BLOOM"; color: hsl(var(--muted-foreground)); font-size: .56rem; letter-spacing: .19em; font-weight: 600; }
-.mg-art-readout { font-family: Georgia, serif; font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1; color: hsl(var(--primary)); font-variant-numeric: tabular-nums; }
+.mg-art-heading, .mg-art-caption { display: none; }
+.mg-art-readout { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1; color: hsl(var(--primary)); font-variant-numeric: tabular-nums; }
 
 .mg-art-track {
   position: relative;
   width: 100%;
-  height: 1.7rem;
+  height: .45rem;
   overflow: hidden;
   border: 3px solid #005b8d;
   border-radius: 1rem;

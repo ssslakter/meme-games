@@ -57,7 +57,7 @@ async def play(req: Request):
 
 def WhoAmIView(reciever, lobby: Lobby, **kwargs):
     '''The board and the receiver's own notes: joining or leaving changes both.'''
-    return Game(reciever, lobby, **kwargs), NotesBlock(reciever, lobby)
+    return Game(reciever, lobby, **kwargs), NotesBlock(reciever, lobby, **kwargs)
 
 
 register_game_view(WHOAMI, WhoAmIView)

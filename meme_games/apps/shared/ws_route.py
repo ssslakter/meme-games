@@ -1,3 +1,5 @@
+from collections.abc import Awaitable
+
 from meme_games.core import *
 from ..user import MemberName
 from meme_games.domain import LobbyService, UserManager, notify_all
@@ -15,12 +17,29 @@ def lobby_view(r, lobby, conn_member):
     '''What every member sees when someone connects or drops: the spectator list and
     that member's connection state. The member who just connected also gets the board.'''
     common = Spectators(r, lobby, hx_swap_oob='true'), MemberName(r, conn_member)
-    return (GameView(r, lobby), *common) if r == conn_member else common
+    if r != conn_member: return common
+    view = GameView(r, lobby, hx_swap_oob='true')
+    parts = view if isinstance(view, tuple) else (view,)
+    return (*parts, *common)
+
+
+async def pong(sess) -> None:
+    u = user_manager.get_or_create(sess)
+    lobby = lobby_service.get_lobby(sess.get('lobby_id'))
+    member = lobby.get_member(u.uid) if lobby else None
+    if member and member.ws: await member.ws.send_json({'type': 'pong'})
 
 
 def lobby_ws(path: str, recv: Callable = noop) -> str:
     '''Register a lobby websocket at `path` and return its url.'''
-    ws_rt.ws(path, conn=ws_fn(), disconn=ws_fn(False))(recv)
+    async def on_recv(sess, data):
+        if isinstance(data, dict) and data.get('type') == 'ping':
+            await pong(sess)
+            return
+        result = recv(sess, data)
+        if isinstance(result, Awaitable): await result
+
+    ws_rt.ws(path, conn=ws_fn(), disconn=ws_fn(False))(on_recv)
     return f'{ws_rt.prefix}{path}'
 
 
