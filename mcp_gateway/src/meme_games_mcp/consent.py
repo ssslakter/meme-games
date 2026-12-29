@@ -1,43 +1,43 @@
-"""Script-free FastHTML components for the separately hosted MCP gateway."""
-from fasthtml.common import (
-    FT, Body, Button, Div, Form, H1, Head, Html, Input, Label, Li, Main, Meta,
-    P, Strong, Style, Title, Ul,
-)
+"""Script-free HTML for the separately hosted MCP gateway."""
+from html import escape
 
 
-def ConsentForm(nonce: str, failed: bool = False) -> FT:
-    return Form(
-        Input(type='hidden', name='nonce', value=nonce),
-        Label('Access key from your server operator',
-              Input(type='password', name='key', required=True, autocomplete='current-password',
-                    aria_invalid='true' if failed else None, aria_describedby='key-error' if failed else None)),
-        P('Incorrect access key. Try again.', id='key-error', role='alert') if failed else None,
-        Div(Button('Allow access', type='submit', name='decision', value='allow'),
-            Button('Cancel', type='submit', name='decision', value='deny', formnovalidate=True)),
-        # FastHTML defaults to multipart. The OAuth endpoints accept URL-encoded forms.
-        method='post', enctype='application/x-www-form-urlencoded',
-    )
-
-
-def ConsentPage(nonce: str, failed: bool = False) -> FT:
-    return Html(
-        Head(
-            Meta(charset='utf-8'),
-            Meta(name='viewport', content='width=device-width, initial-scale=1'),
-            Title('Connect ChatGPT · Meme Games'),
-            Style(CONSENT_CSS),
-        ),
-        Body(Main(
-            Strong('Meme Games'),
-            H1('Connect ChatGPT?'),
-            P('ChatGPT will have its own player in lobbies that allow agents.'),
-            Ul(Li('Read game state and take turns.'),
-               Li('Read chat and send messages.'),
-               Li('Browse public word packs and publish or edit its own.')),
-            ConsentForm(nonce, failed),
-        )),
-        lang='en',
-    )
+def ConsentPage(nonce: str, failed: bool = False) -> str:
+    error_attrs = ' aria-invalid="true" aria-describedby="key-error"' if failed else ''
+    error_message = '<p id="key-error" role="alert">Incorrect access key. Try again.</p>' if failed else ''
+    return f'''<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connect ChatGPT · Meme Games</title>
+    <style>{CONSENT_CSS}</style>
+  </head>
+  <body>
+    <main>
+      <strong>Meme Games</strong>
+      <h1>Connect ChatGPT?</h1>
+      <p>ChatGPT will have its own player in lobbies that allow agents.</p>
+      <ul>
+        <li>Read game state and take turns.</li>
+        <li>Read chat and send messages.</li>
+        <li>Browse public word packs and publish or edit its own.</li>
+      </ul>
+      <form method="post" enctype="application/x-www-form-urlencoded">
+        <input type="hidden" name="nonce" value="{escape(nonce, quote=True)}">
+        <label>Access key from your server operator
+          <input type="password" name="key" required autocomplete="current-password"{error_attrs}>
+        </label>
+        {error_message}
+        <div>
+          <button type="submit" name="decision" value="allow">Allow access</button>
+          <button type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>
+'''
 
 
 CONSENT_CSS = """

@@ -40,7 +40,7 @@ wire a game in, and a new game touches all of them:
 `GET /alias/vote` is read as a lobby named "vote" and creates one.
 
 The MCP gateway runs separately from the web app. Its OAuth consent page uses
-FastHTML components in `mcp_gateway/src/meme_games_mcp/consent.py` without app
+plain HTML in `mcp_gateway/src/meme_games_mcp/consent.py` without app
 scripts or sessions. Keep consent forms URL-encoded and register every MCP tool
 with the shared `@tool` decorator so OAuth clients see the required scope.
 

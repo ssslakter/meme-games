@@ -10,6 +10,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from meme_games_mcp.client import Settings
+from meme_games_mcp.consent import ConsentPage
 from meme_games_mcp.server import build_gateway
 from test_gateway import FakeGameClient
 
@@ -162,15 +163,26 @@ def test_consent_form_and_retry(http):
     params = authorization(register(http))
     page = http.get('/authorize', params=params)
     assert 'enctype="application/x-www-form-urlencoded"' in page.text
-    assert 'type="password"' in page.text and 'formnovalidate' in page.text
+    assert 'method="post"' in page.text
+    assert 'type="password" name="key" required autocomplete="current-password"' in page.text
+    assert 'type="submit" name="decision" value="allow"' in page.text
+    assert 'type="submit" name="decision" value="deny" formnovalidate' in page.text
+    assert 'aria-invalid=' not in page.text and 'aria-describedby=' not in page.text
     assert 'public word packs' in page.text and 'role="alert"' not in page.text
     assert '<script' not in page.text
     form = consent(http, params)
     headers = {'origin': ISSUER}
     failed = http.post('/authorize', params=params, data={**form, 'key': 'mistyped-key'}, headers=headers)
     assert failed.status_code == 403 and 'role="alert"' in failed.text
+    assert 'aria-invalid="true" aria-describedby="key-error"' in failed.text
+    assert 'id="key-error"' in failed.text
     assert 'mistyped-key' not in failed.text and form['nonce'] in failed.text
     assert 'code' in callback(http.post('/authorize', params=params, data=form, headers=headers))
+
+
+def test_consent_nonce_is_escaped():
+    page = ConsentPage("\"'<&>")
+    assert 'name="nonce" value="&quot;&#x27;&lt;&amp;&gt;"' in page
 
 
 def test_consent_is_explicit_and_bound_to_browser_and_request(http):

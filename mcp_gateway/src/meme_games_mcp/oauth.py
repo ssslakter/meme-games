@@ -9,7 +9,6 @@ import time
 from contextlib import closing, contextmanager
 from urllib.parse import urlencode, urlsplit
 
-from fasthtml.common import to_xml
 from mcp.server.auth.handlers.register import RegistrationHandler
 from mcp.server.auth.provider import AccessToken, RegistrationError
 from mcp.server.auth.routes import build_metadata, create_protected_resource_routes
@@ -261,7 +260,7 @@ async def read_form(request):
 
 
 def consent_page(nonce, failed=False):
-    return HTMLResponse(to_xml(ConsentPage(nonce, failed)), status_code=403 if failed else 200, headers={
+    return HTMLResponse(ConsentPage(nonce, failed), status_code=403 if failed else 200, headers={
         # A no-referrer form sends Origin: null, which would fail the consent check.
         **NO_STORE, 'Referrer-Policy': 'same-origin',
         'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
