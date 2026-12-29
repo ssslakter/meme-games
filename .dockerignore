@@ -92,3 +92,4 @@ venv/
 
 # VS Code
 .vscode/
+mcp_gateway/

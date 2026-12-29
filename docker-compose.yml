@@ -22,8 +22,16 @@ services:
       - MEME_GAMES_AGENT_API=http://app:8000/internal/agents
       - MCP_GATEWAY_SECRET=${MCP_GATEWAY_SECRET:-}
       - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN:-}
+      - MCP_OAUTH_ISSUER=${MCP_OAUTH_ISSUER:-}
+      - MCP_OAUTH_ACCESS_KEY=${MCP_OAUTH_ACCESS_KEY:-}
+      - MCP_OAUTH_DB=/oauth/oauth.db
       - MCP_ALLOWED_HOSTS=${MCP_ALLOWED_HOSTS:-127.0.0.1:*,localhost:*}
       - MCP_ALLOWED_ORIGINS=${MCP_ALLOWED_ORIGINS:-http://127.0.0.1:8001,http://localhost:8001}
+    volumes:
+      - mcp-oauth:/oauth
     depends_on:
       - app
     restart: always
+
+volumes:
+  mcp-oauth:
